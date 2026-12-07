@@ -602,6 +602,36 @@ class TestContributionInvalidateViewDb:
         assert "original_comment" in response.context
         assert response.context["type"] == "duplicate"
 
+    def test_contributioninvalidateview_get_for_github_contribution(
+        self, client, superuser, contribution
+    ):
+        contribution.platform.name = "GitHub"
+        contribution.platform.save()
+        client.force_login(superuser)
+        url = reverse(
+            "contribution_invalidate",
+            kwargs={"pk": contribution.pk, "reaction": "wontfix"},
+        )
+        response = client.get(url)
+        assert response.status_code == 200
+        assert response.context["original_comment"] == ""
+
+    def test_contributioninvalidateview_post_for_github_contribution(
+        self, client, superuser, contribution, mocker
+    ):
+        mocker.patch("core.models.Profile.log_action")
+        contribution.platform.name = "GitHub"
+        contribution.platform.save()
+        client.force_login(superuser)
+        url = reverse(
+            "contribution_invalidate",
+            kwargs={"pk": contribution.pk, "reaction": "wontfix"},
+        )
+        response = client.post(url, {"reply": ""})
+        assert response.status_code == 302
+        contribution.refresh_from_db()
+        assert contribution.confirmed is True
+
     @pytest.mark.parametrize(
         "reply,expected_comment",
         [
