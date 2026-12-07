@@ -1,5 +1,8 @@
 """Module containing main class for updaters management."""
 
+import logging
+
+from updaters.base import BaseUpdater
 from updaters.discord import DiscordUpdater
 from updaters.reddit import RedditUpdater
 from updaters.telegram import TelegramUpdater
@@ -11,6 +14,47 @@ UPDATER_PROVIDERS_REGISTRY = {
     "telegram": TelegramUpdater,
     "twitter": TwitterUpdater,
 }
+
+logger = logging.getLogger(__name__)
+
+
+class NullUpdater(BaseUpdater):
+    """Updater for platforms without one (e.g. GitHub): reacts to nothing."""
+
+    def add_reaction_to_message(self, url, reaction_name):
+        """Nothing to react to, so report success.
+
+        :param url: URL of the message to react to
+        :type url: str
+        :param reaction_name: name of the reaction to add
+        :type reaction_name: str
+        :return: True
+        :rtype: Boolean
+        """
+        return True
+
+    def add_reply_to_message(self, url, text):
+        """Report failure: a reply can't be posted on this platform.
+
+        :param url: URL of the message to reply to
+        :type url: str
+        :param text: text to reply with
+        :type text: str
+        :return: False
+        :rtype: Boolean
+        """
+        logger.warning(f"No updater to post a reply to {url}")
+        return False
+
+    def message_from_url(self, url):
+        """Return the same failure shape as a message that wasn't found.
+
+        :param url: URL to get message from
+        :type url: str
+        :return: dictionary with message data
+        :rtype: dict
+        """
+        return {"success": False, "error": f"No updater for URL: {url}"}
 
 
 class UpdateProvider:
@@ -40,7 +84,7 @@ class UpdateProvider:
         :return: An instance of the updater class.
         :rtype: :class:`updaters.base.BaseUpdater`
         """
-        updater_class = UPDATER_PROVIDERS_REGISTRY.get(self.name)
+        updater_class = UPDATER_PROVIDERS_REGISTRY.get(self.name, NullUpdater)
         return updater_class()
 
     def __getattr__(self, name):
