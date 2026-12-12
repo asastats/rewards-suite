@@ -256,3 +256,20 @@ handle raise the same error. Checked against the workspace copy of the sheet
 on a scratch PostgreSQL: the error is reproduced without the file, and with
 it all 1556 contributions import. Production code is unchanged; the fuzzy
 fallback itself is still the trap the handoff describes.
+
+## rewardsweb/contract/helpers.py: no app on the session network is "no allocation" (2026-12-12)
+
+2c61f93 made `ACTIVE_NETWORK` "mainnet", but `Rewards.arc56.json` records only
+the testnet app (750934138). `atc_method_stub` and `is_admin_account_configured`
+looked the app up as `networks[sp.gh]["appID"]`, so on a Mainnet node the
+lookup raised `KeyError`. `ClaimView` catches only `ValueError`, so
+`/rewards/claim/` returned 500 to every signed-in contributor with a valid
+address; the superuser allocation pages and the open reclaim-list API failed
+the same way. The tests mocked the lookup and did not notice.
+
+`app_id_for_genesis` now raises `ValueError("No Rewards app on this network")`.
+The claim page shows 0, `reclaimable_addresses` returns an empty list,
+`is_admin_account_configured` returns False, and the admin paths report the
+message. Once the Mainnet contract is deployed and its artifact committed,
+the pages work without a further change. Found at the start of the contract
+audit (asastats-rewards-audit).

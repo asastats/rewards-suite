@@ -595,7 +595,11 @@ def reclaimable_addresses(network=ACTIVE_NETWORK):
     client = AlgodClient(
         env.get(f"algod_token_{network}"), env.get(f"algod_address_{network}")
     )
-    app_id = app_id_from_contract(env=env, client=client, network=network)
+    try:
+        app_id = app_id_from_contract(env=env, client=client, network=network)
+    except ValueError:
+        return []
+
     reclaimable_addresses = []
     boxes = client.application_boxes(app_id).get("boxes", [])
     for box in boxes:
