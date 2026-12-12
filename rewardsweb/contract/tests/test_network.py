@@ -677,7 +677,7 @@ class TestContractNetworkPublicFunctions:
             "algod_token_testnet": "token",
             "algod_address_testnet": "address",
             "admin_testnet_mnemonic": "mnemonic",
-            "dapp_minimum_algo": 250_000,
+            "dapp_minimum_algo": "250000",  # environment values are strings
         }
 
         mocked_env = mocker.patch(

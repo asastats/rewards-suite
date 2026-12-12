@@ -10,7 +10,7 @@ from algosdk.encoding import is_valid_address
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
 from django.utils.http import url_has_allowed_host_and_scheme
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -373,7 +373,9 @@ class AllocationsSuccessfulAPIView(APIView):
 
 
 class ClaimSuccessfulAPIView(APIView):
-    """Mark all user's contributions as claimed."""
+    """Mark the signed-in user's claimed contributions as claimed."""
+
+    permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
         """Update status of related issues to ARCHIVED.
@@ -402,6 +404,10 @@ class ClaimSuccessfulAPIView(APIView):
             return Response(
                 {"error": f"Invalid or missing address: {address}"}, status=400
             )
+
+        contributor = getattr(request.user.profile, "contributor", None)
+        if contributor is None or contributor.address != address:
+            return Response({"error": "Not your address"}, status=403)
 
         claim_successful_for_address(request, address, txid)
 

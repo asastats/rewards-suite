@@ -398,7 +398,7 @@ def fund_app(app_id, network, amount=None):
     env = environment_variables()
 
     if amount is None:
-        amount = env.get("dapp_minimum_algo", 100_000)
+        amount = int(env.get("dapp_minimum_algo") or 100_000)
 
     client = AlgodClient(
         env.get(f"algod_token_{network}"), env.get(f"algod_address_{network}")

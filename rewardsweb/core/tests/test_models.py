@@ -3354,10 +3354,10 @@ class TestContributionManager:
 
     # # user_has_claimed
     def test_contributionmanager_user_has_claimed_updates_related_issues(self):
-        """All issues tied to contributions should be archived."""
+        """CLAIMABLE issues tied to contributions are archived."""
         contributor = Contributor.objects.create(name="user2", address="addrclaimed")
-        issue_1 = Issue.objects.create(number=524, status=IssueStatus.CREATED)
-        issue_2 = Issue.objects.create(number=525, status=IssueStatus.CREATED)
+        issue_1 = Issue.objects.create(number=524, status=IssueStatus.CLAIMABLE)
+        issue_2 = Issue.objects.create(number=525, status=IssueStatus.CLAIMABLE)
         cycle = Cycle.objects.create(start="2025-05-02")
         platform = SocialPlatform.objects.create(name="GitHub")
         reward_type = RewardType.objects.create(label="B1", name="Bug Fix")
@@ -3385,6 +3385,37 @@ class TestContributionManager:
         assert issue_1.status == IssueStatus.ARCHIVED
         assert issue_2.status == IssueStatus.ARCHIVED
 
+    @pytest.mark.parametrize(
+        "status",
+        [IssueStatus.CREATED, IssueStatus.WONTFIX, IssueStatus.ADDRESSED],
+    )
+    def test_contributionmanager_user_has_claimed_keeps_unallocated_issues(
+        self, status
+    ):
+        """An issue not yet allocated keeps its status (audit W2)."""
+        contributor = Contributor.objects.create(name="user3", address="addrpending")
+        claimable = Issue.objects.create(number=530, status=IssueStatus.CLAIMABLE)
+        pending = Issue.objects.create(number=531, status=status)
+        cycle = Cycle.objects.create(start="2025-05-02")
+        platform = SocialPlatform.objects.create(name="GitHub")
+        reward_type = RewardType.objects.create(label="B1", name="Bug Fix")
+        reward = Reward.objects.create(type=reward_type, level=1, amount=1000)
+        for issue in (claimable, pending):
+            Contribution.objects.create(
+                cycle=cycle,
+                issue=issue,
+                contributor=contributor,
+                platform=platform,
+                reward=reward,
+            )
+
+        Contribution.objects.user_has_claimed("addrpending")
+
+        claimable.refresh_from_db()
+        pending.refresh_from_db()
+        assert claimable.status == IssueStatus.ARCHIVED
+        assert pending.status == status
+
     def test_contributionmanager_user_has_claimed_with_no_contributions(self):
         """Calling the method with an address that has no contributions should not fail."""
         Issue.objects.create(number=526, status=IssueStatus.CREATED)
@@ -3398,7 +3429,7 @@ class TestContributionManager:
     ):
         """Ensure contributions without an issue assigned are not included."""
         contributor = Contributor.objects.create(name="user2", address="addrtoclaim")
-        issue = Issue.objects.create(number=527)
+        issue = Issue.objects.create(number=527, status=IssueStatus.CLAIMABLE)
         cycle = Cycle.objects.create(start="2025-05-02")
         platform = SocialPlatform.objects.create(name="GitHub")
         reward_type = RewardType.objects.create(label="B1", name="Bug Fix")

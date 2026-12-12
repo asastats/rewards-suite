@@ -81,6 +81,16 @@ class TestIsLocalhostPermission:
             {"HTTP_X_FORWARDED_FOR": "192.168.0.1"},
             {"HTTP_X_FORWARDED_FOR": "192.168.1.100"},
             {"HTTP_X_FORWARDED_FOR": "192.168.1.100, 127.0.0.1"},
+            # a client-written first entry, as nginx passes it on (audit W4)
+            {"HTTP_X_FORWARDED_FOR": "127.0.0.1"},
+            {"HTTP_X_FORWARDED_FOR": "127.0.0.1, 192.168.1.100"},
+            {"HTTP_X_FORWARDED_FOR": "::1"},
+            {
+                "HTTP_X_FORWARDED_FOR": "127.0.0.1, 203.0.113.9",
+                "HTTP_X_REAL_IP": "203.0.113.9",
+                "REMOTE_ADDR": "",
+            },
+            {"HTTP_X_REAL_IP": "203.0.113.9", "REMOTE_ADDR": "127.0.0.1"},
         ],
     )
     def test_api_permissions_islocalhostpermission_has_permission_for_xff_false(
@@ -94,12 +104,16 @@ class TestIsLocalhostPermission:
     @pytest.mark.parametrize(
         "meta",
         [
-            {"HTTP_X_FORWARDED_FOR": "127.0.0.1"},
-            {"HTTP_X_FORWARDED_FOR": "127.0.0.1, 192.168.1.100"},
-            {"HTTP_X_FORWARDED_FOR": "::1"},
+            {"HTTP_X_REAL_IP": "127.0.0.1", "REMOTE_ADDR": ""},
+            {"HTTP_X_REAL_IP": "::1", "REMOTE_ADDR": ""},
+            {
+                "HTTP_X_REAL_IP": "127.0.0.1",
+                "HTTP_X_FORWARDED_FOR": "127.0.0.1",
+                "REMOTE_ADDR": "",
+            },
         ],
     )
-    def test_api_permissions_islocalhostpermission_has_permission_for_xff_true(
+    def test_api_permissions_islocalhostpermission_has_permission_for_real_ip_true(
         self, meta, mocker
     ):
         request = mocker.MagicMock()

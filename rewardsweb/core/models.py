@@ -815,7 +815,9 @@ class ContributionManager(models.Manager):
                 contrib.issue.save()
 
     def user_has_claimed(self, address):
-        """Update status of related issues to ARCHIVED for all contributions.
+        """Archive the CLAIMABLE issues of `address`'s contributions.
+
+        Only CLAIMABLE issues: anything else is not allocated yet (audit W2).
 
         :param address: public Algorand address
         :type address: str
@@ -830,7 +832,9 @@ class ContributionManager(models.Manager):
             .values_list("issue_id", flat=True)
             .distinct()
         )
-        Issue.objects.filter(id__in=issue_ids).update(status=IssueStatus.ARCHIVED)
+        Issue.objects.filter(id__in=issue_ids, status=IssueStatus.CLAIMABLE).update(
+            status=IssueStatus.ARCHIVED
+        )
 
 
 class Contribution(models.Model):

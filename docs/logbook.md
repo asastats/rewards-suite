@@ -273,3 +273,35 @@ The claim page shows 0, `reclaimable_addresses` returns an empty list,
 message. Once the Mainnet contract is deployed and its artifact committed,
 the pages work without a further change. Found at the start of the contract
 audit (asastats-rewards-audit).
+
+## Audit fixes W1, W2, W4, W6 (2026-12-12)
+
+From the audit in the workspace's `asastats-rewards-audit/` (findings there).
+
+### rewardsweb/walletauth/views.py `ClaimSuccessfulAPIView` (W1)
+It had no permission class: an anonymous POST with any address and any `txID`
+archived that address's issues, and the 500 that followed (no profile on
+`AnonymousUser`) came after the update. Now `IsAuthenticated`, and the address
+must be the signed-in user's contributor address (403 otherwise). The txID is
+still not checked on chain; with the next fix a user can archive only their own
+allocated issues, which costs nobody anything.
+
+### rewardsweb/core/models.py `user_has_claimed` (W2)
+It archived every issue of the address, so a claim between two allocation runs
+archived issues still `ADDRESSED`; they were never allocated, for the claimant or
+for co-authors on shared issues. Now only `CLAIMABLE` issues are archived. On a
+shared issue the first claimant still archives it, but the others' allocations
+are already on chain and their claim page reads the chain, so nothing is lost.
+
+### rewardsweb/api/views.py `IsLocalhostPermission` (W4)
+It read the first `X-Forwarded-For` entry, which the client writes: nginx's
+`$proxy_add_x_forwarded_for` appends the real address after it. Now it reads
+`X-Real-IP`, which both nginx locations overwrite with `$remote_addr`, then
+`REMOTE_ADDR` (runserver). The bot still passes: it reaches nginx on 127.0.0.1
+through the hosts entry the `setuphost` role writes.
+
+### rewardsweb/contract/network.py `fund_app` (W6)
+The default amount was `env.get("dapp_minimum_algo", 100_000)`, but the key is
+always present, so the value was the environment string or None, which algosdk
+refuses. The first Mainnet allocation run would have crashed at its third batch.
+Now `int(... or 100_000)`, as `process_allocations` already did.
