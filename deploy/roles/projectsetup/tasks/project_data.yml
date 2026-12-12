@@ -45,3 +45,17 @@
     - users_without_addresses.csv
   when: not (is_molecule_test | default(false))
   tags: [project-setup, excel2db, user-data]
+
+# Without exact handles the import's fuzzy matching stops on similar names (logbook)
+- name: Create placeholder user data from the sheet (Molecule only)
+  ansible.builtin.script:
+    cmd: >-
+      molecule_users.py
+      {{ site_path }}/source/{{ app_name }}/fixtures/contributions.xlsx
+      {{ site_path }}/source/{{ app_name }}/fixtures/users_without_addresses.csv
+    executable: "{{ site_path }}/venv/bin/python"
+    creates: "{{ site_path }}/source/{{ app_name }}/fixtures/users_without_addresses.csv"
+  become: true
+  become_user: "{{ webapp_user }}"
+  when: is_molecule_test | default(false)
+  tags: [project-setup, excel2db, user-data]

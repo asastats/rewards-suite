@@ -236,3 +236,23 @@ removal) were registered by tests but never run. Tests now run them, and the
 config enforces 100% on all four measures, as the frontend's `wallet/` does,
 so a new uncovered callback fails the run instead of lowering a number nobody
 reads. Test files and `setupTests.ts` are excluded from collection by name.
+
+## deploy/roles/projectsetup/files/molecule_users.py: placeholder user data in Molecule (2026-12-12)
+
+Molecule failed in `excel2db`: "Can't locate a single contributor for
+orad.algo" (Algo Coins, django.algo). Molecule downloads the live sheet but
+skips `addresses.csv` and `users_without_addresses.csv`, so no name has an
+exact handle and every row goes through `from_handle`'s trigram fallback. An
+early `orad.algo` row merged into `django.algo`; once `Algo Coins` was in the
+sheet, the later `orad.algo` rows matched two contributors and the import
+stopped. Production is unaffected: its address files give every name an exact
+handle (the contributions handoff's "add exact handles" rule).
+
+The role now writes, in Molecule only, a `users_without_addresses.csv` with
+one row per sheet name and a placeholder address (`MOLECULE000123AAA…`).
+Names with the same bare handle (`moloch10`, `g@moloch10`) share an address,
+because the exact lookup ignores the platform and two contributors under one
+handle raise the same error. Checked against the workspace copy of the sheet
+on a scratch PostgreSQL: the error is reproduced without the file, and with
+it all 1556 contributions import. Production code is unchanged; the fuzzy
+fallback itself is still the trap the handoff describes.
