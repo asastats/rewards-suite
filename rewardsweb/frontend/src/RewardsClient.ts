@@ -289,13 +289,28 @@ export class RewardsClient {
   }
 
   /**
+   * Whether the account is opted in to the asset.
+   *
+   * @param address - The account address
+   * @param assetId - The asset id
+   * @returns False when algod has no holding for it, or the lookup fails
+   */
+  private async holdsAsset(address: string, assetId: number | bigint): Promise<boolean> {
+    try {
+      await this.algodClient.accountAssetInformation(address, assetId).do();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * Claims available rewards for the active account.
    *
-   * Performs an atomic transaction group that includes:
-   * 1. Asset opt-in transaction for the reward token
-   * 2. Claim method call to the rewards contract
+   * Sends the claim method call, preceded by an opt-in to the reward token
+   * when the account does not hold it yet.
    *
-   * @returns The transaction ID from the claim operation
+   * @returns The transaction ID of the claim call
    * @throws {Error} When no active account, app ID not configured, or token_id not found
    */
   public async claimRewards(): Promise<string> {
@@ -337,22 +352,20 @@ export class RewardsClient {
       }
       const tokenId = tokenIdValue["value"]["uint"];
 
-      // 1. Create the asset opt-in transaction with increased fee
-      const optInTxn = makeAssetTransferTxnWithSuggestedParamsFromObject({
-        sender: sender,
-        receiver: sender,
-        amount: 0,
-        assetIndex: tokenId,
-        suggestedParams: { ...suggestedParams }, // Use the increased fee params
-      });
+      // Opt in only when the account does not hold the token yet, at the
+      // minimum fee: the claim's 2000 covers its own inner transfer.
+      if (!(await this.holdsAsset(sender, tokenId))) {
+        const optInTxn = makeAssetTransferTxnWithSuggestedParamsFromObject({
+          sender: sender,
+          receiver: sender,
+          amount: 0,
+          assetIndex: tokenId,
+          suggestedParams: { ...suggestedParams, fee: BigInt(1000) },
+        });
+        atc.addTransaction({ txn: optInTxn, signer: signer });
+      }
 
-      // Wrap it in a TransactionWithSigner
-      const tws = { txn: optInTxn, signer: signer };
-
-      // 2. Add the opt-in transaction to our atomic group
-      atc.addTransaction(tws);
-
-      // 3. Add the method call to 'claim' to our atomic group WITH THE BOX REFERENCE
+      // The claim call, with its box reference
       atc.addMethodCall({
         appID: appId,
         method: this.contract.getMethodByName("claim"),
@@ -375,8 +388,8 @@ export class RewardsClient {
         txIDs: result.txIDs,
       });
 
-      // Return the first transaction ID to match reclaim pattern
-      return result.txIDs[0];
+      // The claim call is the group's last transaction.
+      return result.txIDs[result.txIDs.length - 1];
     } catch (error) {
       console.error("[RewardsClient] Error claiming allocation:", error);
       throw error;
