@@ -19,8 +19,9 @@ PROVIDER_PLATFORMS = {
     "twitter": ("Twitter", "screen_name"),
 }
 
-#: Platforms whose sheet names are handles, so a handle match is safe.
-HANDLE_MATCH_PLATFORMS = {"GitHub", "Reddit", "Twitter"}
+#: Platforms matched by exact handle: Reddit never gives a name out again;
+#: GitHub and Twitter do, so they match only by stored id (audit W7).
+HANDLE_MATCH_PLATFORMS = {"Reddit"}
 
 
 def _is_empty(contributor):
@@ -119,8 +120,8 @@ def contributor_for_social_account(account):
     """Return the contributor ``account`` identifies, or None.
 
     Matches the platform's stable id first (``Handle.uid``), then the exact
-    handle on platforms whose names are handles. A handle matched by name gets
-    the account's id stored.
+    handle on Reddit, whose names are never reused. A handle matched by name
+    gets the account's id stored.
 
     :param account: allauth social account
     :type account: :class:`allauth.socialaccount.models.SocialAccount`

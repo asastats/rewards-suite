@@ -1,6 +1,6 @@
 algorand-python-testing>=1.1.0
 algokit>=2.10.2
-puyapy>=5.7.1
+puyapy==5.9.0
 py-algorand-sdk>=2.11.1
 algorand-python>=3.4.0
 algokit-utils>=4.2.3

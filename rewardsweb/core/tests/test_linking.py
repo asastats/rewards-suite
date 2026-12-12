@@ -72,26 +72,43 @@ class TestContributorForSocialAccount:
         account = _account(user, "discord", "901", username="chris")
         assert contributor_for_social_account(account) is None
 
-    @pytest.mark.parametrize(
-        "provider,platform,key,stored",
-        [
-            ("twitter", "Twitter", "screen_name", "HRCOBB4"),
-            ("reddit", "Reddit", "name", "Germankiwi22"),
-            ("github", "GitHub", "login", "moloch10"),
-        ],
-    )
-    def test_core_linking_matches_handle_and_stores_uid(
-        self, platforms, user, provider, platform, key, stored
-    ):
-        contributor = _contributor(platforms, stored, platform)
-        account = _account(user, provider, "777", **{key: stored.upper()})
+    def test_core_linking_matches_reddit_handle_and_stores_uid(self, platforms, user):
+        contributor = _contributor(platforms, "Germankiwi22", "Reddit")
+        account = _account(user, "reddit", "777", name="GERMANKIWI22")
 
         assert contributor_for_social_account(account) == contributor
         assert Handle.objects.get(contributor=contributor).uid == "777"
 
+    @pytest.mark.parametrize(
+        "provider,platform,key,stored",
+        [
+            ("twitter", "Twitter", "screen_name", "HRCOBB4"),
+            ("github", "GitHub", "login", "moloch10"),
+        ],
+    )
+    def test_core_linking_never_matches_reusable_names(
+        self, platforms, user, provider, platform, key, stored
+    ):
+        contributor = _contributor(platforms, stored, platform)
+        account = _account(user, provider, "777", **{key: stored})
+
+        assert contributor_for_social_account(account) is None
+        assert Handle.objects.get(contributor=contributor).uid == ""
+
+    @pytest.mark.parametrize(
+        "provider,platform",
+        [("twitter", "Twitter"), ("github", "GitHub")],
+    )
+    def test_core_linking_matches_reusable_platforms_by_uid(
+        self, platforms, user, provider, platform
+    ):
+        contributor = _contributor(platforms, "HRCOBB4", platform, uid="777")
+        account = _account(user, provider, "777", screen_name="someone_else")
+        assert contributor_for_social_account(account) == contributor
+
     def test_core_linking_handle_with_another_uid_is_not_matched(self, platforms, user):
-        _contributor(platforms, "HRCOBB4", "Twitter", uid="555")
-        account = _account(user, "twitter", "777", screen_name="HRCOBB4")
+        _contributor(platforms, "Germankiwi22", "Reddit", uid="555")
+        account = _account(user, "reddit", "777", name="Germankiwi22")
         assert contributor_for_social_account(account) is None
 
     def test_core_linking_unknown_provider(self, platforms, user):
@@ -102,8 +119,8 @@ class TestContributorForSocialAccount:
         assert contributor_for_social_account(account) is None
 
     def test_core_linking_no_username_no_match(self, platforms, user):
-        _contributor(platforms, "HRCOBB4", "Twitter")
-        assert contributor_for_social_account(_account(user, "twitter", "777")) is None
+        _contributor(platforms, "Germankiwi22", "Reddit")
+        assert contributor_for_social_account(_account(user, "reddit", "777")) is None
 
 
 @pytest.mark.django_db

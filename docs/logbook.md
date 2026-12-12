@@ -333,3 +333,51 @@ issue `ADDRESSED` with some addresses already paid, and the next run paid them a
 Migration `core/0003_contribution_allocated` marks the contributions of
 `claimable` and `archived` issues allocated. A side effect: setting an issue back
 to `ADDRESSED` no longer allocates its paid contributions again.
+
+### rewardsweb/contract/contract.py `delete_application`, `add_allocations` (R1, R2, 2026-12-12)
+R1: deletion checked only the sender. Deleting with allocations left stranded the
+pool in an account no program can sign for again, and `deploy.py` ships
+`delete_dapp`, a routine step on testnet. Now deletion is refused while the app
+account holds any box ("Allocations remain"), and it closes the token holding and
+the ALGO to the admin, so a stray transfer or the box deposits are not lost
+either. The admin must be opted in to the token (it already must be, for
+`reclaim_allocation`). `network.delete_app` pays 3000 microALGO (call plus two
+inner transactions) and references the token read from global state.
+
+R2: `add_allocations` summed every token transfer to the app across the whole
+group, so two calls in one group counted the same funding and allocated twice
+what was paid. Now the funding must be the transaction right before the call,
+with exactly the summed amount. Both callers (`network._add_allocations` and
+`RewardsClient.addAllocations`) already build the group in that order. The
+alternative from the audit (only one app call per group) was not needed: with a
+fixed position a second call sees the first call, not a transfer.
+
+Artifacts recompiled with puyapy 5.9.0, now pinned in `contract/requirements.txt`
+(the committed TEAL was 5.4.0; audit R4). The ARC-56 `networks` entry was kept:
+testnet app 750934138 still runs the old program; Mainnet will run this one.
+Tests: 182 contract tests (10 new, five of them integration tests on a node),
+100% lines and branches; the audit's R1 and R2 weakness checks now fail.
+
+### rewardsweb/core/linking.py `HANDLE_MATCH_PLATFORMS` (W7, 2026-12-12)
+GitHub and Twitter/X give a name out again after a rename or deletion, and the
+stored ids were all Discord, so whoever registered a contributor's old name and
+signed in got that contributor, and with a wallet could set an empty payout
+address. Name matching is now Reddit only (Reddit never reuses names; its
+allauth uid is the name itself). GitHub and Twitter match only by `Handle.uid`.
+Cost: a contributor known only by a GitHub or Twitter name links through their
+wallet, if their address is on record, or an admin stores the id. The audit's
+other option (a superuser confirming each name match before an address can be
+set) was not taken: it needs a new state on Handle and still lets the stranger
+occupy the contributor.
+
+### rewardsweb/contract/contract.py `setup` claim period (audit R4, 2026-12-12)
+`setup` runs once and accepted any period: 0 makes every allocation expire as it
+is made, and one near 2^64 makes `latest_timestamp + period` overflow, so every
+`add_allocations` fails. Now 0 < period <= ten years (`MAX_CLAIM_PERIOD`). No
+lower bound beyond 0, because testnet runs with 120 s and the integration tests
+with 2 s. Recompiled with puyapy 5.9.0, `networks` kept.
+
+Running the integration tests on a long-lived dev-mode node: the 2-second
+reclaim test failed three times in a row on a node that had run for a while and
+passed on a fresh one (dev-mode block timestamps drift). Restart the node before
+reading that failure as a regression.
