@@ -381,3 +381,14 @@ Running the integration tests on a long-lived dev-mode node: the 2-second
 reclaim test failed three times in a row on a node that had run for a while and
 passed on a fresh one (dev-mode block timestamps drift). Restart the node before
 reading that failure as a regression.
+
+## rewardsweb/contract/artifacts/Rewards.arc56.json (2026-12-12)
+
+Mainnet app 3810537696 created by the user with deploy_and_setup at 74b1afb:
+admin P7GHA5R5ONDSLCIBW2N7KJ6U44A5BBTCOVCODUCQ7KZ62CR6RRP7BW5GGE (cold, signs in a
+wallet), token ASASTATS 393537671, claim period 31536000 (one year). Its approval
+and clear programs on chain match this artifact byte for byte (checked against a
+public node). The id was added under the Mainnet genesis hash and
+static/js/bundle.js rebuilt; testnet 750934138 stays and still runs the older
+program. The wallet path does not top up box deposits (0.0261 ALGO per
+allocation), so the app is funded with spare ALGO by hand.
