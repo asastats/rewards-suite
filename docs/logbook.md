@@ -381,3 +381,56 @@ Running the integration tests on a long-lived dev-mode node: the 2-second
 reclaim test failed three times in a row on a node that had run for a while and
 passed on a fresh one (dev-mode block timestamps drift). Restart the node before
 reading that failure as a regression.
+
+## rewardsweb/contract/artifacts/Rewards.arc56.json (2026-12-12)
+
+Mainnet app 3810537696 created by the user with deploy_and_setup at 74b1afb:
+admin P7GHA5R5ONDSLCIBW2N7KJ6U44A5BBTCOVCODUCQ7KZ62CR6RRP7BW5GGE (cold, signs in a
+wallet), token ASASTATS 393537671, claim period 31536000 (one year). Its approval
+and clear programs on chain match this artifact byte for byte (checked against a
+public node). The id was added under the Mainnet genesis hash and
+static/js/bundle.js rebuilt; testnet 750934138 stays and still runs the older
+program. The wallet path does not top up box deposits (0.0261 ALGO per
+allocation), so the app is funded with spare ALGO by hand.
+
+## deploy/roles/nginx/templates/ssl.conf (2026-12-12)
+
+Pera Connect would not connect on production ("check connection"). It first
+fetches https://wc.perawallet.app/config.json for its WalletConnect v1 bridge
+list (wss://wallet-connect-a..h.perawallet.app); connect-src blocked that, so it
+fell back to its built-in default wss://7.bridge.walletconnect.org, which no
+longer resolves (ERR_NAME_NOT_RESOLVED). Defly does the same with
+https://static.defly.app/wc-bridge-servers.json, which lists the same Pera
+bridges. connect-src now allows https and wss *.perawallet.app and
+static.defly.app, plus data: (a wallet icon is fetched as a data: URL).
+
+## deploy/roles/nginx/templates/ssl.conf (2026-12-12, later)
+
+With the bridges allowed, Pera connected, but "Send transaction" (and the
+sign-in) failed: the browser calls algod directly through use-wallet's default
+node, https://mainnet-api.4160.nodely.dev (testnet-api.4160.nodely.dev after a
+network switch), for /v2/transactions/params. connect-src now allows
+https://*.4160.nodely.dev. A grep of every built chunk (static/js and
+static/assets) for https/wss hosts found no other fetch target that the policy
+still blocks; the rest are links, store pages and Defly's sound file.
+
+## core/templates/account/snippets/algorand_connect.html, rewards admin pages (2026-12-12)
+
+The login/link wallet cards showed every button at once (Connect, Disconnect,
+Send Tx, Auth, Set Active) in a grid until the bundle hid them, and "Send Tx"
+was a leftover test: a real 0-ALGO self-payment, reported only in the console.
+Rebuilt after the ASA Stats website's wallet cards (frontend
+website/templates/snippets/wallet_cards.html): Connect first; Set active,
+Disconnect and the sign-in button start hidden and appear by state; the sign-in
+button reads "Sign in" or "Link address"; Send Tx and sendTransaction removed,
+debug console.info lines dropped. The network switch became one small row.
+
+The admin pages (Add/Reclaim Allocations) sign with whichever wallet account is
+active in the browser, but had no card to connect one: on Mainnet (cold admin,
+no ADMIN_MAINNET_MNEMONIC on the server) the user signed in on the login page
+with the admin wallet, which created a plain user and a Contributor for the
+admin address (walletauth verify creates both for an unknown address), so the
+site showed a contributor, not the superuser. The admin pages now render the
+same cards with method="Admin" when the admin account is not configured:
+connect only, no sign-in button, no network switch. The admin signs in with the
+superuser account and connects the admin wallet there.

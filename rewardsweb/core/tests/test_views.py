@@ -512,6 +512,13 @@ class LoginPageTest(TestCase):
         response = self.client.get(reverse("account_login"))
         self.assertContains(response, reverse("account_reset_password"))
 
+    def test_login_page_wallet_cards_sign_in_without_test_transaction(self):
+        response = self.client.get(reverse("account_login") + "?next=/rewards/claim/")
+        self.assertContains(response, 'id="auth-button-pera"')
+        self.assertContains(response, 'data-next-url="/rewards/claim/"')
+        self.assertContains(response, "Sign in")
+        self.assertNotContains(response, "transaction-button-")
+
 
 @pytest.mark.django_db
 class TestLoginViewDb(BaseUserCreatedView):
@@ -639,6 +646,8 @@ class TestConnectionsView:
         assert "process=login" not in content
         assert 'id="wallet-kibisis"' in content
         assert 'data-next-url="/accounts/3rdparty/"' in content
+        assert "Link address" in content
+        assert "transaction-button-" not in content
 
     def test_connectionsview_requires_login(self, client):
         response = client.get(reverse("socialaccount_connections"))

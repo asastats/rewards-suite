@@ -9,6 +9,7 @@ from django.urls import reverse
 
 from core.models import Contributor
 from rewards.views import AddAllocationsView, ClaimView, ReclaimAllocationsView
+from utils.constants.core import ALGORAND_WALLETS
 
 User = get_user_model()
 
@@ -221,6 +222,43 @@ class TestRewardsAddAllocationsView:
         assert context["use_admin_account"] == mocked_admin.return_value
         # Ensures function was called exactly once
         mocked_admin.assert_called_once_with()
+
+    @pytest.mark.django_db
+    def test_addallocationsview_context_contains_wallets(self, rf, superuser, mocker):
+        mocker.patch(
+            (
+                "rewards.views.Contribution.objects."
+                "addressed_contributions_addresses_and_amounts"
+            ),
+            return_value=(["ADDR1"], [10]),
+        )
+        mocker.patch("rewards.views.is_admin_account_configured")
+        request = rf.get(reverse("add_allocations"))
+        request.user = superuser
+        response = AddAllocationsView.as_view()(request)
+        assert response.context_data["wallets"] == ALGORAND_WALLETS
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("use_admin_account", [False, True])
+    def test_addallocationsview_admin_wallet_cards(
+        self, client, superuser, mocker, use_admin_account
+    ):
+        mocker.patch(
+            (
+                "rewards.views.Contribution.objects."
+                "addressed_contributions_addresses_and_amounts"
+            ),
+            return_value=(["ADDR1"], [10]),
+        )
+        mocker.patch(
+            "rewards.views.is_admin_account_configured", return_value=use_admin_account
+        )
+        client.force_login(superuser)
+        content = client.get(reverse("add_allocations")).content.decode()
+        wallet_id = ALGORAND_WALLETS[0]["id"]
+        assert (f'id="connect-button-{wallet_id}"' in content) is not use_admin_account
+        assert "auth-button-" not in content
+        assert 'id="active-network"' not in content
 
     @pytest.mark.django_db
     def test_addallocationsview_context_for_no_allocations(self, rf, superuser, mocker):
@@ -499,6 +537,23 @@ class TestRewardsReclaimAllocationsView:
         context = response.context_data
         assert context["use_admin_account"] == mocked_admin.return_value
         mocked_admin.assert_called_once_with()
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("use_admin_account", [False, True])
+    def test_reclaimallocationsview_admin_wallet_cards(
+        self, client, superuser, mocker, use_admin_account
+    ):
+        mocker.patch("rewards.views.reclaimable_addresses", return_value=["ADDR1"])
+        mocker.patch(
+            "rewards.views.is_admin_account_configured", return_value=use_admin_account
+        )
+        client.force_login(superuser)
+        response = client.get(reverse("reclaim_allocations"))
+        content = response.content.decode()
+        wallet_id = ALGORAND_WALLETS[0]["id"]
+        assert response.context["wallets"] == ALGORAND_WALLETS
+        assert (f'id="connect-button-{wallet_id}"' in content) is not use_admin_account
+        assert "auth-button-" not in content
 
     # # post
     @pytest.mark.django_db

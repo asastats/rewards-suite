@@ -1,113 +1,69 @@
 {% load i18n static allauth account %}
+{# method: "Login", "Signup", "Link" or "Admin". Admin cards only connect: no sign-in button, no network switch. #}
 
-<div class="space-y-6">
-  <!-- Network Selection -->
-  <div id="active-network" data-network="{{ active_network }}" class="p-6 rounded-xl border-2 border-base-300">
-    <div class="flex items-center gap-2 mb-4">
-      <i class="fas fa-network-wired text-info"></i>
-      <h3 class="text-lg font-semibold">Network Configuration</h3>
-    </div>
-
-    <div class="space-y-4">
-      <div class="flex items-center gap-3">
-        <span class="font-semibold text-base-content/70">Current Network:</span>
-        <span id="network-name" class="badge {% if active_network == 'mainnet' %}badge-success{% else %}badge-warning{% endif %} badge-lg">
-          {{ active_network|title }}
-        </span>
-      </div>
-
-      <div class="flex gap-3">
-        <button type="button" data-network="testnet"
-                class="btn btn-outline {% if active_network == 'testnet' %}btn-disabled{% else %}btn-warning{% endif %}">
-          <i class="fas fa-vial mr-2"></i>
-          Set to Testnet
-        </button>
-
-        <button type="button" data-network="mainnet"
-                class="btn btn-outline {% if active_network == 'mainnet' %}btn-disabled{% else %}btn-success{% endif %}">
-          <i class="fas fa-rocket mr-2"></i>
-          Set to Mainnet
-        </button>
-      </div>
-    </div>
+<div class="space-y-4">
+  {% if method != "Admin" %}
+  <div id="active-network" data-network="{{ active_network }}" class="flex flex-wrap items-center gap-3">
+    <span class="text-sm text-base-content/70">Network:</span>
+    <span id="network-name" class="badge {% if active_network == 'mainnet' %}badge-success{% else %}badge-warning{% endif %}">
+      {{ active_network|title }}
+    </span>
+    <button type="button" data-network="testnet"
+            class="btn btn-xs btn-ghost {% if active_network == 'testnet' %}btn-disabled{% endif %}">
+      Set to Testnet
+    </button>
+    <button type="button" data-network="mainnet"
+            class="btn btn-xs btn-ghost {% if active_network == 'mainnet' %}btn-disabled{% endif %}">
+      Set to Mainnet
+    </button>
   </div>
 
-  <!-- Wallet Connections -->
+  <p class="text-sm text-base-content/70">
+    Connect your wallet, pick the account, then
+    {% if method == "Link" %}link it{% else %}sign in{% endif %}
+    by signing a 0&nbsp;ALGO message. Nothing is sent to the blockchain and there is no fee.
+  </p>
+  {% else %}
+  <p class="text-sm text-base-content/70">
+    Connect the wallet holding the contract's admin account. It only signs the
+    transactions on this page; you stay signed in with your own account.
+  </p>
+  {% endif %}
+
   {% for wallet in wallets %}
-    <div id="wallet-{{ wallet.id }}" class="p-6 rounded-xl border-2 border-base-300 space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="p-2 rounded-lg bg-primary/10 text-primary">
-            <i class="fas fa-wallet"></i>
-          </div>
-          <div>
-            <h4 class="font-semibold text-lg">{{ wallet.name }}</h4>
-            <p class="text-sm text-base-content/70">Algorand Wallet Provider</p>
-          </div>
-        </div>
-      </div>
+    <div id="wallet-{{ wallet.id }}" class="card border border-base-300 bg-base-200">
+      <div class="card-body gap-3 p-5">
+        <h4 class="card-title text-base">{{ wallet.name }}</h4>
 
-      <!-- Connect Button - Full width like Sign In button -->
-      <button id="connect-button-{{ wallet.id }}"
-              type="button"
-              class="btn btn-outline btn-primary w-full">
-        <i class="fas fa-plug mr-2"></i>
-        Connect Wallet
-      </button>
-
-      <!-- Other Actions - Smaller buttons below -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <button id="disconnect-button-{{ wallet.id }}"
-                type="button"
-                class="btn btn-error btn-sm">
-          <i class="fas fa-unlink mr-1"></i>
+        <button id="connect-button-{{ wallet.id }}" type="button" class="btn btn-primary">
+          Connect
+        </button>
+        <button id="set-active-button-{{ wallet.id }}" type="button" class="btn btn-ghost" style="display:none">
+          Set active
+        </button>
+        <button id="disconnect-button-{{ wallet.id }}" type="button" class="btn btn-ghost" style="display:none">
           Disconnect
         </button>
-        <button id="transaction-button-{{ wallet.id }}"
-                type="button"
-                class="btn btn-accent btn-sm">
-          <i class="fas fa-paper-plane mr-1"></i>
-          Send Tx
-        </button>
-        <button id="auth-button-{{ wallet.id }}"
-                type="button"
-                class="btn btn-outline btn-success btn-sm"
-                data-next-url="{% if method == 'Link' %}{{ request.path }}{% else %}{{ request.GET.next }}{% endif %}">
-          <i class="fas fa-fingerprint mr-1"></i>
-          Auth
-        </button>
-        <button id="set-active-button-{{ wallet.id }}"
-                type="button"
-                class="btn btn-outline btn-sm">
-          <i class="fas fa-star mr-1"></i>
-          Set Active
-        </button>
-      </div>
 
-      <!-- Account Selection -->
-      <div class="form-control">
-        <label class="label">
-          <span class="label-text font-semibold">Active Account</span>
-        </label>
-        <div class="p-1 rounded-lg border border-base-300">
-          <select id="active-account-select-{{ wallet.id }}" class="select select-ghost w-full">
-            <option value="">No accounts connected</option>
+        <div>
+          <select id="active-account-select-{{ wallet.id }}" class="select select-sm w-full">
+            <option disabled selected>No accounts</option>
           </select>
+          <span class="mt-1 block text-xs text-base-content/60">
+            {% if method == "Admin" %}Select the admin account{% elif method == "Link" %}Select the account to link{% else %}Select the account to sign in with{% endif %}
+          </span>
         </div>
-        <div class="text-xs text-base-content/60 mt-2">
-          Select an account to use for authentication
-        </div>
+
+        {% if method != "Admin" %}
+        <button id="auth-button-{{ wallet.id }}" type="button" class="btn btn-primary" style="display:none"
+                data-next-url="{% if method == 'Link' %}{{ request.path }}{% else %}{{ request.GET.next }}{% endif %}">
+          {% if method == "Link" %}Link address{% else %}Sign in{% endif %}
+        </button>
+        {% endif %}
       </div>
     </div>
   {% empty %}
-    <div class="p-8 rounded-xl border-2 border-base-300 text-center">
-      <i class="fas fa-wallet text-4xl text-base-content/30 mb-4"></i>
-      <h3 class="text-xl font-semibold mb-2">No Wallets Available</h3>
-      <p class="text-base-content/70 max-w-md mx-auto">
-        No Algorand wallet providers are currently available. 
-        Please ensure you have a compatible wallet extension installed.
-      </p>
-    </div>
+    <p class="text-error">No wallet providers are configured.</p>
   {% endfor %}
 </div>
 

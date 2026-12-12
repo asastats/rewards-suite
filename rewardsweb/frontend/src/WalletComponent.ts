@@ -1,6 +1,5 @@
 import { BaseWallet, WalletManager } from "@txnlab/use-wallet";
 import {
-  AtomicTransactionComposer,
   makePaymentTxnWithSuggestedParamsFromObject,
   encodeUnsignedTransaction,
   isValidAddress,
@@ -12,8 +11,9 @@ import { uint8ArrayToBase64 } from "./walletAdapters";
  * Component for managing individual wallet connections and interactions.
  * 
  * Handles the UI and logic for connecting/disconnecting wallets, setting
- * active accounts, sending transactions, and authentication. Each wallet
- * instance gets its own WalletComponent.
+ * active accounts and signing in. Each wallet instance gets its own
+ * WalletComponent. A card may leave out controls it does not need: the admin
+ * pages render cards without the sign-in button.
  * 
  * @example
  * ```typescript
@@ -39,7 +39,6 @@ export class WalletComponent {
     this.wallet = wallet;
     this.manager = manager;
     this.unsubscribe = wallet.subscribe(() => {
-      console.info(`[${this.wallet.metadata.name}] State change detected. New state:`, this.wallet);
       this.render(this.wallet as any);
     });
   }
@@ -70,36 +69,33 @@ export class WalletComponent {
 
     const { isConnected, isActive, accounts, activeAccount } = state;
 
-    const connectBtn = this.element.querySelector<HTMLButtonElement>(`#connect-button-${this.wallet.id}`)!;
-    const disconnectBtn = this.element.querySelector<HTMLButtonElement>(`#disconnect-button-${this.wallet.id}`)!;
-    const setActiveBtn = this.element.querySelector<HTMLButtonElement>(`#set-active-button-${this.wallet.id}`)!;
-    const authBtn = this.element.querySelector<HTMLButtonElement>(`#auth-button-${this.wallet.id}`)!;
-    const txnBtn = this.element.querySelector<HTMLButtonElement>(`#transaction-button-${this.wallet.id}`)!;
-    const accountSelect = this.element.querySelector<HTMLSelectElement>('select')!;
-    const nameHeader = this.element.querySelector<HTMLHeadingElement>('h4')!;
+    const connectBtn = this.element.querySelector<HTMLButtonElement>(`#connect-button-${this.wallet.id}`);
+    const disconnectBtn = this.element.querySelector<HTMLButtonElement>(`#disconnect-button-${this.wallet.id}`);
+    const setActiveBtn = this.element.querySelector<HTMLButtonElement>(`#set-active-button-${this.wallet.id}`);
+    const authBtn = this.element.querySelector<HTMLButtonElement>(`#auth-button-${this.wallet.id}`);
+    const accountSelect = this.element.querySelector<HTMLSelectElement>('select');
+    const nameHeader = this.element.querySelector<HTMLHeadingElement>('h4');
 
-    // Toggle button visibility and state
-    connectBtn.style.display = isConnected ? 'none' : 'block';
-    disconnectBtn.style.display = isConnected ? 'block' : 'none';
-    setActiveBtn.style.display = isConnected && !isActive ? 'block' : 'none';
-    authBtn.style.display = isConnected && isActive ? 'block' : 'none';
-    txnBtn.style.display = isConnected && isActive ? 'block' : 'none';
+    if (connectBtn) connectBtn.style.display = isConnected ? 'none' : 'block';
+    if (disconnectBtn) disconnectBtn.style.display = isConnected ? 'block' : 'none';
+    if (setActiveBtn) setActiveBtn.style.display = isConnected && !isActive ? 'block' : 'none';
+    if (authBtn) authBtn.style.display = isConnected && isActive ? 'block' : 'none';
 
-    // Active badge
-    let activeBadge = nameHeader.querySelector('.badge');
-    if (isActive && !activeBadge) {
-      activeBadge = document.createElement('span');
-      activeBadge.className = 'badge badge-success';
-      activeBadge.textContent = 'Active';
-      nameHeader.appendChild(activeBadge);
-    } else if (!isActive && activeBadge) {
-      activeBadge.remove();
+    if (nameHeader) {
+      let activeBadge = nameHeader.querySelector('.badge');
+      if (isActive && !activeBadge) {
+        activeBadge = document.createElement('span');
+        activeBadge.className = 'badge badge-success ml-2';
+        activeBadge.textContent = 'Active';
+        nameHeader.appendChild(activeBadge);
+      } else if (!isActive && activeBadge) {
+        activeBadge.remove();
+      }
     }
 
-    // Accounts dropdown
-    if (isConnected) {
+    if (accountSelect) {
       accountSelect.innerHTML = '';
-      if (accounts.length > 0) {
+      if (isConnected && accounts.length > 0) {
         accounts.forEach(account => {
           const option = document.createElement('option');
           option.value = account.address;
@@ -113,12 +109,6 @@ export class WalletComponent {
         option.disabled = true;
         accountSelect.appendChild(option);
       }
-    } else {
-      accountSelect.innerHTML = '';
-      const option = document.createElement('option');
-      option.textContent = 'No accounts';
-      option.disabled = true;
-      accountSelect.appendChild(option);
     }
   }
 
@@ -150,62 +140,6 @@ export class WalletComponent {
   };
 
   /**
-   * Sends a test transaction using the wallet.
-   *
-   * Creates and sends a zero-amount payment transaction to the active account
-   * as a test of transaction signing capabilities.
-   */
-  sendTransaction = async () => {
-    const txnButton = this.element?.querySelector(
-      `#transaction-button-${this.wallet.id}`
-    ) as HTMLButtonElement;
-    /* istanbul ignore next */
-    if (!txnButton) return;
-
-    try {
-      const activeAddress = this.wallet?.activeAccount?.address;
-      if (!activeAddress) {
-        throw new Error("[App] No active account");
-      }
-
-      if (!isValidAddress(activeAddress)) {
-        throw new Error(`[App] Invalid address format: ${activeAddress}`);
-      }
-
-      const atc = new AtomicTransactionComposer();
-      const suggestedParams = await this.manager.algodClient
-        .getTransactionParams()
-        .do();
-      const transaction = makePaymentTxnWithSuggestedParamsFromObject({
-        sender: activeAddress,
-        receiver: activeAddress,
-        amount: 0,
-        suggestedParams,
-      });
-
-      atc.addTransaction({
-        txn: transaction,
-        signer: this.wallet.transactionSigner,
-      });
-      console.info(`[App] Sending transaction...`, transaction);
-
-      txnButton.disabled = true;
-      txnButton.textContent = "Sending Transaction...";
-
-      const result = await atc.execute(this.manager.algodClient, 4);
-      console.info(`[App] ✅ Successfully sent transaction!`, {
-        confirmedRound: result.confirmedRound,
-        txIDs: result.txIDs,
-      });
-    } catch (error) {
-      console.error("[App] Error signing transaction:", error);
-    } finally {
-      txnButton.disabled = false;
-      txnButton.textContent = "Send Transaction";
-    }
-  };
-
-  /**
    * Authenticates the user with the backend using wallet signing.
    *
    * Performs a cryptographic authentication flow:
@@ -219,10 +153,9 @@ export class WalletComponent {
       const activeAddress = this.wallet?.activeAccount?.address;
       if (!activeAddress || !isValidAddress(activeAddress)) {
         throw new Error(
-          `[App] Invalid or missing address: ${activeAddress || "undefined"}` 
+          `Invalid or missing address: ${activeAddress || "undefined"}`
         );
       }
-      console.info(`[App] Authenticating with address: ${activeAddress}`);
 
       const getCsrfToken = () => {
         const name = "csrftoken";
@@ -247,7 +180,6 @@ export class WalletComponent {
 
       // Secret only this page knows; the verify refuses the proof without it.
       const binding = newBinding();
-      console.info("[App] Fetching nonce for address:", activeAddress);
       const nonceResponse = await fetch("/api/wallet/nonce/", {
         method: "POST",
         headers,
@@ -255,11 +187,10 @@ export class WalletComponent {
       });
       const nonceData = await nonceResponse.json();
       if (nonceData.error) {
-        throw new Error(`[App] Failed to fetch nonce: ${nonceData.error}`);
+        throw new Error(`Failed to fetch nonce: ${nonceData.error}`);
       }
       const nonce = nonceData.nonce;
       const prefix = nonceData.prefix;
-      console.info("[App] Received nonce:", nonce);
 
       const message = `${prefix}${nonce}`;
       const note = new TextEncoder().encode(message);
@@ -274,19 +205,13 @@ export class WalletComponent {
         suggestedParams,
       });
       const encodedTx = encodeUnsignedTransaction(transaction);
-      console.info("[App] Client encodedTx:", Array.from(encodedTx));
-      console.info("[App] Signing transaction with note:", message);
       const signedTxs = await this.wallet.signTransactions([encodedTx]);
 
       if (!signedTxs[0]) {
-        throw new Error("[App] No signed transaction returned");
+        throw new Error("No signed transaction returned");
       }
       const signedTxBytes = signedTxs[0];
       const signedTxBase64 = uint8ArrayToBase64(signedTxBytes);
-      console.info(
-        "[App] Signed transaction base64 length:",
-        signedTxBase64.length
-      );
 
       const body: {
         address: string;
@@ -312,12 +237,9 @@ export class WalletComponent {
       });
       const verifyData = await verifyResponse.json();
       if (!verifyData.success) {
-        throw new Error(`[App] Verification failed: ${verifyData.error}`);
+        throw new Error(`Verification failed: ${verifyData.error}`);
       }
 
-      console.info(
-        `[App] ✅ Successfully authenticated with ${this.wallet.metadata.name}!`
-      );
       /* istanbul ignore next */
       window.location.href = verifyData.redirect_url || "/"; 
 
@@ -364,8 +286,6 @@ export class WalletComponent {
         await this.disconnect();
       } else if (target.id === `set-active-button-${this.wallet.id}`) {
         await this.setActive();
-      } else if (target.id === `transaction-button-${this.wallet.id}`) {
-        await this.sendTransaction();
       } else if (target.id === `auth-button-${this.wallet.id}`) {
         const nextUrl = target.dataset.nextUrl;
         await this.auth(nextUrl);
