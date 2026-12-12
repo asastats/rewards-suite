@@ -13,6 +13,8 @@ class WalletNonce(models.Model):
     nonce = models.CharField(max_length=64, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     used = models.BooleanField(default=False)
+    # SHA-256 hex of the page's binding secret; empty for a nonce issued without one.
+    binding = models.CharField(max_length=64, blank=True, default="")
 
     def __str__(self):
         """Return instance's string representation.

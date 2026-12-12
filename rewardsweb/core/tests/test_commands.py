@@ -27,9 +27,9 @@ class TestDeployDappCommand:
         ) as output_log:
             call_command("deploy_dapp")
             output_log.assert_called_once_with(
-                "Application 5050 successfully deployed on testnet!"
+                "Application 5050 successfully deployed on mainnet!"
             )
-        mocked_deploy.assert_called_once_with("testnet")
+        mocked_deploy.assert_called_once_with("mainnet")
 
     def test_deploy_dapp_command_output_for_provided_network_value(self, mocker):
         app_id = 5051

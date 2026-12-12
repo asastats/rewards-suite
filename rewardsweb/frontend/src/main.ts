@@ -1,10 +1,14 @@
-import { WalletManager, WalletId } from '@txnlab/use-wallet'
+import { WalletManager } from '@txnlab/use-wallet'
+import { createWalletManager } from './walletAdapters'
 import { ActiveNetwork } from './ActiveNetwork'
 import { WalletComponent } from './WalletComponent'
 import { RewardsClient } from './RewardsClient'
 import { ClaimComponent } from './ClaimComponent'
 import { AddAllocationsComponent } from './AddAllocationsComponent'
 import { ReclaimAllocationsComponent } from './ReclaimAllocationsComponent'
+
+/** Networks the backend may name (`WALLET_CONNECT_NETWORK_OPTIONS`). */
+export const NETWORKS = ['mainnet', 'testnet']
 
 /**
  * Main application class that orchestrates the entire frontend application.
@@ -80,12 +84,11 @@ export class App {
       }
 
       const walletsData = await walletsResponse.json()
-      const walletIds = walletsData.map((w: any) => w.id as WalletId)
+      const networkData = await networkResponse.json()
+      // The session's network; Pera and Defly get its chain id at construction.
+      const network = NETWORKS.includes(networkData?.network) ? networkData.network : 'mainnet'
 
-      this.walletManager = new WalletManager({
-        wallets: walletIds,
-        defaultNetwork: 'testnet',
-      })
+      this.walletManager = createWalletManager(walletsData, network)
 
       // Bind network selector
       const activeNetworkEl = document.getElementById('active-network')
@@ -132,8 +135,9 @@ export class App {
 
       await this.walletManager.resumeSessions()
 
-      window.addEventListener('beforeunload', () => {
-        this.walletManager?.resumeSessions()
+      // Not beforeunload: a wallet hand-off (wc: link) fires it and keeps the page.
+      window.addEventListener('pagehide', (event: PageTransitionEvent) => {
+        if (event.persisted) return
         this.activeNetworkComponent?.destroy?.()
         this.walletComponents.forEach(c => c.destroy?.())
         this.claimComponent?.destroy?.()

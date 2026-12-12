@@ -5,6 +5,8 @@ import {
   encodeUnsignedTransaction,
   isValidAddress,
 } from "algosdk";
+import { newBinding } from "./binding";
+import { uint8ArrayToBase64 } from "./walletAdapters";
 
 /**
  * Component for managing individual wallet connections and interactions.
@@ -243,11 +245,13 @@ export class WalletComponent {
         "X-CSRFToken": getCsrfToken(),
       };
 
+      // Secret only this page knows; the verify refuses the proof without it.
+      const binding = newBinding();
       console.info("[App] Fetching nonce for address:", activeAddress);
       const nonceResponse = await fetch("/api/wallet/nonce/", {
         method: "POST",
         headers,
-        body: JSON.stringify({ address: activeAddress }),
+        body: JSON.stringify({ address: activeAddress, binding }),
       });
       const nonceData = await nonceResponse.json();
       if (nonceData.error) {
@@ -278,7 +282,7 @@ export class WalletComponent {
         throw new Error("[App] No signed transaction returned");
       }
       const signedTxBytes = signedTxs[0];
-      const signedTxBase64 = btoa(String.fromCharCode(...signedTxBytes));
+      const signedTxBase64 = uint8ArrayToBase64(signedTxBytes);
       console.info(
         "[App] Signed transaction base64 length:",
         signedTxBase64.length
@@ -288,11 +292,13 @@ export class WalletComponent {
         address: string;
         signedTransaction: string;
         nonce: string;
+        binding: string;
         next?: string;
       } = {
         address: activeAddress,
         signedTransaction: signedTxBase64,
         nonce,
+        binding,
       };
 
       if (nextUrl) {

@@ -1,70 +1,28 @@
 {
-  "__vite-optional-peer-dep:@agoralabs-sh/avm-web-provider:@txnlab/use-wallet": {
-    "file": "assets/use-wallet-D28_Th7j.js",
-    "name": "use-wallet",
-    "src": "__vite-optional-peer-dep:@agoralabs-sh/avm-web-provider:@txnlab/use-wallet",
-    "isDynamicEntry": true
-  },
-  "__vite-optional-peer-dep:@walletconnect/modal:@txnlab/use-wallet": {
-    "file": "assets/use-wallet-C2qkn1u0.js",
-    "name": "use-wallet",
-    "src": "__vite-optional-peer-dep:@walletconnect/modal:@txnlab/use-wallet",
-    "isDynamicEntry": true
-  },
-  "__vite-optional-peer-dep:@walletconnect/sign-client:@txnlab/use-wallet": {
-    "file": "assets/use-wallet-C2wpfpKa.js",
-    "name": "use-wallet",
-    "src": "__vite-optional-peer-dep:@walletconnect/sign-client:@txnlab/use-wallet",
-    "isDynamicEntry": true
-  },
-  "__vite-optional-peer-dep:@web3auth/base-provider:@txnlab/use-wallet": {
-    "file": "assets/use-wallet-BmqKEIcW.js",
-    "name": "use-wallet",
-    "src": "__vite-optional-peer-dep:@web3auth/base-provider:@txnlab/use-wallet",
-    "isDynamicEntry": true
-  },
-  "__vite-optional-peer-dep:@web3auth/base:@txnlab/use-wallet": {
-    "file": "assets/use-wallet-BCyO2iwT.js",
-    "name": "use-wallet",
-    "src": "__vite-optional-peer-dep:@web3auth/base:@txnlab/use-wallet",
-    "isDynamicEntry": true
-  },
-  "__vite-optional-peer-dep:@web3auth/modal:@txnlab/use-wallet": {
-    "file": "assets/use-wallet-CXMU0K5m.js",
-    "name": "use-wallet",
-    "src": "__vite-optional-peer-dep:@web3auth/modal:@txnlab/use-wallet",
-    "isDynamicEntry": true
-  },
-  "__vite-optional-peer-dep:@web3auth/single-factor-auth:@txnlab/use-wallet": {
-    "file": "assets/use-wallet-jQWhZX8m.js",
-    "name": "use-wallet",
-    "src": "__vite-optional-peer-dep:@web3auth/single-factor-auth:@txnlab/use-wallet",
-    "isDynamicEntry": true
-  },
-  "_es5-DpwS1tMq.js": {
-    "file": "assets/es5-DpwS1tMq.js",
+  "_es5-C2CgW41O.js": {
+    "file": "assets/es5-C2CgW41O.js",
     "name": "es5",
     "imports": [
       "index.html"
     ]
   },
-  "_index-3449716b-m_VRd8xs.js": {
-    "file": "assets/index-3449716b-m_VRd8xs.js",
-    "name": "index-3449716b",
+  "_index-ba872692-CTa_Sww5.js": {
+    "file": "assets/index-ba872692-CTa_Sww5.js",
+    "name": "index-ba872692",
     "imports": [
       "index.html",
-      "_es5-DpwS1tMq.js"
+      "_es5-C2CgW41O.js"
     ],
     "dynamicImports": [
-      "node_modules/@perawallet/connect/dist/App-a422543c.js"
+      "node_modules/@txnlab/use-wallet-pera/node_modules/@perawallet/connect/dist/App-7d8df221.js"
     ]
   },
-  "_index-cd5905ac-BuEM3V9F.js": {
-    "file": "assets/index-cd5905ac-BuEM3V9F.js",
+  "_index-cd5905ac-BBTXOym_.js": {
+    "file": "assets/index-cd5905ac-BBTXOym_.js",
     "name": "index-cd5905ac",
     "imports": [
       "index.html",
-      "_es5-DpwS1tMq.js"
+      "_es5-C2CgW41O.js"
     ],
     "dynamicImports": [
       "node_modules/@blockshake/defly-connect/dist/App-58ab7d48.js"
@@ -76,67 +34,70 @@
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
-      "__vite-optional-peer-dep:@walletconnect/sign-client:@txnlab/use-wallet",
-      "__vite-optional-peer-dep:@walletconnect/modal:@txnlab/use-wallet",
-      "node_modules/@blockshake/defly-connect/dist/index.js",
-      "__vite-optional-peer-dep:@agoralabs-sh/avm-web-provider:@txnlab/use-wallet",
-      "node_modules/lute-connect/dist/main.esm.js",
       "index.html",
-      "node_modules/@perawallet/connect/dist/index.js",
-      "__vite-optional-peer-dep:@web3auth/modal:@txnlab/use-wallet",
-      "__vite-optional-peer-dep:@web3auth/base:@txnlab/use-wallet",
-      "__vite-optional-peer-dep:@web3auth/base-provider:@txnlab/use-wallet",
-      "__vite-optional-peer-dep:@web3auth/single-factor-auth:@txnlab/use-wallet"
+      "node_modules/@txnlab/use-wallet-pera/node_modules/@perawallet/connect/dist/index.js",
+      "node_modules/@blockshake/defly-connect/dist/index.js",
+      "node_modules/@txnlab/use-wallet-lute/node_modules/lute-connect/dist/main.esm.js",
+      "node_modules/@agoralabs-sh/avm-web-provider/dist/index.js"
+    ]
+  },
+  "node_modules/@agoralabs-sh/avm-web-provider/dist/index.js": {
+    "file": "assets/dist-DYr3Bhg2.js",
+    "name": "dist",
+    "src": "node_modules/@agoralabs-sh/avm-web-provider/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
     ]
   },
   "node_modules/@blockshake/defly-connect/dist/App-58ab7d48.js": {
-    "file": "assets/App-58ab7d48-BEp0DTMs.js",
+    "file": "assets/App-58ab7d48-_DiVkbwj.js",
     "name": "App-58ab7d48",
     "src": "node_modules/@blockshake/defly-connect/dist/App-58ab7d48.js",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_index-cd5905ac-BuEM3V9F.js",
-      "_es5-DpwS1tMq.js"
+      "_index-cd5905ac-BBTXOym_.js",
+      "_es5-C2CgW41O.js"
     ]
   },
   "node_modules/@blockshake/defly-connect/dist/index.js": {
-    "file": "assets/dist-PH-5fdt7.js",
+    "file": "assets/dist-tJho2v8K.js",
     "name": "dist",
     "src": "node_modules/@blockshake/defly-connect/dist/index.js",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_index-cd5905ac-BuEM3V9F.js",
-      "_es5-DpwS1tMq.js"
+      "_index-cd5905ac-BBTXOym_.js",
+      "_es5-C2CgW41O.js"
     ]
   },
-  "node_modules/@perawallet/connect/dist/App-a422543c.js": {
-    "file": "assets/App-a422543c-BoGTotuF.js",
-    "name": "App-a422543c",
-    "src": "node_modules/@perawallet/connect/dist/App-a422543c.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "index.html",
-      "_index-3449716b-m_VRd8xs.js",
-      "_es5-DpwS1tMq.js"
-    ]
-  },
-  "node_modules/@perawallet/connect/dist/index.js": {
-    "file": "assets/dist-BLJAoQAM.js",
-    "name": "dist",
-    "src": "node_modules/@perawallet/connect/dist/index.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "index.html",
-      "_index-3449716b-m_VRd8xs.js",
-      "_es5-DpwS1tMq.js"
-    ]
-  },
-  "node_modules/lute-connect/dist/main.esm.js": {
-    "file": "assets/main.esm-W8YK8u9h.js",
+  "node_modules/@txnlab/use-wallet-lute/node_modules/lute-connect/dist/main.esm.js": {
+    "file": "assets/main.esm-D0p1Cm1-.js",
     "name": "main.esm",
-    "src": "node_modules/lute-connect/dist/main.esm.js",
+    "src": "node_modules/@txnlab/use-wallet-lute/node_modules/lute-connect/dist/main.esm.js",
     "isDynamicEntry": true
+  },
+  "node_modules/@txnlab/use-wallet-pera/node_modules/@perawallet/connect/dist/App-7d8df221.js": {
+    "file": "assets/App-7d8df221-B4Jo6o8p.js",
+    "name": "App-7d8df221",
+    "src": "node_modules/@txnlab/use-wallet-pera/node_modules/@perawallet/connect/dist/App-7d8df221.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_index-ba872692-CTa_Sww5.js",
+      "_es5-C2CgW41O.js"
+    ]
+  },
+  "node_modules/@txnlab/use-wallet-pera/node_modules/@perawallet/connect/dist/index.js": {
+    "file": "assets/dist-t1uPawb_.js",
+    "name": "dist",
+    "src": "node_modules/@txnlab/use-wallet-pera/node_modules/@perawallet/connect/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_index-ba872692-CTa_Sww5.js",
+      "_es5-C2CgW41O.js"
+    ]
   }
 }

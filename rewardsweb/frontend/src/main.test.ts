@@ -87,6 +87,14 @@ const mockReclaimAllocationsComponentInstance = {
   destroy: jest.fn(),
 }
 
+// The manager comes from walletAdapters; hand back the mocked WalletManager.
+jest.mock('./walletAdapters', () => ({
+  createWalletManager: jest.fn(() => {
+    const { WalletManager } = require('@txnlab/use-wallet')
+    return new WalletManager()
+  }),
+}))
+
 // Mock the ActiveNetwork component
 jest.mock('./ActiveNetwork', () => ({
   ActiveNetwork: jest.fn(() => mockActiveNetworkInstance),
@@ -241,7 +249,7 @@ describe('main.ts', () => {
   })
 
   it('should initialize the application without errors when wallet elements are present', async () => {
-    const { WalletManager } = require('@txnlab/use-wallet')
+    const { createWalletManager } = require('./walletAdapters')
     const { ActiveNetwork } = require('./ActiveNetwork')
     const { WalletComponent } = require('./WalletComponent')
     const { ClaimComponent } = require('./ClaimComponent')
@@ -257,10 +265,10 @@ describe('main.ts', () => {
 
     await new Promise(process.nextTick) // Allow promises to resolve
 
-    expect(WalletManager).toHaveBeenCalledWith({
-      wallets: ['pera', 'defly', 'lute'],
-      defaultNetwork: 'testnet',
-    })
+    expect(createWalletManager).toHaveBeenCalledWith(
+      [{ id: 'pera' }, { id: 'defly' }, { id: 'lute' }],
+      'testnet',
+    )
     expect(ActiveNetwork).toHaveBeenCalledTimes(1)
     expect(ActiveNetwork().bind).toHaveBeenCalledWith(mockActiveNetworkEl)
     expect(WalletComponent).toHaveBeenCalledTimes(3)
@@ -297,7 +305,7 @@ describe('main.ts', () => {
     expect(mockAppErrorDiv.style.display).toBe('block')
   })
 
-  it('should handle beforeunload event cleanup', async () => {
+  it('should clean up on pagehide', async () => {
     const { WalletManager } = require('@txnlab/use-wallet')
     const { ActiveNetwork } = require('./ActiveNetwork')
     const { WalletComponent } = require('./WalletComponent')
@@ -310,18 +318,58 @@ describe('main.ts', () => {
     const event = new Event('DOMContentLoaded')
     document.dispatchEvent(event)
     await new Promise(process.nextTick)
+    const resumed = WalletManager().resumeSessions.mock.calls.length
 
-    // Trigger beforeunload event
-    const beforeUnloadEvent = new Event('beforeunload')
-    window.dispatchEvent(beforeUnloadEvent)
+    const pagehide = new Event('pagehide') as any
+    pagehide.persisted = false
+    window.dispatchEvent(pagehide)
 
-    // Just verify they were called without counting exact times
-    expect(WalletManager().resumeSessions).toHaveBeenCalled()
+    expect(WalletManager().resumeSessions).toHaveBeenCalledTimes(resumed)
     expect(ActiveNetwork().destroy).toHaveBeenCalled()
     expect(WalletComponent().destroy).toHaveBeenCalled()
     expect(ClaimComponent().destroy).toHaveBeenCalled()
     expect(AddAllocationsComponent().destroy).toHaveBeenCalled()
     expect(ReclaimAllocationsComponent().destroy).toHaveBeenCalled()
+  })
+
+  it('should keep components on a pagehide into the back-forward cache', async () => {
+    const { WalletComponent } = require('./WalletComponent')
+
+    require('./main')
+
+    document.dispatchEvent(new Event('DOMContentLoaded'))
+    await new Promise(process.nextTick)
+
+    const pagehide = new Event('pagehide') as any
+    pagehide.persisted = true
+    window.dispatchEvent(pagehide)
+
+    expect(WalletComponent().destroy).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['mainnet', 'mainnet'],
+    ['testnet', 'testnet'],
+    ['betanet', 'mainnet'],
+    [undefined, 'mainnet'],
+  ])('should build the manager on session network %s as %s', async (sessionNetwork, expected) => {
+    const { createWalletManager } = require('./walletAdapters')
+    ;(global.fetch as jest.Mock).mockImplementation((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve(
+            url === '/api/wallet/wallets/' ? [{ id: 'pera' }] : { network: sessionNetwork },
+          ),
+      }),
+    )
+
+    require('./main')
+
+    document.dispatchEvent(new Event('DOMContentLoaded'))
+    await new Promise(process.nextTick)
+
+    expect(createWalletManager).toHaveBeenCalledWith([{ id: 'pera' }], expected)
   })
 
   it('should skip initialization when no wallet elements are present', async () => {

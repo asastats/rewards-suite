@@ -45,8 +45,9 @@ export class ActiveNetwork {
   /**
    * Handles click events on network selection buttons.
    *
-   * Updates the active network in the wallet manager and sends the change
-   * to the backend server via API call.
+   * Stores the network in the session, ends the wallet sessions (a Pera or
+   * Defly session is tied to one chain id) and reloads, so the page builds a
+   * new manager on that network.
    *
    * @param e - The click event
    * @private
@@ -55,13 +56,11 @@ export class ActiveNetwork {
     const btn = e.target as HTMLElement;
     const network = btn.dataset.network as NetworkId;
 
-    if (!network) return;
-
-    this.manager.setActiveNetwork(network);
+    if (!network || network === this.manager.activeNetwork) return;
 
     try {
       const csrfToken = this.getCsrfToken();
-      await fetch("/api/wallet/active-network/", {
+      const response = await fetch("/api/wallet/active-network/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -69,6 +68,11 @@ export class ActiveNetwork {
         },
         body: JSON.stringify({ network }),
       });
+      if (!response.ok) {
+        throw new Error(`Network not changed: ${response.status}`);
+      }
+      await this.manager.disconnect();
+      window.location.reload();
     } catch (error) {
       console.error("Error setting active network:", error);
     }

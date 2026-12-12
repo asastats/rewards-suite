@@ -29,7 +29,7 @@ from django.urls import include, path
 
 from api import urls as api_urls
 from core import urls as core_urls
-from core.views import LoginView, SignupView
+from core.views import ConnectionsView, LoginView, SignupView
 from rewards import urls as rewards_urls
 from walletauth import urls as walletauth_urls
 
@@ -42,6 +42,11 @@ urlpatterns = [
     # authentication
     path("accounts/login/", LoginView.as_view(), name="account_login"),
     path("accounts/signup/", SignupView.as_view(), name="account_signup"),
+    path(
+        "accounts/3rdparty/",
+        ConnectionsView.as_view(),
+        name="socialaccount_connections",
+    ),
     path("accounts/", include("allauth.urls")),
     # captcha namespace
     path("captcha/", include("captcha.urls")),

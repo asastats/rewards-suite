@@ -27,15 +27,20 @@
     "vite-plugin-node-polyfills": "0.28.0"
   },
   "dependencies": {
-    "@blockshake/defly-connect": "^1.2.1",
-    "@perawallet/connect": "^1.4.2",
-    "@txnlab/use-wallet": "^4.3.1",
-    "algosdk": "^3.5.2",
-    "lute-connect": "^1.6.3"
+    "@blockshake/defly-connect": "1.2.1",
+    "@perawallet/connect": "1.6.1",
+    "@txnlab/use-wallet": "5.0.0",
+    "@txnlab/use-wallet-defly": "5.0.0",
+    "@txnlab/use-wallet-kibisis": "5.0.0",
+    "@txnlab/use-wallet-lute": "5.0.0",
+    "@txnlab/use-wallet-pera": "5.0.0",
+    "algosdk": "3.7.0",
+    "lute-connect": "1.7.0"
   },
   "overrides": {
     "js-yaml": "^4.1.1",
     "@tootallnate/once": ">=3.0.1",
-    "bn.js": ">=4.12.3"
+    "bn.js": ">=4.12.3",
+    "algosdk": "3.7.0"
   }
 }

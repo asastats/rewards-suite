@@ -4,7 +4,7 @@
 
 <div class="space-y-3 w-full">
   {% for provider in social_providers %}
-    <a href="{% provider_login_url provider.id process='login' %}"
+    <a href="{% provider_login_url provider.id process=process|default:'login' %}"
        class="btn btn-outline w-full justify-start gap-3 p-4 h-auto min-h-0 hover:shadow-md transition-all duration-200
               {% if provider.id == 'google' %}border-[#4285F4] text-[#4285F4] hover:bg-[#4285F4] hover:text-white{% endif %}
               {% if provider.id == 'github' %}border-base-content text-base-content hover:bg-base-content hover:text-white{% endif %}

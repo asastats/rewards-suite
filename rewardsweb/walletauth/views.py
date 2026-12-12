@@ -1,19 +1,21 @@
 """Module containing views for wallet authorization and authentication."""
 
-import base64
 import json
+import re
+from hashlib import sha256
+from hmac import compare_digest
 from secrets import token_hex
 
-import msgpack
 from algosdk.encoding import is_valid_address
-from algosdk.transaction import SignedTransaction
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
+from django.utils.http import url_has_allowed_host_and_scheme
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from contract.network import reclaimable_addresses
+from core.linking import contributor_for_address
 from core.models import Contribution, Contributor, Profile
 from rewards.helpers import (
     added_allocations_for_addresses,
@@ -22,13 +24,57 @@ from rewards.helpers import (
 )
 from utils.constants.core import (
     ALGORAND_WALLETS,
+    NETWORK_GENESIS,
+    WALLET_CONNECT_DEFAULT_NETWORK,
     WALLET_CONNECT_NETWORK_OPTIONS,
     WALLET_CONNECT_NONCE_PREFIX,
 )
-from utils.helpers import verify_signed_transaction
 from walletauth.models import WalletNonce
+from walletauth.throttling import WalletLoginRateThrottle
+from walletauth.verifiers import AlgorandSignedTxnVerifier
 
 User = get_user_model()
+
+#: The page's binding secret: 32 random bytes in hex.
+BINDING_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _binding_hash(value):
+    """Return the SHA-256 hex digest stored for a binding secret.
+
+    :param value: the binding secret as sent by the page
+    :type value: str
+    :return: str
+    """
+    return sha256(value.encode()).hexdigest()
+
+
+def session_network(request):
+    """Return the session's network, or the default when unset or unknown.
+
+    :param request: HTTP request object
+    :return: str
+    """
+    network = request.session.get("active_network", WALLET_CONNECT_DEFAULT_NETWORK)
+    return network if network in NETWORK_GENESIS else WALLET_CONNECT_DEFAULT_NETWORK
+
+
+def safe_next(request):
+    """Return the request's ``next`` when it stays on this host, else None.
+
+    :param request: HTTP request object
+    :var target: requested redirect target
+    :type target: str
+    :return: str or None
+    """
+    target = request.data.get("next") or ""
+    target = target.strip() if isinstance(target, str) else ""
+    if target and url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return target
+
+    return None
 
 
 class WalletsAPIView(APIView):
@@ -53,7 +99,7 @@ class WalletsAPIView(APIView):
 class ActiveNetworkAPIView(APIView):
     """Get or update the active network stored in the session.
 
-    - `GET` returns the currently active network (default: `testnet`)
+    - `GET` returns the currently active network (default: `WALLET_CONNECT_DEFAULT_NETWORK`, mainnet)
     - `POST` sets a new active network
 
     :param request: HTTP request object
@@ -67,8 +113,7 @@ class ActiveNetworkAPIView(APIView):
         :return: JSON response with:
             - network (str): current active network name
         """
-        active_network = request.session.get("active_network", "testnet")
-        return Response({"network": active_network})
+        return Response({"network": session_network(request)})
 
     def post(self, request, *args, **kwargs):
         """Handle POST request to set the active network.
@@ -104,11 +149,14 @@ class ActiveNetworkAPIView(APIView):
 class WalletNonceAPIView(APIView):
     """Generate nonce for wallet authentication."""
 
+    throttle_classes = [WalletLoginRateThrottle]
+
     def post(self, request, *args, **kwargs):
         """Create nonce linked to address.
 
         Expected JSON:
             - address (str)
+            - binding (str): the page's secret, 64 lower-case hex characters
 
         :param request: HTTP request object
         :return: JSON response with:
@@ -122,6 +170,7 @@ class WalletNonceAPIView(APIView):
                 data = json.loads(request.body.decode())
 
             address = data.get("address")
+            binding = data.get("binding")
 
         except Exception:
             return Response({"error": "Invalid JSON"}, status=400)
@@ -131,14 +180,21 @@ class WalletNonceAPIView(APIView):
                 {"error": f"Invalid or missing address: {address}"}, status=400
             )
 
+        if not isinstance(binding, str) or not BINDING_RE.match(binding):
+            return Response({"error": "Invalid binding"}, status=400)
+
         nonce = token_hex(16)
-        WalletNonce.objects.create(address=address, nonce=nonce)
+        WalletNonce.objects.create(
+            address=address, nonce=nonce, binding=_binding_hash(binding)
+        )
 
         return Response({"nonce": nonce, "prefix": WALLET_CONNECT_NONCE_PREFIX})
 
 
 class WalletVerifyAPIView(APIView):
     """Verify wallet signature and log the user in."""
+
+    throttle_classes = [WalletLoginRateThrottle]
 
     def post(self, request, *args, **kwargs):
         """Verify signed transaction and authenticate the user.
@@ -147,6 +203,8 @@ class WalletVerifyAPIView(APIView):
             - address (str)
             - signedTransaction (str)
             - nonce (str)
+            - binding (str): the secret sent with the nonce request
+            - next (str, optional): same-host redirect target
 
         :return: JSON { "success": bool, "redirect_url": "/" } on success
         """
@@ -154,6 +212,7 @@ class WalletVerifyAPIView(APIView):
             address = request.data.get("address")
             signed_transaction_base64 = request.data.get("signedTransaction")
             nonce_str = request.data.get("nonce")
+            binding = request.data.get("binding")
         except Exception:
             return Response({"success": False, "error": "Invalid request"}, status=400)
 
@@ -170,113 +229,50 @@ class WalletVerifyAPIView(APIView):
                 nonce=nonce_str, address=address, used=False
             )
         except WalletNonce.DoesNotExist:
-            print(f"[WalletVerifyAPIView] Nonce not found or already used: {nonce_str}")
             return Response(
                 {"success": False, "error": "Nonce not found or already used"},
                 status=400,
             )
 
         if nonce_obj.is_expired():
-            print(f"[WalletVerifyAPIView] Nonce expired: {nonce_str}")
             return Response({"success": False, "error": "Nonce expired"}, status=400)
 
-        # Decode and verify the signed transaction
-        try:
-            signed_tx_bytes = base64.b64decode(signed_transaction_base64)
-            # Decode msgpack to dict
-            txn_dict = msgpack.unpackb(signed_tx_bytes)
-            # Undictify to SignedTransaction
-            stxn = SignedTransaction.undictify(txn_dict)
-            note = (
-                stxn.transaction.note.decode("utf-8")
-                if stxn.transaction.note
-                else "No note"
-            )
-            print(
-                f"[WalletVerifyAPIView] Decoded signed transaction, sender: "
-                f"{stxn.transaction.sender}, note: {note}"
+        if not (
+            nonce_obj.binding
+            and isinstance(binding, str)
+            and compare_digest(nonce_obj.binding, _binding_hash(binding))
+        ):
+            return Response(
+                {"success": False, "error": "Sign-in started on another page"},
+                status=400,
             )
 
-            # Verify the signature
-            verified = verify_signed_transaction(stxn)
-            if not verified:
-                print(
-                    f"[WalletVerifyAPIView] Signature verification failed "
-                    f"for address: {address}"
-                )
-                return Response(
-                    {"success": False, "error": "Invalid signature"}, status=400
-                )
-
-            # Bind the proof to the claimed identity. ``verify_signed_transaction``
-            # only confirms the signature is internally valid (against the txn's
-            # own sender or authorizing address); it does not tie that signature
-            # to ``address``. Without the check below, an attacker can request a
-            # nonce for a victim's address, sign a transaction carrying that
-            # nonce with their OWN key, and be logged in as the victim.
-            if stxn.transaction.sender != address:
-                return Response(
-                    {"success": False, "error": "Signature does not match the address"},
-                    status=400,
-                )
-
-            # Reject a (possibly forged) rekey claim. ``authorizing_address`` is
-            # attacker-controllable in the submitted transaction and cannot be
-            # trusted off-chain, so only an own-key signature is accepted. To
-            # support legitimately rekeyed accounts instead of rejecting them,
-            # confirm on-chain that ``sender`` is rekeyed to this authorizing
-            # address (algod ``account_info(sender)["auth-addr"]``) before
-            # accepting -- that reintroduces a node call for rekeyed accounts
-            # only, keeping the fast path indexer-free.
-            if (
-                stxn.authorizing_address is not None
-                and stxn.authorizing_address != stxn.transaction.sender
-            ):
-                return Response(
-                    {"success": False, "error": "Rekeyed account not supported"},
-                    status=400,
-                )
-
-            # Defense in depth: the proof must be a 0-ALGO self-payment, never a
-            # value-bearing or non-payment transaction.
-            if (
-                getattr(stxn.transaction, "type", None) != "pay"
-                or getattr(stxn.transaction, "amt", 0) != 0
-            ):
-                return Response(
-                    {"success": False, "error": "Invalid transaction"}, status=400
-                )
-
-            # Check if the note contains the nonce
-            note_str = (
-                stxn.transaction.note.decode("utf-8") if stxn.transaction.note else ""
-            )
-            if (
-                not note_str.startswith(WALLET_CONNECT_NONCE_PREFIX)
-                or note_str.split(WALLET_CONNECT_NONCE_PREFIX)[1] != nonce_str
-            ):
-                print(
-                    f"[WalletVerifyAPIView] Note mismatch - "
-                    f"expected nonce: {nonce_str}, got note: {note_str}"
-                )
-                return Response(
-                    {"success": False, "error": "Invalid nonce in transaction"},
-                    status=400,
-                )
-
-            print(
-                f"[WalletVerifyAPIView] Signature and nonce "
-                f"verified for address: {address}"
-            )
-
-        except Exception as e:
-            print(f"[WalletVerifyAPIView] Verification error: {e}")
+        verifier = AlgorandSignedTxnVerifier(session_network(request))
+        if not verifier.verify(
+            address=address,
+            nonce=nonce_str,
+            prefix=WALLET_CONNECT_NONCE_PREFIX,
+            signed_b64=signed_transaction_base64,
+        ):
             return Response(
                 {"success": False, "error": "Invalid signed transaction"}, status=400
             )
 
         nonce_obj.mark_used()
-        print(f"[WalletVerifyAPIView] Nonce marked used: {nonce_str}")
+
+        redirect_url = safe_next(request) or settings.LOGIN_REDIRECT_URL
+
+        # Signed in already (e.g. through Discord): the address joins that profile.
+        if request.user.is_authenticated:
+            if not contributor_for_address(request.user, address):
+                return Response(
+                    {
+                        "success": False,
+                        "error": "This address belongs to another account",
+                    },
+                    status=400,
+                )
+            return Response({"success": True, "redirect_url": redirect_url})
 
         # Link or create user via Contributor
         contributor = Contributor.objects.filter(address=address).first()
@@ -296,13 +292,9 @@ class WalletVerifyAPIView(APIView):
             user.profile.contributor = contributor
             user.profile.save()
 
-        print(f"[WalletVerifyAPIView] Logged in user: {user.username}")
-
         # Set the backend and log in the user
         user.backend = "django.contrib.auth.backends.ModelBackend"
         login(request, user)
-
-        redirect_url = request.data.get("next", settings.LOGIN_REDIRECT_URL)
 
         return Response({"success": True, "redirect_url": redirect_url})
 

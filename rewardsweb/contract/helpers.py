@@ -83,7 +83,7 @@ def environment_variables():
     }
 
 
-def is_admin_account_configured(network="testnet"):
+def is_admin_account_configured(network="mainnet"):
     """Return True if admin account can make calls to Rewards dApp.
 
     :param network: The network where the dApp exists (e.g., ``"testnet"``).

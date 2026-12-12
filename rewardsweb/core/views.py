@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from allauth.account.views import LoginView as AllauthLoginView
 from allauth.account.views import SignupView as AllauthSignupView
+from allauth.socialaccount.views import ConnectionsView as AllauthConnectionsView
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
@@ -70,6 +71,7 @@ from utils.constants.core import (
     ALGORAND_WALLETS,
     ISSUE_CREATION_LABEL_CHOICES,
     ISSUE_PRIORITY_CHOICES,
+    WALLET_CONNECT_DEFAULT_NETWORK,
 )
 from utils.helpers import calculate_transpareny_report_period
 
@@ -1261,6 +1263,24 @@ class DeactivateProfileView(FormView):
         return super().form_valid(form)
 
 
+class ConnectionsView(AllauthConnectionsView):
+    """Linked accounts view that also offers the wallet connection."""
+
+    def get_context_data(self, **kwargs):
+        """Add wallet and network data to the context.
+
+        :param kwargs: Additional keyword arguments
+        :return: Context dictionary with wallet and network data
+        :rtype: dict
+        """
+        context = super().get_context_data(**kwargs)
+        context["wallets"] = ALGORAND_WALLETS
+        context["active_network"] = self.request.session.get(
+            "active_network", WALLET_CONNECT_DEFAULT_NETWORK
+        )
+        return context
+
+
 class LoginView(AllauthLoginView):
     """Custom login view that includes wallet connection context."""
 
@@ -1277,7 +1297,7 @@ class LoginView(AllauthLoginView):
         context = super().get_context_data(**kwargs)
         context["wallets"] = ALGORAND_WALLETS
         context["active_network"] = self.request.session.get(
-            "active_network", "testnet"
+            "active_network", WALLET_CONNECT_DEFAULT_NETWORK
         )
         return context
 
@@ -1298,7 +1318,7 @@ class SignupView(AllauthSignupView):
         context = super().get_context_data(**kwargs)
         context["wallets"] = ALGORAND_WALLETS
         context["active_network"] = self.request.session.get(
-            "active_network", "testnet"
+            "active_network", WALLET_CONNECT_DEFAULT_NETWORK
         )
         return context
 

@@ -10,6 +10,29 @@ import { WalletManager, NetworkId } from "@txnlab/use-wallet";
 import rewardsABI from "../../contract/artifacts/Rewards.arc56.json";
 import { Buffer } from "buffer";
 
+/** Genesis hash per network: the keys deploy.py writes under the artifact's `networks`. */
+export const GENESIS_HASHES: Record<string, string> = {
+  mainnet: "wGHE2Pwdvd7S12BL5FaOP20EGYesN73ktiC1qzkkit8=",
+  testnet: "SGO1GKSzyE7IEPItTxCByw9x8FmnrCDexi9/cOUJOiI=",
+};
+
+/**
+ * App id per network, read from the ARC-56 artifact's `networks`.
+ *
+ * @param networks - The artifact's `networks` section.
+ * @returns App ids keyed by network id; a network without a deployment is absent.
+ */
+export function appIdsFromArtifact(
+  networks: Record<string, { appID?: number }> | undefined
+): Record<string, number> {
+  const ids: Record<string, number> = {};
+  for (const [network, hash] of Object.entries(GENESIS_HASHES)) {
+    const appId = networks?.[hash]?.appID;
+    if (appId) ids[network] = appId;
+  }
+  return ids;
+}
+
 /**
  * Client for interacting with the Rewards smart contract and backend API.
  *
@@ -28,7 +51,7 @@ export class RewardsClient {
   private manager: WalletManager;
   private algodClient: Algodv2;
   private contract: ABIContract;
-  private rewardsAppIds: { [key in NetworkId]?: number };
+  private rewardsAppIds: Record<string, number>;
 
   /**
    * Creates an instance of RewardsClient.
@@ -40,11 +63,7 @@ export class RewardsClient {
     this.algodClient = this.manager.algodClient;
     this.contract = new ABIContract(rewardsABI as any);
 
-    // Hardcoded App IDs for different networks
-    this.rewardsAppIds = {
-      [NetworkId.MAINNET]: 0, // TODO: Replace with your Mainnet App ID
-      [NetworkId.TESTNET]: 750934138, // TODO: Replace with your Testnet App ID
-    };
+    this.rewardsAppIds = appIdsFromArtifact((rewardsABI as any).networks);
   }
 
   /**
@@ -124,7 +143,7 @@ export class RewardsClient {
       }
 
       const appInfo = await this.algodClient.getApplicationByID(appId).do();
-      const globalState = appInfo.params.globalState;
+      const globalState = appInfo.params?.globalState;
       if (!globalState || globalState.length === 0) {
         throw new Error("Contract global state is empty or not found");
       }
@@ -223,7 +242,7 @@ export class RewardsClient {
 
       // Fetch the token_id from the contract's global state (needed for foreign_assets)
       const appInfo = await this.algodClient.getApplicationByID(appId).do();
-      const globalState = appInfo.params.globalState;
+      const globalState = appInfo.params?.globalState;
       if (!globalState || globalState.length === 0) {
         throw new Error("Contract global state is empty or not found");
       }
@@ -305,7 +324,7 @@ export class RewardsClient {
 
       // Fetch the token_id from the contract's global state
       const appInfo = await this.algodClient.getApplicationByID(appId).do();
-      const globalState = appInfo.params.globalState;
+      const globalState = appInfo.params?.globalState;
       if (!globalState || globalState.length === 0) {
         throw new Error("Contract global state is empty or not found");
       }

@@ -1324,7 +1324,7 @@ class TestContractNetworkPublicFunctions:
             "2EVGZ4BGOSL3J64UYDE2BUGTNTBZZZLI54VUQQNZZLYCDODLY33UGXNSIU"
         ]
         assert len(returned) == 1
-        mocked_client.assert_called_once_with("token", "address")
+        mocked_client.assert_called_once_with("token-mainnet", "address-mainnet")
         client.application_boxes.assert_called_once_with(123)
         calls = [
             mocker.call(

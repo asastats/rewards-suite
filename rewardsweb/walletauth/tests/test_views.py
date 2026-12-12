@@ -1,23 +1,35 @@
 """Testing module for walletauth app's views."""
 
 import json
+from datetime import timedelta
+from hashlib import sha256
 from unittest import mock
 
 import pytest
-from algosdk.transaction import SignedTransaction
+from algosdk import encoding
+from algosdk.account import generate_account
+from algosdk.transaction import PaymentTxn, SuggestedParams
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
+from django.core.cache import cache
 from django.test import RequestFactory
 from django.views import View
+from django.utils import timezone
+from rest_framework.parsers import JSONParser
 from rest_framework.permissions import IsAdminUser
 from rest_framework.request import Request
 from rest_framework.test import APIRequestFactory
 from rest_framework.views import APIView
 
 from core.models import Contributor, Profile
-from utils.constants.core import WALLET_CONNECT_NONCE_PREFIX
+from utils.constants.core import (
+    NETWORK_GENESIS,
+    WALLET_CONNECT_DEFAULT_NETWORK,
+    WALLET_CONNECT_NONCE_PREFIX,
+)
 from walletauth.models import WalletNonce
+from walletauth.throttling import WalletLoginRateThrottle
 from walletauth.views import (
     ActiveNetworkAPIView,
     AddAllocationsAPIView,
@@ -28,6 +40,8 @@ from walletauth.views import (
     WalletNonceAPIView,
     WalletsAPIView,
     WalletVerifyAPIView,
+    safe_next,
+    session_network,
 )
 
 User = get_user_model()
@@ -85,7 +99,7 @@ class TestActiveNetworkAPIView:
         response = view(request)
 
         assert response.status_code == 200
-        assert response.data == {"network": "testnet"}
+        assert response.data == {"network": "mainnet"}
 
     @pytest.mark.django_db
     def test_walletauth_activenetworkapiview_post_valid_network(self, view, rf, mocker):
@@ -156,6 +170,32 @@ class TestActiveNetworkAPIView:
         assert response.data == {"error": "Invalid JSON"}
 
 
+BINDING = "ab" * 32
+
+
+@pytest.fixture(autouse=True)
+def _clear_throttle_cache():
+    """Start every test with empty throttle counters."""
+    cache.clear()
+    yield
+    cache.clear()
+
+
+def _hash(value):
+    return sha256(value.encode()).hexdigest()
+
+
+def _signed_proof(private_key, address, note, network="mainnet", **overrides):
+    """Return base64 of a signed 0-ALGO self-payment carrying ``note``."""
+    genesis_id, genesis_hash = NETWORK_GENESIS[network]
+    sp = SuggestedParams(
+        fee=1000, first=1, last=1000, gh=genesis_hash, gen=genesis_id, flat_fee=True
+    )
+    kwargs = {"sender": address, "sp": sp, "receiver": address, "amt": 0, "note": note}
+    kwargs.update(overrides)
+    return encoding.msgpack_encode(PaymentTxn(**kwargs).sign(private_key))
+
+
 class TestWalletNonceAPIView:
     """Test suite for WalletNonceAPIView."""
 
@@ -174,46 +214,33 @@ class TestWalletNonceAPIView:
     def test_walletauth_walletnonceapiview_is_subclass_of_view(self):
         assert issubclass(WalletNonceAPIView, View)
 
-    @pytest.mark.django_db
-    def test_walletauth_walletnonceapiview_valid_request(
-        self, view, rf, valid_address, mocker
-    ):
-        """Test successful nonce generation for valid address."""
-        # Mock the is_valid_address to return True for our test address
-        mocker.patch("walletauth.views.is_valid_address", return_value=True)
+    def test_walletauth_walletnonceapiview_is_throttled(self):
+        assert WalletNonceAPIView.throttle_classes == [WalletLoginRateThrottle]
 
-        data = {"address": valid_address}
-        request = rf.post("/nonce/", data=data, format="json")
+    @pytest.mark.django_db
+    def test_walletauth_walletnonceapiview_valid_request(self, view, rf, valid_address):
+        request = rf.post(
+            "/nonce/", data={"address": valid_address, "binding": BINDING}, format="json"
+        )
 
         response = view(request)
 
         assert response.status_code == 200
-        response_data = response.data
-        assert "nonce" in response_data
-        assert response_data["prefix"] == WALLET_CONNECT_NONCE_PREFIX
-        assert WalletNonce.objects.filter(
-            address=valid_address, nonce=response_data["nonce"]
-        ).exists()
+        assert response.data["prefix"] == WALLET_CONNECT_NONCE_PREFIX
+        nonce = WalletNonce.objects.get(address=valid_address, nonce=response.data["nonce"])
+        assert nonce.binding == _hash(BINDING)
 
     @pytest.mark.django_db
     def test_walletauth_walletnonceapiview_fallback_to_json_body(
         self, mocker, valid_address
     ):
-        """Test fallback to request.body JSON parsing when request.data is missing."""
-        # Mock address validation and nonce creation so we don't hit DB or crypto
-        mocker.patch("walletauth.views.is_valid_address", return_value=True)
         mocker.patch("walletauth.views.token_hex", return_value="fixednonce")
-
-        rf = RequestFactory()  # <-- WSGIRequest → request.data does NOT exist
-        json_body = json.dumps({"address": valid_address})
-
-        request = rf.post(
+        request = RequestFactory().post(
             "/nonce/",
-            data=json_body,  # <-- MUST be a string, not dict
+            data=json.dumps({"address": valid_address, "binding": BINDING}),
             content_type="application/json",
         )
 
-        # Call .post() directly so fallback branch executes
         response = WalletNonceAPIView().post(request)
 
         assert response.status_code == 200
@@ -223,755 +250,362 @@ class TestWalletNonceAPIView:
         }
 
     def test_walletauth_walletnonceapiview_invalid_json(self, view, rf):
-        """Test handling of invalid JSON."""
         request = rf.post("/nonce/", data="invalid json", format="json")
         response = view(request)
 
         assert response.status_code == 400
-        response_data = response.data
-        assert response_data["error"] == "Invalid JSON"
+        assert response.data["error"] == "Invalid JSON"
 
     def test_walletauth_walletnonceapiview_missing_address(self, view, rf):
-        """Test handling of missing address."""
-        request = rf.post("/nonce/", data={}, format="json")
+        request = rf.post("/nonce/", data={"binding": BINDING}, format="json")
         response = view(request)
 
         assert response.status_code == 400
-        response_data = response.data
-        assert "Invalid or missing address" in response_data["error"]
+        assert "Invalid or missing address" in response.data["error"]
 
-    def test_walletauth_walletnonceapiview_invalid_address(self, view, rf, mocker):
-        """Test handling of invalid address."""
-        mocker.patch("walletauth.views.is_valid_address", return_value=False)
+    def test_walletauth_walletnonceapiview_invalid_address(self, view, rf):
+        request = rf.post(
+            "/nonce/", data={"address": "invalid_address", "binding": BINDING}, format="json"
+        )
+        response = view(request)
 
-        data = {"address": "invalid_address"}
+        assert response.status_code == 400
+        assert "Invalid or missing address" in response.data["error"]
+
+    @pytest.mark.parametrize("binding", [None, "", "AB" * 32, "ab" * 31, 123, "g" * 64])
+    def test_walletauth_walletnonceapiview_rejects_missing_or_malformed_binding(
+        self, view, rf, valid_address, binding
+    ):
+        data = {"address": valid_address}
+        if binding is not None:
+            data["binding"] = binding
         request = rf.post("/nonce/", data=data, format="json")
 
         response = view(request)
 
         assert response.status_code == 400
-        response_data = response.data
-        assert "Invalid or missing address" in response_data["error"]
+        assert response.data["error"] == "Invalid binding"
 
 
+@pytest.mark.django_db
+def test_walletauth_nonce_throttle_answers_429_past_the_rate(settings):
+    view = WalletNonceAPIView().as_view()
+    rate = settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["walletauth-login"]
+    limit = int(rate.split("/")[0])
+    statuses = [
+        view(APIRequestFactory().post("/nonce/", data={}, format="json")).status_code
+        for _ in range(limit + 1)
+    ]
+    assert statuses[:limit] == [400] * limit
+    assert statuses[limit] == 429
+
+
+def test_walletauth_throttle_is_inert_without_a_rate(mocker):
+    mocker.patch.object(
+        WalletLoginRateThrottle, "THROTTLE_RATES", {}, create=True
+    )
+    assert WalletLoginRateThrottle().get_rate() is None
+
+
+class TestWalletVerifyHelpers:
+    """Test suite for the verify view's helpers."""
+
+    @pytest.mark.parametrize(
+        "stored,expected",
+        [
+            (None, WALLET_CONNECT_DEFAULT_NETWORK),
+            ("mainnet", "mainnet"),
+            ("testnet", "testnet"),
+            ("betanet", WALLET_CONNECT_DEFAULT_NETWORK),
+        ],
+    )
+    def test_walletauth_session_network(self, stored, expected):
+        request = RequestFactory().get("/")
+        request.session = {} if stored is None else {"active_network": stored}
+        assert session_network(request) == expected
+
+    @pytest.mark.parametrize(
+        "target,expected",
+        [
+            ("/rewards/claim/", "/rewards/claim/"),
+            ("  /profile/  ", "/profile/"),
+            ("http://testserver/x/", "http://testserver/x/"),
+            ("https://evil.example/", None),
+            ("//evil.example/", None),
+            ("javascript:alert(1)", None),
+            ("", None),
+            (None, None),
+            (["/a/"], None),
+        ],
+    )
+    def test_walletauth_safe_next(self, target, expected):
+        request = Request(APIRequestFactory().post("/verify/", {"next": target}, format="json"))
+        request.parsers = [JSONParser()]
+        assert safe_next(request) == expected
+
+
+@pytest.mark.django_db
 class TestWalletVerifyAPIView:
-    """Test suite for WalletVerifyAPIView."""
+    """Test suite for WalletVerifyAPIView, with real signed transactions."""
 
     @pytest.fixture
     def view(self):
         return WalletVerifyAPIView().as_view()
 
     @pytest.fixture
-    def rf(self):
-        return APIRequestFactory()
+    def account(self):
+        private_key, address = generate_account()
+        return private_key, address
 
     @pytest.fixture
-    def valid_address(self):
-        return "2EVGZ4BGOSL3J64UYDE2BUGTNTBZZZLI54VUQQNZZLYCDODLY33UGXNSIU"
+    def nonce(self, account):
+        return WalletNonce.objects.create(
+            address=account[1], nonce="n" * 32, binding=_hash(BINDING)
+        )
 
     @pytest.fixture
-    def valid_nonce(self):
-        return "abc123def456"
+    def login_mock(self, mocker):
+        return mocker.patch("walletauth.views.login")
 
-    @pytest.fixture
-    def mock_signed_transaction(self, valid_nonce, valid_address):
-        """Create a mock signed transaction with proper note."""
-        mock_stxn = mock.MagicMock(spec=SignedTransaction)
-        mock_stxn.signature = "mock_signature"
-        mock_stxn.transaction = mock.MagicMock()
-        # The signer must be the address being authenticated (identity binding),
-        # and the proof must be a 0-ALGO self-payment.
-        mock_stxn.transaction.sender = valid_address
-        mock_stxn.transaction.type = "pay"
-        mock_stxn.transaction.amt = 0
-        # Create a mock note that can be decoded
-        mock_note = mock.MagicMock()
-        mock_note.decode.return_value = f"{WALLET_CONNECT_NONCE_PREFIX}{valid_nonce}"
-        mock_stxn.transaction.note = mock_note
-        mock_stxn.authorizing_address = None
-        return mock_stxn
+    def _post(self, view, data, network=None, user=None):
+        request = APIRequestFactory().post("/verify/", data=data, format="json")
+        request.session = {} if network is None else {"active_network": network}
+        if user is not None:
+            request.user = user
+        return view(request)
 
-    @pytest.fixture
-    def mock_wallet_nonce(self, valid_address, valid_nonce):
-        """Create a mock WalletNonce object."""
-        mock_nonce = mock.MagicMock(spec=WalletNonce)
-        mock_nonce.nonce = valid_nonce
-        mock_nonce.address = valid_address
-        mock_nonce.used = False
-        mock_nonce.is_expired.return_value = False
-        mock_nonce.mark_used = mock.MagicMock()
-        return mock_nonce
-
-    def setup_method(self):
-        """Setup method to mock is_valid_address for all tests."""
-        # Mock is_valid_address to return True by default
-        self.is_valid_address_patcher = mock.patch(
-            "walletauth.views.is_valid_address", return_value=True
-        )
-        self.mock_is_valid_address = self.is_valid_address_patcher.start()
-
-    def teardown_method(self):
-        """Teardown method to stop patchers."""
-        self.is_valid_address_patcher.stop()
-
-    def _verify_mocks(self, mocker, mock_wallet_nonce, mock_signed_transaction):
-        """Patch the decode/verify pipeline so policy checks are reached."""
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=True)
-
-    def test_walletauth_walletverifyapiview_rejects_sender_address_mismatch(
-        self, view, rf, valid_address, mocker, mock_wallet_nonce, mock_signed_transaction
+    def test_walletauth_walletverifyapiview_signed_in_user_gets_the_address(
+        self, view, account, nonce, login_mock
     ):
-        """Reject a valid signature whose signer is not the claimed address.
+        user = User.objects.create(username="discorduser")
 
-        Guards the authentication-bypass: an attacker requests a nonce for a
-        victim address and signs with their own key. ``verify_signed_transaction``
-        passes, but the signer differs from the address, so login must not occur.
-        """
-        mock_signed_transaction.transaction.sender = "Z" * 58
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
-        self._verify_mocks(mocker, mock_wallet_nonce, mock_signed_transaction)
-        mock_login = mocker.patch("walletauth.views.login")
+        response = self._post(
+            view, self._data(account, nonce, next="/accounts/3rdparty/"), user=user
+        )
 
-        response = view(request)
+        assert response.status_code == 200
+        assert response.data["redirect_url"] == "/accounts/3rdparty/"
+        user.profile.refresh_from_db()
+        assert user.profile.contributor.address == account[1]
+        login_mock.assert_not_called()
+
+    def test_walletauth_walletverifyapiview_signed_in_user_refused_foreign_address(
+        self, view, account, nonce, login_mock
+    ):
+        owner = User.objects.create(username="owner")
+        owner.profile.contributor = Contributor.objects.create(
+            name="owner", address=account[1]
+        )
+        owner.profile.save()
+        user = User.objects.create(username="intruder")
+
+        response = self._post(view, self._data(account, nonce), user=user)
 
         assert response.status_code == 400
-        assert response.data == {
-            "success": False,
-            "error": "Signature does not match the address",
-        }
-        mock_wallet_nonce.mark_used.assert_not_called()
-        mock_login.assert_not_called()
+        assert response.data["error"] == "This address belongs to another account"
+        user.profile.refresh_from_db()
+        assert user.profile.contributor is None
 
-    def test_walletauth_walletverifyapiview_rejects_forged_rekey(
-        self, view, rf, valid_address, mocker, mock_wallet_nonce, mock_signed_transaction
-    ):
-        """Reject a transaction claiming a rekey to a different address.
-
-        ``authorizing_address`` is attacker-controllable and is not trusted
-        off-chain, so a signature against a fabricated authorizing address must
-        not authenticate the sender.
-        """
-        mock_signed_transaction.transaction.sender = valid_address
-        mock_signed_transaction.authorizing_address = "Y" * 58
+    def _data(self, account, nonce, network="mainnet", **extra):
+        private_key, address = account
+        note = f"{WALLET_CONNECT_NONCE_PREFIX}{nonce.nonce}".encode()
         data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
+            "address": address,
+            "signedTransaction": _signed_proof(private_key, address, note, network),
+            "nonce": nonce.nonce,
+            "binding": BINDING,
         }
-        request = rf.post("/verify/", data=data, format="json")
-        self._verify_mocks(mocker, mock_wallet_nonce, mock_signed_transaction)
-        mock_login = mocker.patch("walletauth.views.login")
-
-        response = view(request)
-
-        assert response.status_code == 400
-        assert response.data == {
-            "success": False,
-            "error": "Rekeyed account not supported",
-        }
-        mock_wallet_nonce.mark_used.assert_not_called()
-        mock_login.assert_not_called()
-
-    def test_walletauth_walletverifyapiview_rejects_non_payment(
-        self, view, rf, valid_address, mocker, mock_wallet_nonce, mock_signed_transaction
-    ):
-        """Reject a proof that is not a 0-ALGO payment transaction."""
-        mock_signed_transaction.transaction.sender = valid_address
-        mock_signed_transaction.transaction.type = "axfer"
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
-        self._verify_mocks(mocker, mock_wallet_nonce, mock_signed_transaction)
-        mock_login = mocker.patch("walletauth.views.login")
-
-        response = view(request)
-
-        assert response.status_code == 400
-        assert response.data == {"success": False, "error": "Invalid transaction"}
-        mock_login.assert_not_called()
+        data.update(extra)
+        return data
 
     def test_walletauth_walletverifyapiview_is_subclass_of_view(self):
         assert issubclass(WalletVerifyAPIView, View)
 
-    def test_walletauth_walletverifyapiview_invalid_json(self, view, rf):
-        """Test handling of invalid JSON."""
-        request = rf.post("/verify/", data="invalid json", format="json")
-        response = view(request)
-
-        assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {"success": False, "error": "Invalid request"}
-
-    def test_walletauth_walletverifyapiview_missing_data(self, view, rf, valid_address):
-        """Test handling of missing required data."""
-        data = {"address": valid_address}  # Missing signedTransaction and nonce
-        request = rf.post("/verify/", data=data, format="json")
-
-        response = view(request)
-
-        assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {"success": False, "error": "Missing data"}
-
-    def test_walletauth_walletverifyapiview_invalid_address(self, view, rf):
-        """Test handling of invalid address."""
-        # Override the mock for this specific test
-        self.mock_is_valid_address.return_value = False
-
-        data = {
-            "address": "invalid_address",
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": "abc123",
-        }
-        request = rf.post("/verify/", data=data, format="json")
-        response = view(request)
-
-        assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {
-            "success": False,
-            "error": "Invalid address: invalid_address",
-        }
-
-    def test_walletauth_walletverifyapiview_nonce_not_found(
-        self, view, rf, valid_address, mocker
-    ):
-        """Test handling of non-existent nonce."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": "nonexistent_nonce",
-        }
-        request = rf.post("/verify/", data=data, format="json")
-
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get",
-            side_effect=WalletNonce.DoesNotExist,
-        )
-
-        response = view(request)
-
-        assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {
-            "success": False,
-            "error": "Nonce not found or already used",
-        }
-
-    def test_walletauth_walletverifyapiview_nonce_expired(
-        self, view, rf, valid_address, mocker, mock_wallet_nonce
-    ):
-        """Test handling of expired nonce."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": "expired_nonce",
-        }
-        request = rf.post("/verify/", data=data, format="json")
-
-        mock_wallet_nonce.is_expired.return_value = True
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-
-        response = view(request)
-
-        assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {"success": False, "error": "Nonce expired"}
-
-    def test_walletauth_walletverifyapiview_invalid_signed_transaction(
-        self, view, rf, valid_address, mocker, mock_wallet_nonce
-    ):
-        """Test handling of invalid signed transaction base64."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "invalid_base64",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
-
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch(
-            "walletauth.views.base64.b64decode", side_effect=Exception("Invalid base64")
-        )
-
-        response = view(request)
-
-        assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {
-            "success": False,
-            "error": "Invalid signed transaction",
-        }
-
-    def test_walletauth_walletverifyapiview_signature_verification_failed(
-        self,
-        view,
-        rf,
-        valid_address,
-        mocker,
-        mock_wallet_nonce,
-        mock_signed_transaction,
-    ):
-        """Test handling of failed signature verification."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
-
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=False)
-
-        response = view(request)
-
-        assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {"success": False, "error": "Invalid signature"}
-
-    def test_walletauth_walletverifyapiview_nonce_mismatch_in_note(
-        self,
-        view,
-        rf,
-        valid_address,
-        mocker,
-        mock_wallet_nonce,
-        mock_signed_transaction,
-    ):
-        """Test handling of nonce mismatch in transaction note."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
-
-        # Set up transaction with wrong nonce in note
-        mock_signed_transaction.transaction.note.decode.return_value = (
-            f"{WALLET_CONNECT_NONCE_PREFIX}wrong_nonce"
-        )
-
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=True)
-
-        response = view(request)
-
-        assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {
-            "success": False,
-            "error": "Invalid nonce in transaction",
-        }
+    def test_walletauth_walletverifyapiview_is_throttled(self):
+        assert WalletVerifyAPIView.throttle_classes == [WalletLoginRateThrottle]
 
     def test_walletauth_walletverifyapiview_success_new_user(
-        self,
-        view,
-        rf,
-        valid_address,
-        mocker,
-        mock_wallet_nonce,
-        mock_signed_transaction,
+        self, view, account, nonce, login_mock
     ):
-        """Test successful verification with new user creation."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
-
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=True)
-        mocker.patch(
-            "walletauth.views.Contributor.objects.filter",
-            return_value=mock.MagicMock(first=lambda: None),
-        )
-        mock_user_create = mocker.patch("walletauth.views.User.objects.create")
-        mocker.patch("walletauth.views.Contributor.objects.create")
-        mock_login = mocker.patch("walletauth.views.login")
-
-        response = view(request)
+        response = self._post(view, self._data(account, nonce))
 
         assert response.status_code == 200
-        response_data = response.data
-        assert response_data == {"success": True, "redirect_url": "/"}
-        mock_wallet_nonce.mark_used.assert_called_once()
-        mock_user_create.assert_called_once()
-        mock_login.assert_called_once()
-
-    def test_walletauth_walletverifyapiview_success_existing_contributor_no_profile(
-        self,
-        view,
-        rf,
-        valid_address,
-        mocker,
-        mock_wallet_nonce,
-        mock_signed_transaction,
-    ):
-        """Test successful verification with existing contributor but no profile."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
-
-        mock_contributor = mock.MagicMock(spec=Contributor)
-        mock_contributor.address = valid_address
-
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=True)
-        mocker.patch(
-            "walletauth.views.Contributor.objects.filter",
-            return_value=mock.MagicMock(first=lambda: mock_contributor),
-        )
-        mocker.patch(
-            "walletauth.views.Profile.objects.filter",
-            return_value=mock.MagicMock(first=lambda: None),
-        )
-        mock_user_create = mocker.patch("walletauth.views.User.objects.create")
-        mock_login = mocker.patch("walletauth.views.login")
-
-        response = view(request)
-
-        assert response.status_code == 200
-        response_data = response.data
-        assert response_data == {"success": True, "redirect_url": "/"}
-        mock_wallet_nonce.mark_used.assert_called_once()
-        mock_user_create.assert_called_once()
-        mock_login.assert_called_once()
-
-    def test_walletauth_walletverifyapiview_success_existing_user(
-        self,
-        view,
-        rf,
-        valid_address,
-        mocker,
-        mock_wallet_nonce,
-        mock_signed_transaction,
-    ):
-        """Test successful verification with existing user."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
-
-        mock_contributor = mock.MagicMock(spec=Contributor)
-        mock_contributor.address = valid_address
-        mock_profile = mock.MagicMock(spec=Profile)
-        mock_user = mock.MagicMock(spec=User)
-        mock_profile.user = mock_user
-
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=True)
-        mocker.patch(
-            "walletauth.views.Contributor.objects.filter",
-            return_value=mock.MagicMock(first=lambda: mock_contributor),
-        )
-        mocker.patch(
-            "walletauth.views.Profile.objects.filter",
-            return_value=mock.MagicMock(first=lambda: mock_profile),
-        )
-        mock_login = mocker.patch("walletauth.views.login")
-
-        response = view(request)
-
-        assert response.status_code == 200
-        response_data = response.data
-        assert response_data == {"success": True, "redirect_url": "/"}
-        mock_wallet_nonce.mark_used.assert_called_once()
-        assert mock_user.backend == "django.contrib.auth.backends.ModelBackend"
-        wrapped_request = mock_login.call_args[0][0]
-        assert isinstance(wrapped_request, Request)
-        assert mock_login.call_args[0][1] == mock_user
-
-    @pytest.mark.django_db
-    def test_walletauth_walletverifyapiview_integration_success(
-        self, view, rf, valid_address, mocker, mock_signed_transaction
-    ):
-        """Integration test for successful wallet verification."""
-        # Create a real nonce in database
-        nonce_str = "integration_test_nonce"
-        wallet_nonce = WalletNonce.objects.create(
-            address=valid_address, nonce=nonce_str
-        )
-
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": nonce_str,
-        }
-        request = rf.post("/verify/", data=data, format="json")
-
-        # Set up the mock transaction note to match the integration test nonce
-        mock_signed_transaction.transaction.note.decode.return_value = (
-            f"{WALLET_CONNECT_NONCE_PREFIX}{nonce_str}"
-        )
-
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=True)
-        mocker.patch(
-            "walletauth.views.Contributor.objects.filter",
-            return_value=mock.MagicMock(first=lambda: None),
-        )
-        mocker.patch("walletauth.views.User.objects.create")
-        mocker.patch("walletauth.views.Contributor.objects.create")
-        mocker.patch("walletauth.views.login")
-
-        response = view(request)
-
-        assert response.status_code == 200
-        response_data = response.data
-        assert response_data == {
+        assert response.data == {
             "success": True,
             "redirect_url": settings.LOGIN_REDIRECT_URL,
         }
+        nonce.refresh_from_db()
+        assert nonce.used is True
+        contributor = Contributor.objects.get(address=account[1])
+        assert Profile.objects.get(contributor=contributor).user is not None
+        login_mock.assert_called_once()
 
-        # Verify nonce was marked as used
-        wallet_nonce.refresh_from_db()
-        assert wallet_nonce.used is True
-
-    def test_walletauth_walletverifyapiview_transaction_note_decoding_error(
-        self,
-        view,
-        rf,
-        valid_address,
-        mocker,
-        mock_wallet_nonce,
-        mock_signed_transaction,
+    def test_walletauth_walletverifyapiview_success_existing_user(
+        self, view, account, nonce, login_mock
     ):
-        """Test handling of transaction note decoding errors."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
+        user = User.objects.create(username="existing")
+        contributor = Contributor.objects.create(name="existing", address=account[1])
+        user.profile.contributor = contributor
+        user.profile.save()
 
-        # Create a new mock for the note that will raise UnicodeDecodeError
-        mock_note_with_error = mock.MagicMock()
-        mock_note_with_error.decode.side_effect = UnicodeDecodeError(
-            "utf-8", b"", 0, 1, "invalid byte"
-        )
-        mock_signed_transaction.transaction.note = mock_note_with_error
+        response = self._post(view, self._data(account, nonce))
 
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=True)
+        assert response.status_code == 200
+        assert login_mock.call_args[0][1] == user
+        assert User.objects.count() == 1
 
-        response = view(request)
+    def test_walletauth_walletverifyapiview_success_existing_contributor_no_profile(
+        self, view, account, nonce, login_mock
+    ):
+        contributor = Contributor.objects.create(name="lonely", address=account[1])
+
+        response = self._post(view, self._data(account, nonce))
+
+        assert response.status_code == 200
+        user = login_mock.call_args[0][1]
+        user.profile.refresh_from_db()
+        assert user.profile.contributor == contributor
+
+    def test_walletauth_walletverifyapiview_redirects_to_safe_next(
+        self, view, account, nonce, login_mock
+    ):
+        response = self._post(view, self._data(account, nonce, next="/rewards/claim/"))
+
+        assert response.data["redirect_url"] == "/rewards/claim/"
+
+    def test_walletauth_walletverifyapiview_ignores_offsite_next(
+        self, view, account, nonce, login_mock
+    ):
+        response = self._post(
+            view, self._data(account, nonce, next="https://evil.example/")
+        )
+
+        assert response.status_code == 200
+        assert response.data["redirect_url"] == settings.LOGIN_REDIRECT_URL
+
+    def test_walletauth_walletverifyapiview_mainnet_session_needs_mainnet_proof(
+        self, view, account, nonce, login_mock
+    ):
+        response = self._post(view, self._data(account, nonce, "testnet"), "mainnet")
 
         assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {
-            "success": False,
-            "error": "Invalid signed transaction",
-        }
+        assert response.data["error"] == "Invalid signed transaction"
+        login_mock.assert_not_called()
 
-    def test_walletauth_walletverifyapiview_empty_note(
-        self,
-        view,
-        rf,
-        valid_address,
-        mocker,
-        mock_wallet_nonce,
-        mock_signed_transaction,
+    def test_walletauth_walletverifyapiview_testnet_session_accepts_testnet_proof(
+        self, view, account, nonce, login_mock
     ):
-        """Test handling of empty transaction note."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
+        response = self._post(view, self._data(account, nonce, "testnet"), "testnet")
 
-        # Set up transaction with empty note
-        mock_signed_transaction.transaction.note = None
+        assert response.status_code == 200
 
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=True)
-
-        response = view(request)
+    def test_walletauth_walletverifyapiview_default_session_needs_mainnet_proof(
+        self, view, account, nonce, login_mock
+    ):
+        response = self._post(view, self._data(account, nonce, "testnet"))
 
         assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {
-            "success": False,
-            "error": "Invalid nonce in transaction",
-        }
 
-    def test_walletauth_walletverifyapiview_note_without_prefix(
-        self,
-        view,
-        rf,
-        valid_address,
-        mocker,
-        mock_wallet_nonce,
-        mock_signed_transaction,
+    def test_walletauth_walletverifyapiview_mainnet_session_accepts_mainnet_proof(
+        self, view, account, nonce, login_mock
     ):
-        """Test handling of transaction note without expected prefix."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
+        response = self._post(view, self._data(account, nonce, "mainnet"), "mainnet")
 
-        # Set up transaction with note that doesn't start with the prefix
-        mock_signed_transaction.transaction.note.decode.return_value = (
-            f"WrongPrefix{mock_wallet_nonce.nonce}"
-        )
+        assert response.status_code == 200
 
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", return_value={"mock": "tx_dict"}
-        )
-        mocker.patch(
-            "walletauth.views.SignedTransaction.undictify",
-            return_value=mock_signed_transaction,
-        )
-        mocker.patch("walletauth.views.verify_signed_transaction", return_value=True)
+    def test_walletauth_walletverifyapiview_rejects_another_signer(
+        self, view, account, nonce, login_mock
+    ):
+        other_key, other_address = generate_account()
+        note = f"{WALLET_CONNECT_NONCE_PREFIX}{nonce.nonce}".encode()
+        data = self._data(account, nonce)
+        data["signedTransaction"] = _signed_proof(other_key, other_address, note)
 
-        response = view(request)
+        response = self._post(view, data)
 
         assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {
-            "success": False,
-            "error": "Invalid nonce in transaction",
-        }
+        nonce.refresh_from_db()
+        assert nonce.used is False
 
-    def test_walletauth_walletverifyapiview_msgpack_unpack_error(
-        self, view, rf, valid_address, mocker, mock_wallet_nonce
+    @pytest.mark.parametrize("binding", [None, "cd" * 32, 5])
+    def test_walletauth_walletverifyapiview_rejects_wrong_binding(
+        self, view, account, nonce, login_mock, binding
     ):
-        """Test handling of msgpack unpacking errors."""
-        data = {
-            "address": valid_address,
-            "signedTransaction": "base64_encoded_tx",
-            "nonce": mock_wallet_nonce.nonce,
-        }
-        request = rf.post("/verify/", data=data, format="json")
+        data = self._data(account, nonce)
+        if binding is None:
+            del data["binding"]
+        else:
+            data["binding"] = binding
 
-        mocker.patch(
-            "walletauth.views.WalletNonce.objects.get", return_value=mock_wallet_nonce
-        )
-        mocker.patch("walletauth.views.base64.b64decode", return_value=b"mock_tx_bytes")
-        mocker.patch(
-            "walletauth.views.msgpack.unpackb", side_effect=Exception("Msgpack error")
-        )
-
-        response = view(request)
+        response = self._post(view, data)
 
         assert response.status_code == 400
-        response_data = response.data
-        assert response_data == {
-            "success": False,
-            "error": "Invalid signed transaction",
-        }
+        assert response.data["error"] == "Sign-in started on another page"
+        login_mock.assert_not_called()
+
+    def test_walletauth_walletverifyapiview_rejects_nonce_without_binding(
+        self, view, account, login_mock
+    ):
+        nonce = WalletNonce.objects.create(address=account[1], nonce="m" * 32)
+
+        response = self._post(view, self._data(account, nonce))
+
+        assert response.status_code == 400
+        assert response.data["error"] == "Sign-in started on another page"
+
+    def test_walletauth_walletverifyapiview_invalid_request(self, view, mocker):
+        mocker.patch(
+            "rest_framework.request.Request.data",
+            new_callable=mock.PropertyMock,
+            side_effect=Exception("boom"),
+        )
+        response = self._post(view, {})
+
+        assert response.status_code == 400
+        assert response.data["error"] == "Invalid request"
+
+    def test_walletauth_walletverifyapiview_missing_data(self, view, account):
+        response = self._post(view, {"address": account[1]})
+
+        assert response.status_code == 400
+        assert response.data["error"] == "Missing data"
+
+    def test_walletauth_walletverifyapiview_invalid_address(self, view):
+        response = self._post(
+            view, {"address": "bad", "signedTransaction": "x", "nonce": "y"}
+        )
+
+        assert response.status_code == 400
+        assert "Invalid address" in response.data["error"]
+
+    def test_walletauth_walletverifyapiview_nonce_not_found(self, view, account, nonce):
+        data = self._data(account, nonce)
+        data["nonce"] = "unknown"
+
+        response = self._post(view, data)
+
+        assert response.status_code == 400
+        assert response.data["error"] == "Nonce not found or already used"
+
+    def test_walletauth_walletverifyapiview_nonce_already_used(
+        self, view, account, nonce
+    ):
+        nonce.mark_used()
+
+        response = self._post(view, self._data(account, nonce))
+
+        assert response.status_code == 400
+        assert response.data["error"] == "Nonce not found or already used"
+
+    def test_walletauth_walletverifyapiview_nonce_expired(self, view, account, nonce):
+        WalletNonce.objects.filter(pk=nonce.pk).update(
+            created_at=timezone.now() - timedelta(minutes=6)
+        )
+
+        response = self._post(view, self._data(account, nonce))
+
+        assert response.status_code == 400
+        assert response.data["error"] == "Nonce expired"
 
 
 class TestAddAllocationsAPIView:

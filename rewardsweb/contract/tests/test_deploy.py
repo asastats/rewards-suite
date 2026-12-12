@@ -176,12 +176,12 @@ class TestContractDeployFunctions:
         )
         dapp_name = "Rewards"
         env = {
-            "algod_token_mainnet": mocker.MagicMock(),
-            "algod_address_mainnet": mocker.MagicMock(),
-            "admin_mainnet_mnemonic": mocker.MagicMock(),
-            "algod_token_testnet": algod_token,
-            "algod_address_testnet": algod_address,
-            "admin_testnet_mnemonic": creator_mnemonic,
+            "algod_token_testnet": mocker.MagicMock(),
+            "algod_address_testnet": mocker.MagicMock(),
+            "admin_testnet_mnemonic": mocker.MagicMock(),
+            "algod_token_mainnet": algod_token,
+            "algod_address_mainnet": algod_address,
+            "admin_mainnet_mnemonic": creator_mnemonic,
             "rewards_dapp_name": dapp_name,
         }
         mocked_env = mocker.patch(

@@ -92,10 +92,20 @@ ALGORAND_WALLETS = [
     {"id": "pera", "name": "Pera Wallet"},
     {"id": "defly", "name": "Defly Wallet"},
     {"id": "lute", "name": "Lute Wallet"},
+    {"id": "kibisis", "name": "Kibisis Wallet"},
 ]
 
 WALLET_CONNECT_NONCE_PREFIX = "Login to Rewards Suite website: "
 
-WALLET_CONNECT_NETWORK_OPTIONS = ["testnet", "mainnet"]
+WALLET_CONNECT_NETWORK_OPTIONS = ["mainnet", "testnet"]
+
+# A session that never chose a network starts here.
+WALLET_CONNECT_DEFAULT_NETWORK = os.getenv("WALLET_CONNECT_DEFAULT_NETWORK", "mainnet")
+
+# Genesis id and base64 hash per network; a sign-in proof must carry its network's pair.
+NETWORK_GENESIS = {
+    "mainnet": ("mainnet-v1.0", "wGHE2Pwdvd7S12BL5FaOP20EGYesN73ktiC1qzkkit8="),
+    "testnet": ("testnet-v1.0", "SGO1GKSzyE7IEPItTxCByw9x8FmnrCDexi9/cOUJOiI="),
+}
 
 REWARDS_API_BASE_URL = os.getenv("REWARDS_API_BASE_URL", "http://127.0.0.1:8000/api")

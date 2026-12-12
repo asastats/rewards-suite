@@ -66,7 +66,8 @@ Manages network selection and synchronization between the UI and backend.
 
 * Display current active network in the UI
 * Handle network selection via button clicks
-* Synchronize network changes with backend API
+* Store the chosen network in the session, disconnect the wallets and reload
+  the page, so Pera and Defly reconnect on the new network's chain
 * Manage CSRF token for secure API calls
 
 **Key methods**:
@@ -182,7 +183,8 @@ Main client for interacting with Rewards smart contract and backend API.
 
 * Uses Atomic Transaction Composer for complex transactions
 * Handles asset opt-in for reward tokens
-* Manages different app IDs per network (Testnet/Mainnet)
+* Reads the app ID per network from the contract artifact's ``networks``
+  section, which ``contract/deploy.py`` fills in
 
 
 Development
@@ -218,16 +220,25 @@ The application supports multiple Algorand wallets through `@txnlab/use-wallet`:
 * **Pera Wallet** - Mobile and Web
 * **Defly Wallet** - Mobile
 * **Lute Connect** - Browser extension
-* **Other compatible wallets**
+* **Kibisis** - Browser extension
+
+The wallet list comes from ``ALGORAND_WALLETS`` in ``utils/constants/core.py``.
+The page starts on the session's network, ``WALLET_CONNECT_DEFAULT_NETWORK``
+(``mainnet`` unless set in ``.env``) until the visitor picks another.
 
 Authentication flow
 -------------------
 
 1. User connects wallet
-2. Application fetches nonce from backend
-3. User signs nonce with wallet
-4. Backend verifies signature
-5. User is authenticated and redirected
+2. Application creates a random binding secret and fetches a nonce for it
+3. User signs a 0-ALGO self-payment whose note is the prefix and nonce
+4. Backend checks the binding, the transaction's shape and network, any rekey
+   (on-chain) and the signature
+5. User is authenticated and redirected, to ``next`` only when it is on this
+   site
+
+Nonce and verify requests are limited per IP by ``WALLETAUTH_LOGIN_RATE``
+(default ``10/min``).
 
 Transaction types
 -----------------

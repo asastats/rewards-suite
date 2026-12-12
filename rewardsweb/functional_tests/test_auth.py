@@ -37,20 +37,25 @@ class CommonAuthTests(SeleniumTestCase):
         badge = self.driver.find_element(By.ID, "network-name")
         assert "testnet" in badge.text.lower()
 
+    def _badge_shows(self, network):
+        """Wait for the reloaded page's badge to name ``network``."""
+        WebDriverWait(self.driver, 10).until(
+            lambda d: network in d.find_element(By.ID, "network-name").text.lower()
+        )
+
     def test_network_switch(self):
+        # A switch stores the network, ends wallet sessions and reloads the page.
         main_btn = self.driver.find_element(
             By.XPATH, "//button[@data-network='mainnet']"
         )
         main_btn.click()
-        badge = self.driver.find_element(By.ID, "network-name")
-        assert "mainnet" in badge.text.lower()
+        self._badge_shows("mainnet")
 
         test_btn = self.driver.find_element(
             By.XPATH, "//button[@data-network='testnet']"
         )
         test_btn.click()
-        badge = self.driver.find_element(By.ID, "network-name")
-        assert "testnet" in badge.text.lower()
+        self._badge_shows("testnet")
 
     #
     # --- WALLET TESTS (common)

@@ -14,7 +14,7 @@ from algosdk.v2client.indexer import IndexerClient
 from contract.helpers import pause, read_json
 from contract.network import app_id_from_contract
 
-INDEXER_ADDRESS = "https://testnet-idx.4160.nodely.dev"
+INDEXER_ADDRESS = "https://mainnet-idx.4160.nodely.dev"
 INDEXER_TOKEN = ""
 INDEXER_FETCH_LIMIT = 1000
 INDEXER_PAGE_DELAY = 1

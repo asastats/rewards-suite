@@ -19,7 +19,10 @@ describe("ActiveNetwork", () => {
     mockManager = {
       setActiveNetwork: jest.fn(),
       subscribe: jest.fn(), // Add mock for subscribe
+      disconnect: jest.fn().mockResolvedValue(undefined),
+      activeNetwork: "testnet",
     } as any;
+    (window.location as any).reload = jest.fn();
 
     // Create ActiveNetwork instance
     activeNetwork = new ActiveNetwork(mockManager);
@@ -49,46 +52,52 @@ describe("ActiveNetwork", () => {
       );
     });
 
-    it("should call setActiveNetwork with the correct network on button click", () => {
+    it("should store the network, end wallet sessions and reload on a new network", async () => {
+      global.fetch = jest.fn().mockResolvedValue({ ok: true }) as jest.Mock;
       activeNetwork.bind(element);
-      const testnetButton = element.querySelector<HTMLButtonElement>(
-        '[data-network="testnet"]'
-      )!;
-      testnetButton.click();
+      element.querySelector<HTMLButtonElement>('[data-network="mainnet"]')!.click();
+      await new Promise(process.nextTick);
 
-      expect(mockManager.setActiveNetwork).toHaveBeenCalledWith(
-        NetworkId.TESTNET
-      );
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      expect(mockManager.disconnect).toHaveBeenCalledTimes(1);
+      expect(window.location.reload).toHaveBeenCalledTimes(1);
+      expect(mockManager.setActiveNetwork).not.toHaveBeenCalled();
     });
 
-    it("should not call setActiveNetwork if clicked element has no network data", () => {
+    it("should do nothing when the clicked network is already active", async () => {
+      global.fetch = jest.fn().mockResolvedValue({ ok: true }) as jest.Mock;
+      activeNetwork.bind(element);
+      element.querySelector<HTMLButtonElement>('[data-network="testnet"]')!.click();
+      await new Promise(process.nextTick);
+
+      expect(global.fetch).not.toHaveBeenCalled();
+      expect(mockManager.disconnect).not.toHaveBeenCalled();
+      expect(window.location.reload).not.toHaveBeenCalled();
+    });
+
+    it("should keep the wallet sessions when the backend refuses the network", async () => {
+      const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 400 }) as jest.Mock;
+      activeNetwork.bind(element);
+      element.querySelector<HTMLButtonElement>('[data-network="mainnet"]')!.click();
+      await new Promise(process.nextTick);
+
+      expect(mockManager.disconnect).not.toHaveBeenCalled();
+      expect(window.location.reload).not.toHaveBeenCalled();
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        "Error setting active network:",
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it("should not call the backend if clicked element has no network data", () => {
+      global.fetch = jest.fn() as jest.Mock;
       activeNetwork.bind(element);
       const spanElement = element.querySelector("span")!;
       spanElement.click();
 
-      expect(mockManager.setActiveNetwork).not.toHaveBeenCalled();
-    });
-
-    it("should handle multiple clicks correctly", () => {
-      activeNetwork.bind(element);
-      const testnetButton = element.querySelector<HTMLButtonElement>(
-        '[data-network="testnet"]'
-      )!;
-      const mainnetButton = element.querySelector<HTMLButtonElement>(
-        '[data-network="mainnet"]'
-      )!;
-
-      testnetButton.click();
-      expect(mockManager.setActiveNetwork).toHaveBeenCalledWith(
-        NetworkId.TESTNET
-      );
-      expect(mockManager.setActiveNetwork).toHaveBeenCalledTimes(1);
-
-      mainnetButton.click();
-      expect(mockManager.setActiveNetwork).toHaveBeenCalledWith(
-        NetworkId.MAINNET
-      );
-      expect(mockManager.setActiveNetwork).toHaveBeenCalledTimes(2);
+      expect(global.fetch).not.toHaveBeenCalled();
     });
 
     it("should make a fetch call to update the active network on the backend", async () => {
@@ -101,6 +110,7 @@ describe("ActiveNetwork", () => {
       const testnetButton = element.querySelector<HTMLButtonElement>(
         '[data-network="testnet"]'
       )!;
+      (mockManager as any).activeNetwork = "mainnet";
       await testnetButton.click();
 
       expect(global.fetch).toHaveBeenCalledWith(
@@ -169,7 +179,10 @@ describe("ActiveNetwork Error Handling and Cleanup", () => {
     mockManager = {
       setActiveNetwork: jest.fn(),
       subscribe: jest.fn(),
+      disconnect: jest.fn().mockResolvedValue(undefined),
+      activeNetwork: "testnet",
     } as any;
+    (window.location as any).reload = jest.fn();
 
     activeNetwork = new ActiveNetwork(mockManager);
 
@@ -204,14 +217,16 @@ describe("ActiveNetwork Error Handling and Cleanup", () => {
         '[data-network="testnet"]'
       )!;
 
-      await testnetButton.click();
+      (mockManager as any).activeNetwork = "mainnet";
+      testnetButton.click();
+      await new Promise(process.nextTick);
 
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         "Error setting active network:",
         testError
       );
-      // Should still call setActiveNetwork even if fetch fails
-      expect(mockManager.setActiveNetwork).toHaveBeenCalledWith("testnet");
+      // A failed save keeps the page and its wallet sessions as they were
+      expect(mockManager.disconnect).not.toHaveBeenCalled();
     });
 
     it("should handle fetch errors without breaking the click handler", async () => {
@@ -229,12 +244,16 @@ describe("ActiveNetwork Error Handling and Cleanup", () => {
       )!;
 
       // First click should fail but not break subsequent clicks
-      await testnetButton.click();
-      expect(mockManager.setActiveNetwork).toHaveBeenCalledWith("testnet");
+      mainnetButton.click();
+      await new Promise(process.nextTick);
+      fetchMock.mockResolvedValue({ ok: true });
+      mainnetButton.click();
+      await new Promise(process.nextTick);
 
-      await mainnetButton.click();
-      expect(mockManager.setActiveNetwork).toHaveBeenCalledWith("mainnet");
-      expect(mockManager.setActiveNetwork).toHaveBeenCalledTimes(2);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(mockManager.disconnect).toHaveBeenCalledTimes(1);
+      expect(window.location.reload).toHaveBeenCalledTimes(1);
+      void testnetButton;
     });
 
     it("should handle various types of fetch errors gracefully", async () => {
@@ -253,11 +272,12 @@ describe("ActiveNetwork Error Handling and Cleanup", () => {
           .mockReturnValue("test-csrf-token");
 
         activeNetwork.bind(element);
-        const testnetButton = element.querySelector<HTMLButtonElement>(
-          '[data-network="testnet"]'
+        const mainnetButton = element.querySelector<HTMLButtonElement>(
+          '[data-network="mainnet"]'
         )!;
 
-        await testnetButton.click();
+        mainnetButton.click();
+        await new Promise(process.nextTick);
 
         expect(consoleErrorSpy).toHaveBeenCalledWith(
           "Error setting active network:",

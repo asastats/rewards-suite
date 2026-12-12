@@ -59,4 +59,4 @@ class TestRewardsWebUrls:
         assert "core.urls" in str(url.urlconf_name)
 
     def test_rewardsweb_urls_pattern_count(self):
-        assert len(urls.urlpatterns) == 11
+        assert len(urls.urlpatterns) == 12
