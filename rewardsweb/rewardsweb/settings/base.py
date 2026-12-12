@@ -232,6 +232,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
     ],
+    "DEFAULT_THROTTLE_RATES": {
+        "walletauth-login": get_env_variable("WALLETAUTH_LOGIN_RATE", "10/min"),
+    },
 }
 
 EMAIL_HOST = get_env_variable("EMAIL_HOST", "")

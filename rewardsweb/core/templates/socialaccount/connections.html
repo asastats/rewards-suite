@@ -78,8 +78,24 @@
           <p class="text-base-content/70 mb-4 text-center">
             Connect additional social media accounts for easier sign-in
           </p>
-          {% include "socialaccount/snippets/providers_list.html" %}
+          {% include "socialaccount/snippets/providers_list.html" with process="connect" %}
         </div>
+      </div>
+
+      <!-- Algorand Wallet -->
+      <div class="stat-card" id="id_wallet_link">
+        <div class="flex items-center gap-2 mb-6">
+          <i class="fas fa-wallet text-primary"></i>
+          <h2 class="text-xl font-bold">Algorand Address</h2>
+        </div>
+        <p class="text-base-content/70 mb-4">
+          {% if user.profile.contributor.address %}
+            Your rewards go to {{ user.profile.contributor.address }}.
+          {% else %}
+            Connect a wallet and press Auth to add the address your rewards go to.
+          {% endif %}
+        </p>
+        {% include "account/snippets/algorand_connect.html" with method="Link" %}
       </div>
     </div>
 

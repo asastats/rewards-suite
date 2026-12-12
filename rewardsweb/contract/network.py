@@ -25,7 +25,7 @@ from contract.helpers import (
     wait_for_confirmation,
 )
 
-ACTIVE_NETWORK = "testnet"
+ACTIVE_NETWORK = "mainnet"
 ADD_ALLOCATIONS_BATCH_SIZE = 4
 
 
@@ -561,7 +561,7 @@ def process_reclaim_allocation(user_address, network=ACTIVE_NETWORK):
         return _reclaim_allocation(network, user_address)
 
 
-def reclaimable_addresses(network="testnet"):
+def reclaimable_addresses(network=ACTIVE_NETWORK):
     """Return collection of addresses that can be reclaimed.
 
     :param network: network to deploy to (e.g., "testnet")

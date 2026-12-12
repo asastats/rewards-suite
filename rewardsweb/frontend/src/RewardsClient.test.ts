@@ -34,12 +34,15 @@ jest.mock(
       },
       { name: "claim", args: [], returns: { type: "void" } },
     ],
+    networks: {
+      "SGO1GKSzyE7IEPItTxCByw9x8FmnrCDexi9/cOUJOiI=": { appID: 750934138 },
+    },
   }),
   { virtual: true }
 );
 
 // Now import the actual modules
-import { RewardsClient } from "./RewardsClient";
+import { RewardsClient, appIdsFromArtifact, GENESIS_HASHES } from "./RewardsClient";
 import { BaseWallet, WalletManager } from "@txnlab/use-wallet";
 import * as algosdk from "algosdk";
 
@@ -1151,3 +1154,26 @@ describe('RewardsClient notifyClaimSuccessful method', () => {
 
 });
 
+describe("appIdsFromArtifact", () => {
+  it("maps each deployed network's genesis hash to its app id", () => {
+    expect(
+      appIdsFromArtifact({
+        [GENESIS_HASHES.mainnet]: { appID: 11 },
+        [GENESIS_HASHES.testnet]: { appID: 22 },
+      })
+    ).toEqual({ mainnet: 11, testnet: 22 });
+  });
+
+  it("leaves out a network with no deployment or a zero app id", () => {
+    expect(
+      appIdsFromArtifact({
+        [GENESIS_HASHES.testnet]: { appID: 0 },
+        "unknown-hash": { appID: 5 },
+      })
+    ).toEqual({});
+  });
+
+  it("returns nothing when the artifact has no networks", () => {
+    expect(appIdsFromArtifact(undefined)).toEqual({});
+  });
+});

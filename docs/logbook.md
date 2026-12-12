@@ -74,3 +74,165 @@ sheet**; an older `contributions.xlsx` needs 855.
 
 Those 2022 rows were already paid (GitHub discussions #119, #157, #187, #205);
 their Comment column says so, because the period headers are not imported.
+
+---
+
+## rewardsweb/walletauth/, rewardsweb/frontend/src/: wallet sign-in ported from the ASA Stats frontend (2026-12-12)
+
+Done before the Mainnet deploy of the Rewards contract. The comparison that led
+to it is in the planning workspace (`asastats_work/rewards-mainnet/WALLET-COMPARISON.md`).
+The source of each piece is the ASA Stats frontend repository
+(`wallet/src/walletAdapters.ts`, `wallet/src/binding.ts`,
+`website/walletauth/verifiers.py`, `throttling.py`, `login_views.py`).
+
+### Module `walletauth/verifiers.py`
+
+The previous verify view checked the signature, sender = claimed address, and
+"pay with amount 0". It did not check the network, the receiver, close-out,
+rekey-to or grouping, and it refused every rekeyed account. The proof is a
+real, submittable transaction, so a proof carrying `close_remainder_to` or
+`rekey_to` that a wallet user approved without reading would have been accepted
+and could later be broadcast by whoever holds it. The verifier now requires a
+lone 0-ALGO self-payment with no close-out, rekey or group, a note exactly equal
+to prefix + nonce (the old `split` check accepted a note that repeated the
+prefix after the nonce), and the genesis id and hash of the session's network.
+
+Rekeyed accounts are accepted when algod reports the sender's `auth-addr` equal
+to the claimed authorizing address. The `authorizing_address` field (`sgnr`) is
+the client's word; without the algod call it lets anyone sign for any account.
+The algod client is the contract's one for that network (`contract/.env`,
+`ALGOD_*_<NETWORK>`); if the lookup fails the proof is refused.
+
+Not ported: Falcon (post-quantum, `pqsig`) signatures, which need algod's
+simulate endpoint for verification, and the EVM/xChain verifier. No wallet the
+site lists produces either.
+
+### `walletauth/views.py`: `safe_next`
+
+`next` from the verify body went straight into `redirect_url`, which the page
+assigns to `window.location.href`: an open redirect, including `javascript:`
+targets. It is now kept only when `url_has_allowed_host_and_scheme` accepts it
+for this host.
+
+### `WalletNonce.binding`
+
+The nonce request carries a 32-byte random secret made by the page; its SHA-256
+is stored on the nonce and the verify must present the same secret. Without it,
+a nonce requested by a malicious page for a victim's address, signed by the
+victim there, could be redeemed by the attacker's own browser session. Unlike
+the frontend, the binding is required: the rewards bundle ships with the views,
+so no client sends a nonce request without one.
+
+### `walletauth/throttling.py`
+
+Nonce and verify are anonymous and each nonce is a database row, so they are
+limited per IP (`WALLETAUTH_LOGIN_RATE`, default `10/min`). Tests clear the
+cache around each test; without that the limit fails unrelated tests with 429.
+
+### `frontend/src/walletAdapters.ts`, `main.ts`, `ActiveNetwork.ts`
+
+use-wallet 4 to 5, versions pinned to the frontend's. Version 5 takes adapter
+objects from separate packages (`@txnlab/use-wallet-pera` and so on), not
+wallet id strings; Kibisis is added. Pera and Defly are given the WalletConnect
+chain id for testnet at construction, otherwise a testnet page asks the wallet
+for no particular chain. Because the chain id is fixed at construction, the
+network switch now stores the network in the session, disconnects the wallets
+and reloads the page instead of calling `setActiveNetwork`. use-wallet 5 does
+not persist the network itself (`persistNetwork` unset), and `main.ts` now
+builds the manager on the network `/api/wallet/active-network/` returns; it
+used to fetch that answer and always start on testnet.
+
+Cleanup moved from `beforeunload` to `pagehide`, as in the frontend: opening a
+wallet through a `wc:` link fires `beforeunload` while the page stays. The old
+handler also called `resumeSessions()` while leaving the page.
+
+`WALLET_CONNECT_DEFAULT_NETWORK` (default `testnet`) is the network of a session
+that never chose one; set it to `mainnet` once the Mainnet app is live.
+
+### `frontend/src/RewardsClient.ts`: app ids
+
+The Mainnet app id was a hard-coded `0`. App ids are now read from the ARC-56
+artifact's `networks` section (genesis hash to `appID`), which
+`contract/deploy.py` writes on deploy, so the Mainnet id arrives with the
+artifact commit and a rebuild of the bundle.
+
+### `frontend/jest.config.cjs`
+
+use-wallet 5 ships ES modules only, so ts-jest also transforms `.js`/`.mjs` from
+the listed packages (same patterns as the frontend).
+
+### Correction (2026-12-12, later the same day)
+
+`WALLET_CONNECT_DEFAULT_NETWORK` now defaults to `mainnet`, and so does every
+other network default (`contract/network.py` `ACTIVE_NETWORK`,
+`reclaimable_addresses`, `deploy_app`, `is_admin_account_configured`, the
+`deploy_dapp` command, `main.ts`'s fallback). Testnet is about to be dropped
+altogether (user, 2026-12-12); until then it stays selectable. The
+transparency report's indexer was the testnet one while its explorer links were
+already Mainnet; it is the Mainnet indexer now.
+
+### `walletauth/verifiers.py`: Falcon-1024 accounts (2026-12-12)
+
+Post-quantum (`pqsig`) proofs are accepted after all; the user wants
+post-quantum accounts to sign in. Algorand uses a deterministic Falcon variant
+that no Python library implements, so the signature is checked by the node:
+`simulate_raw_transactions` answers HTTP 200 only when every signature
+verifies, even if the transaction itself would fail (an account that cannot
+pay the fee can still prove its key). Any refusal or unreachable node is a
+rejection. Before the node call, the key must derive the sender's address (or
+the authorizing address of a rekey confirmed with algod), and the material must
+have Falcon-1024 sizes: 1793-byte key, 64 to 1423-byte signature. Same design
+as the frontend's `walletauth/crypto.py`, where the node's answers were
+measured on Mainnet. Requires py-algorand-sdk 2.12.
+
+## rewardsweb/core/linking.py: identifying contributors from connected accounts (2026-12-12)
+
+From this cycle contributors collect their rewards themselves, so the site must
+know which contributor a signed-in user is. Two ways in: a verified wallet
+address (`Contributor.address`), and a connected social account matched to a
+`Handle`.
+
+### `Handle.uid`
+
+The sheet's names are display names for Discord people, so they cannot be
+matched to an account. Each handle gets the platform's stable account id, the
+same value allauth stores as `SocialAccount.uid` (Discord user id, GitHub and
+Twitter numeric ids, Reddit's account name). `Handle.handle` keeps the name:
+the Discord bot, the trackers and `excel2db` all look people up by name with
+trigram fuzzy matching, and an id there would break them. The uids are
+filled from `asastats_work/rewards-mainnet/handles/` in the planning workspace.
+
+### `contributor_for_social_account`
+
+Discord matches only by uid. GitHub, Reddit and Twitter names in the sheet are
+handles, so an exact, case-insensitive handle match is also accepted when it
+is unique and the handle has no uid yet; the account's uid is then stored, so
+a later rename on the platform still matches.
+
+### `attach_contributor`
+
+A profile holds one contributor (`Profile.contributor` is one-to-one). When a
+second one is identified: an empty contributor (no contributions, no handles,
+typically made by a wallet sign-in) is merged into the other and its address
+kept; two contributors with history are never merged automatically, nor are two
+with different addresses, nor a contributor that another profile holds. Those
+cases are logged for an admin.
+
+### Signals, `walletauth/views.py`, Linked Accounts page
+
+Linking runs on every login and whenever allauth connects or updates a social
+account. A wallet verify by a user who is already signed in (say through
+Discord) now adds the address to that user; before, it logged them in as
+whoever owned the address, or as a new user. The Linked Accounts page
+(`socialaccount/connections.html`) offered its providers with
+`process='login'`, which signs in as the social account's user instead of
+connecting it; it passes `process="connect"` now, and carries the wallet cards.
+
+## rewardsweb/frontend/jest.config.cjs: coverage enforced at 100% (2026-12-12)
+
+Lines were 100% but functions 94%: six callbacks (two `subscribe` listeners,
+a `DOMContentLoaded` listener, `destroy()`, the error message's 5-second
+removal) were registered by tests but never run. Tests now run them, and the
+config enforces 100% on all four measures, as the frontend's `wallet/` does,
+so a new uncovered callback fails the run instead of lowering a number nobody
+reads. Test files and `setupTests.ts` are excluded from collection by name.

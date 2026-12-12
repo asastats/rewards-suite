@@ -46,7 +46,7 @@ def delete_dapp(network, app_id):
     delete_app(client, creator_private_key, app_id)
 
 
-def deploy_app(network="testnet"):
+def deploy_app(network="mainnet"):
     """Compile Rewards Suite smart contract, deploy it, and update the artifacts.
 
     This function orchestrates the deployment process by:

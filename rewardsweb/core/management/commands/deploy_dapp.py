@@ -20,7 +20,7 @@ class Command(BaseCommand):
         :var app_id: created application's unique identifier
         :type app_id: int
         """
-        network = options.get("network") or "testnet"
+        network = options.get("network") or "mainnet"
         app_id = deploy_and_setup(network)
         self.stdout.write(
             "Application %i successfully deployed on %s!" % (app_id, network)

@@ -27,6 +27,7 @@ from core.views import (
     DeactivateProfileView,
     IndexView,
     IssueWebhookView,
+    ConnectionsView,
     LoginView,
     PrivacyView,
     ProfileDisplay,
@@ -527,20 +528,20 @@ class TestLoginViewDb(BaseUserCreatedView):
         context = view.get_context_data()
 
         assert "wallets" in context
-        assert len(context["wallets"]) == 3
-        assert context["active_network"] == "testnet"
+        assert len(context["wallets"]) == 4
+        assert context["active_network"] == "mainnet"
 
     def test_loginview_get_context_data_with_session_network(self, rf):
         """Verify that the active_network is correctly read from the session."""
         request = rf.get(reverse("account_login"))
-        request.session = {"active_network": "mainnet"}
+        request.session = {"active_network": "testnet"}
         view = LoginView()
         view.setup(request)
         view.request = request
 
         context = view.get_context_data()
 
-        assert context["active_network"] == "mainnet"
+        assert context["active_network"] == "testnet"
 
 
 class SignupPageTest(TestCase):
@@ -592,22 +593,56 @@ class TestSignupView(BaseUserCreatedView):
         context = view.get_context_data()
 
         assert "wallets" in context
-        assert len(context["wallets"]) == 3
-        assert context["active_network"] == "testnet"
+        assert len(context["wallets"]) == 4
+        assert context["active_network"] == "mainnet"
 
     def test_signupview_get_context_data_with_session_network(self, rf):
         """Verify that the active_network is correctly read from the session."""
         request = rf.get(reverse("account_signup"))
 
         request = rf.get(reverse("account_signup"))
-        request.session = {"active_network": "mainnet"}
+        request.session = {"active_network": "testnet"}
         view = LoginView()
         view.setup(request)
         view.request = request
 
         context = view.get_context_data()
 
-        assert context["active_network"] == "mainnet"
+        assert context["active_network"] == "testnet"
+
+
+@pytest.mark.django_db
+class TestConnectionsView:
+    """Testing class for :class:`core.views.ConnectionsView`."""
+
+    def test_connectionsview_get_context_data(self, rf):
+        request = rf.get("/accounts/3rdparty/")
+        request.session = {"active_network": "testnet"}
+        request.user = User.objects.create(username="linker")
+        view = ConnectionsView()
+        view.setup(request)
+
+        context = view.get_context_data()
+
+        assert len(context["wallets"]) == 4
+        assert context["active_network"] == "testnet"
+
+    def test_connectionsview_page_connects_and_offers_wallet(self, client):
+        user = User.objects.create(username="linker")
+        client.force_login(user)
+
+        response = client.get(reverse("socialaccount_connections"))
+
+        content = response.content.decode()
+        assert response.status_code == 200
+        assert "process=connect" in content
+        assert "process=login" not in content
+        assert 'id="wallet-kibisis"' in content
+        assert 'data-next-url="/accounts/3rdparty/"' in content
+
+    def test_connectionsview_requires_login(self, client):
+        response = client.get(reverse("socialaccount_connections"))
+        assert response.status_code == 302
 
 
 class UnconfirmedContributionsPageTest(TestCase):

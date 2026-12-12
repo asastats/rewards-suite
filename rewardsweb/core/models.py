@@ -458,6 +458,8 @@ class Handle(models.Model):
     contributor = models.ForeignKey(Contributor, default=None, on_delete=models.CASCADE)
     platform = models.ForeignKey(SocialPlatform, default=None, on_delete=models.CASCADE)
     handle = models.CharField(max_length=50)
+    # The platform's stable account id (allauth ``SocialAccount.uid``); empty when unknown.
+    uid = models.CharField(max_length=64, blank=True, default="", db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -470,7 +472,12 @@ class Handle(models.Model):
             # Unique handle per platform
             models.UniqueConstraint(
                 fields=["platform", "handle"], name="unique_social_handle"
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["platform", "uid"],
+                condition=~models.Q(uid=""),
+                name="unique_social_uid",
+            ),
         ]
         ordering = [Lower("handle")]
 

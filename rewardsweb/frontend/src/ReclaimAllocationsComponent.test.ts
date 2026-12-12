@@ -908,5 +908,23 @@ describe('ReclaimAllocationsComponent Fetch Error Handling', () => {
     });
   });
 
-})
 
+  describe('callbacks', () => {
+    it('fetches reclaimable allocations again when the wallet state changes', () => {
+      const spy = jest
+        .spyOn(ReclaimAllocationsComponent.prototype, 'fetchReclaimAllocationsData')
+        .mockResolvedValue(undefined)
+      reclaimAllocationsComponent = new ReclaimAllocationsComponent(mockRewardsClient, mockWalletManager)
+      const listener = (mockWalletManager.subscribe as jest.Mock).mock.calls[0][0]
+      listener()
+      expect(spy).toHaveBeenCalledTimes(1)
+      spy.mockRestore()
+    })
+
+    it('destroy() runs without errors', () => {
+      reclaimAllocationsComponent = new ReclaimAllocationsComponent(mockRewardsClient, mockWalletManager)
+      expect(() => reclaimAllocationsComponent.destroy()).not.toThrow()
+    })
+  })
+
+})

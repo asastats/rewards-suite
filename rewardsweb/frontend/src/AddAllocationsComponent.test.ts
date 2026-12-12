@@ -436,4 +436,33 @@ describe('AddAllocationsComponent Edge Cases', () => {
     });
   });
 
+
+  describe('callbacks', () => {
+    it('fetches allocations again when the wallet state changes', () => {
+      const spy = jest
+        .spyOn(AddAllocationsComponent.prototype, 'fetchAllocationsData')
+        .mockResolvedValue(undefined)
+      addAllocationsComponent = new AddAllocationsComponent(mockRewardsClient, mockWalletManager)
+      const listener = (mockWalletManager.subscribe as jest.Mock).mock.calls[0][0]
+      listener()
+      expect(spy).toHaveBeenCalledTimes(1)
+      spy.mockRestore()
+    })
+
+    it('fetches allocations when DOMContentLoaded fires', () => {
+      const original = document.readyState
+      Object.defineProperty(document, 'readyState', { value: 'loading', writable: true })
+      const spy = jest
+        .spyOn(AddAllocationsComponent.prototype, 'fetchAllocationsData')
+        .mockResolvedValue(undefined)
+      addAllocationsComponent = new AddAllocationsComponent(mockRewardsClient, mockWalletManager)
+      addAllocationsComponent.bind(container)
+      expect(spy).not.toHaveBeenCalled()
+      document.dispatchEvent(new Event('DOMContentLoaded'))
+      expect(spy.mock.contexts).toContain(addAllocationsComponent)
+      spy.mockRestore()
+      Object.defineProperty(document, 'readyState', { value: original, writable: true })
+    })
+  })
+
 })

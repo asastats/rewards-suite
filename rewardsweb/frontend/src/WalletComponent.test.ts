@@ -18,6 +18,12 @@ jest.mock("algosdk", () => ({
   isValidAddress: jest.fn(() => true),
 }));
 
+// walletAdapters loads use-wallet, which needs the real algosdk mocked away above.
+jest.mock("./walletAdapters", () => ({
+  uint8ArrayToBase64: (bytes: Uint8Array) => Buffer.from(bytes).toString("base64"),
+}));
+jest.mock("./binding", () => ({ newBinding: () => "b".repeat(64) }));
+
 let unsubscribeMock = jest.fn();
 
 const mockWallet: any = {
@@ -224,6 +230,26 @@ describe("WalletComponent authentication flow", () => {
     expect(fetch).toHaveBeenCalledTimes(2);                   // ✅ confirm nonce + verify
   });
 
+  it("auth sends the same binding secret with the nonce and the verify", async () => {
+    (isValidAddress as jest.Mock).mockReturnValue(true);
+    mockWallet.activeAccount = { address: "VALID123ADDRESS" };
+
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({ json: async () => ({ nonce: "NONCE123", prefix: "MSG_" }) })
+      .mockResolvedValueOnce({ json: async () => ({ success: true, redirect_url: "/" }) }) as any;
+
+    await component.auth();
+
+    const nonceBody = JSON.parse((fetch as jest.Mock).mock.calls[0][1].body);
+    const verifyBody = JSON.parse((fetch as jest.Mock).mock.calls[1][1].body);
+    expect(nonceBody.binding).toBe("b".repeat(64));
+    expect(verifyBody.binding).toBe("b".repeat(64));
+    expect(verifyBody.signedTransaction).toBe(
+      Buffer.from([10, 11, 12]).toString("base64")
+    );
+  });
+
 
   it("auth failure shows an error alert", async () => {
     (isValidAddress as jest.Mock).mockReturnValue(true);       // ✅ must allow fetch to run
@@ -355,6 +381,23 @@ describe("Additional render test", () => {
 
     const alert = root.querySelector(".alert.alert-error")!;
     expect(alert.textContent).toContain("Verification failed: SERVER-FAIL");
+  });
+
+  it("removes the auth error message after five seconds", async () => {
+    jest.useFakeTimers();
+    (isValidAddress as jest.Mock).mockReturnValue(true);
+    mockWallet.activeAccount = { address: "ADDR123" };
+    mockWallet.signTransactions.mockResolvedValueOnce([undefined]);
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({ json: async () => ({ nonce: "NONCE", prefix: "MSG_" }) });
+
+    await component.auth();
+    expect(root.querySelector(".alert.alert-error")).not.toBeNull();
+
+    jest.advanceTimersByTime(5000);
+    expect(root.querySelector(".alert.alert-error")).toBeNull();
+    jest.useRealTimers();
   });
 
   // -----------------------------------------------------------------------------
