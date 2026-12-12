@@ -392,3 +392,24 @@ public node). The id was added under the Mainnet genesis hash and
 static/js/bundle.js rebuilt; testnet 750934138 stays and still runs the older
 program. The wallet path does not top up box deposits (0.0261 ALGO per
 allocation), so the app is funded with spare ALGO by hand.
+
+## deploy/roles/nginx/templates/ssl.conf (2026-12-12)
+
+Pera Connect would not connect on production ("check connection"). It first
+fetches https://wc.perawallet.app/config.json for its WalletConnect v1 bridge
+list (wss://wallet-connect-a..h.perawallet.app); connect-src blocked that, so it
+fell back to its built-in default wss://7.bridge.walletconnect.org, which no
+longer resolves (ERR_NAME_NOT_RESOLVED). Defly does the same with
+https://static.defly.app/wc-bridge-servers.json, which lists the same Pera
+bridges. connect-src now allows https and wss *.perawallet.app and
+static.defly.app, plus data: (a wallet icon is fetched as a data: URL).
+
+## deploy/roles/nginx/templates/ssl.conf (2026-12-12, later)
+
+With the bridges allowed, Pera connected, but "Send transaction" (and the
+sign-in) failed: the browser calls algod directly through use-wallet's default
+node, https://mainnet-api.4160.nodely.dev (testnet-api.4160.nodely.dev after a
+network switch), for /v2/transactions/params. connect-src now allows
+https://*.4160.nodely.dev. A grep of every built chunk (static/js and
+static/assets) for https/wss hosts found no other fetch target that the policy
+still blocks; the rest are links, store pages and Defly's sound file.
