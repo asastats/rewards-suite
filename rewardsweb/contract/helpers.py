@@ -49,6 +49,23 @@ def address_from_box_name(box_name):
     return encode_address(decoded[len(prefix) :])
 
 
+def app_id_for_genesis(contract_json, genesis_hash):
+    """Return the Rewards app id deployed on the network of `genesis_hash`.
+
+    :param contract_json: The ARC-56 smart contract specification.
+    :type contract_json: dict
+    :param genesis_hash: network's genesis hash
+    :type genesis_hash: str
+    :return: int
+    :raises ValueError: when the artifact records no app on that network
+    """
+    app_id = contract_json.get("networks", {}).get(genesis_hash, {}).get("appID")
+    if not app_id:
+        raise ValueError("No Rewards app on this network")
+
+    return app_id
+
+
 def box_name_from_address(address):
     """Return Rewards dApp box name for provided `address`.
 
@@ -127,7 +144,10 @@ def is_admin_account_configured(network="mainnet"):
     contract_json = read_json(
         Path(__file__).resolve().parent / "artifacts" / f"{dapp_name}.arc56.json"
     )
-    app_id = contract_json["networks"][sp.gh]["appID"]
+    try:
+        app_id = app_id_for_genesis(contract_json, sp.gh)
+    except ValueError:
+        return False
 
     try:
         app_info = client.application_info(app_id)
@@ -268,7 +288,7 @@ def atc_method_stub(client, network):
     sp.flat_fee = True
     sp.fee = 2000
 
-    app_id = contract_json["networks"][sp.gh]["appID"]
+    app_id = app_id_for_genesis(contract_json, sp.gh)
 
     return {
         "sender": sender,

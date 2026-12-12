@@ -16,7 +16,7 @@ from contract.network import (
     process_reclaim_allocation,
     reclaimable_addresses,
 )
-from core.models import Contribution, IssueStatus
+from core.models import Contribution
 from rewards.helpers import (
     added_allocations_for_addresses,
     reclaimed_allocation_for_address,
@@ -109,7 +109,7 @@ class AddAllocationsView(LoginRequiredMixin, TemplateView):
             response["HX-Redirect"] = reverse("add_allocations")
             return response
 
-        contributions = Contribution.objects.filter(issue__status=IssueStatus.ADDRESSED)
+        contributions = Contribution.objects.pending_allocation()
 
         # Run allocations in batches — generator yields results per batch
         for result, payload in process_allocations_for_contributions(

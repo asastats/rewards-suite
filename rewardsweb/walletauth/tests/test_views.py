@@ -17,9 +17,9 @@ from django.test import RequestFactory
 from django.views import View
 from django.utils import timezone
 from rest_framework.parsers import JSONParser
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.request import Request
-from rest_framework.test import APIRequestFactory
+from rest_framework.test import APIRequestFactory, force_authenticate
 from rest_framework.views import APIView
 
 from core.models import Contributor, Profile
@@ -620,6 +620,12 @@ class TestAddAllocationsAPIView:
         return APIRequestFactory()
 
     @pytest.fixture
+    def admin_user(self):
+        return User.objects.create_user(
+            username="admin", email="admin@test.com", password="testpass", is_staff=True
+        )
+
+    @pytest.fixture
     def valid_address(self):
         return "2EVGZ4BGOSL3J64UYDE2BUGTNTBZZZLI54VUQQNZZLYCDODLY33UGXNSIU"
 
@@ -628,7 +634,7 @@ class TestAddAllocationsAPIView:
 
     @pytest.mark.django_db
     def test_walletauth_addllocationsapiview_valid_request(
-        self, view, rf, valid_address, mocker
+        self, view, rf, valid_address, admin_user, mocker
     ):
         """Test successful data retrieval for valid address."""
         mocked_address = mocker.patch(
@@ -645,6 +651,7 @@ class TestAddAllocationsAPIView:
 
         data = {"address": valid_address}
         request = rf.post("/add-allocations/", data=data, format="json")
+        request.user = admin_user
 
         response = view(request)
 
@@ -683,19 +690,48 @@ class TestAddAllocationsAPIView:
         assert response.data == {"addresses": addresses, "amounts": amounts}
         mocked_contribs.assert_called_once_with()
 
-    def test_walletauth_addllocationsapiview_invalid_json(self, view, rf):
+    @pytest.mark.django_db
+    def test_walletauth_addllocationsapiview_invalid_json(
+        self, admin_user, view, rf
+    ):
         """Test handling of invalid JSON."""
         request = rf.post("/add-allocations/", data="invalid json", format="json")
+        request.user = admin_user
         response = view(request)
         assert response.status_code == 400
         assert response.data == {"error": "Invalid JSON"}
 
-    def test_walletauth_addllocationsapiview_missing_address(self, view, rf):
+    @pytest.mark.django_db
+    def test_walletauth_addllocationsapiview_missing_address(
+        self, admin_user, view, rf
+    ):
         """Test handling of missing address."""
         request = rf.post("/add-allocations/", data={}, format="json")
+        request.user = admin_user
         response = view(request)
         assert response.status_code == 400
         assert "Invalid or missing address" in response.data["error"]
+
+    def test_walletauth_addallocationsapiview_has_admin_permission(self):
+        assert IsAdminUser in AddAllocationsAPIView.permission_classes
+
+    @pytest.mark.django_db
+    def test_walletauth_addallocationsapiview_refuses_regular_user(
+        self, view, rf, valid_address
+    ):
+        request = rf.post(
+            "/add-allocations/", data={"address": valid_address}, format="json"
+        )
+        request.user = User.objects.create_user(username="regular", password="x")
+        assert view(request).status_code == 403
+
+    def test_walletauth_addallocationsapiview_refuses_anonymous(
+        self, view, rf, valid_address
+    ):
+        request = rf.post(
+            "/add-allocations/", data={"address": valid_address}, format="json"
+        )
+        assert view(request).status_code == 403
 
 
 class TestAllocationsSuccessfulAPIView:
@@ -916,13 +952,41 @@ class TestClaimSuccessfulAPIView:
     def valid_address(self):
         return "2EVGZ4BGOSL3J64UYDE2BUGTNTBZZZLI54VUQQNZZLYCDODLY33UGXNSIU"
 
+    @pytest.fixture
+    def owner(self, valid_address):
+        user = User.objects.create_user(username="owner", password="testpass")
+        user.profile.contributor = Contributor.objects.create(
+            name="owner", address=valid_address
+        )
+        user.profile.save()
+        return user
+
+    def _post(self, view, rf, data, user=None, **kwargs):
+        request = rf.post("/claim-successful/", data=data, format="json", **kwargs)
+        if user is not None:
+            force_authenticate(request, user=user)
+        return view(request)
+
     def test_walletauth_claimsuccessfulapiview_is_subclass_of_view(self):
         """Ensure ClaimSuccessfulAPIView is a valid Django view."""
         assert issubclass(ClaimSuccessfulAPIView, View)
 
+    def test_walletauth_claimsuccessfulapiview_requires_authentication(self):
+        assert IsAuthenticated in ClaimSuccessfulAPIView.permission_classes
+
+    @pytest.mark.django_db
+    def test_walletauth_claimsuccessfulapiview_refuses_anonymous(
+        self, view, rf, valid_address, mocker
+    ):
+        mocked_claim = mocker.patch("walletauth.views.claim_successful_for_address")
+        response = self._post(view, rf, {"address": valid_address, "txID": "tx"})
+
+        assert response.status_code == 403
+        mocked_claim.assert_not_called()
+
     @pytest.mark.django_db
     def test_walletauth_claimsuccessfulapiview_valid_request(
-        self, view, rf, valid_address, mocker
+        self, view, rf, valid_address, owner, mocker
     ):
         """Test a valid request marks contributions as claimed."""
         mocked_address = mocker.patch(
@@ -930,9 +994,9 @@ class TestClaimSuccessfulAPIView:
         )
         mocked_claim = mocker.patch("walletauth.views.claim_successful_for_address")
         txid = "txid"
-        data = {"address": valid_address, "txID": txid}
-        request = rf.post("/claim-successful/", data=data, format="json")
-        response = view(request)
+        response = self._post(
+            view, rf, {"address": valid_address, "txID": txid}, user=owner
+        )
 
         assert response.status_code == 200
         assert response.data == {"success": True}
@@ -943,8 +1007,33 @@ class TestClaimSuccessfulAPIView:
         assert call_args[2] == txid
 
     @pytest.mark.django_db
+    def test_walletauth_claimsuccessfulapiview_refuses_another_address(
+        self, view, rf, owner, mocker
+    ):
+        mocked_claim = mocker.patch("walletauth.views.claim_successful_for_address")
+        other = generate_account()[1]
+        response = self._post(view, rf, {"address": other, "txID": "tx"}, user=owner)
+
+        assert response.status_code == 403
+        assert response.data == {"error": "Not your address"}
+        mocked_claim.assert_not_called()
+
+    @pytest.mark.django_db
+    def test_walletauth_claimsuccessfulapiview_refuses_user_without_contributor(
+        self, view, rf, valid_address, mocker
+    ):
+        mocked_claim = mocker.patch("walletauth.views.claim_successful_for_address")
+        user = User.objects.create_user(username="nobody", password="testpass")
+        response = self._post(
+            view, rf, {"address": valid_address, "txID": "tx"}, user=user
+        )
+
+        assert response.status_code == 403
+        mocked_claim.assert_not_called()
+
+    @pytest.mark.django_db
     def test_walletauth_claimsuccessfulapiview_fallback_to_json_body(
-        self, valid_address, mocker
+        self, valid_address, owner, mocker
     ):
         """Test fallback JSON decoding when request.data is not available."""
         mocker.patch("walletauth.views.is_valid_address", return_value=True)
@@ -956,6 +1045,7 @@ class TestClaimSuccessfulAPIView:
         request = rf.post(
             "/claim-successful/", data=json_body, content_type="application/json"
         )
+        request.user = owner
         response = ClaimSuccessfulAPIView().post(request)
 
         assert response.status_code == 200
@@ -965,18 +1055,18 @@ class TestClaimSuccessfulAPIView:
         assert call_args[1] == valid_address
         assert call_args[2] == txid
 
-    def test_walletauth_claimsuccessfulapiview_invalid_json(self, view, rf):
+    @pytest.mark.django_db
+    def test_walletauth_claimsuccessfulapiview_invalid_json(self, view, rf, owner):
         """Test handling of invalid JSON data."""
-        request = rf.post("/claim-successful/", data="invalid json", format="json")
-        response = view(request)
+        response = self._post(view, rf, "invalid json", user=owner)
 
         assert response.status_code == 400
         assert response.data == {"error": "Invalid JSON"}
 
-    def test_walletauth_claimsuccessfulapiview_missing_address(self, view, rf):
+    @pytest.mark.django_db
+    def test_walletauth_claimsuccessfulapiview_missing_address(self, view, rf, owner):
         """Test missing address yields error."""
-        request = rf.post("/claim-successful/", data={}, format="json")
-        response = view(request)
+        response = self._post(view, rf, {}, user=owner)
 
         assert response.status_code == 400
         assert "Invalid or missing address" in response.data["error"]
@@ -994,6 +1084,12 @@ class TestReclaimAllocationsAPIView:
         return APIRequestFactory()
 
     @pytest.fixture
+    def admin_user(self):
+        return User.objects.create_user(
+            username="admin", email="admin@test.com", password="testpass", is_staff=True
+        )
+
+    @pytest.fixture
     def valid_address(self):
         return "2EVGZ4BGOSL3J64UYDE2BUGTNTBZZZLI54VUQQNZZLYCDODLY33UGXNSIU"
 
@@ -1002,7 +1098,7 @@ class TestReclaimAllocationsAPIView:
 
     @pytest.mark.django_db
     def test_walletauth_reclaimallocationsapiview_valid_request(
-        self, view, rf, valid_address, mocker
+        self, view, rf, valid_address, admin_user, mocker
     ):
         """Test successful data retrieval for valid address."""
         mocked_address = mocker.patch(
@@ -1014,6 +1110,7 @@ class TestReclaimAllocationsAPIView:
         )
         data = {"address": valid_address}
         request = rf.post("/reclaim-allocations/", data=data, format="json")
+        request.user = admin_user
         response = view(request)
 
         assert response.status_code == 200
@@ -1043,20 +1140,49 @@ class TestReclaimAllocationsAPIView:
         assert response.status_code == 200
         assert response.data["addresses"] == addresses
 
-    def test_walletauth_reclaimallocationsapiview_invalid_json(self, view, rf):
+    @pytest.mark.django_db
+    def test_walletauth_reclaimallocationsapiview_invalid_json(
+        self, admin_user, view, rf
+    ):
         """Test handling of invalid JSON."""
         request = rf.post("/reclaim-allocations/", data="invalid json", format="json")
+        request.user = admin_user
         response = view(request)
         assert response.status_code == 400
         assert response.data == {"error": "Invalid JSON"}
 
-    def test_walletauth_reclaimallocationsapiview_missing_address(self, view, rf):
+    @pytest.mark.django_db
+    def test_walletauth_reclaimallocationsapiview_missing_address(
+        self, admin_user, view, rf
+    ):
         """Test handling of missing address."""
         request = rf.post("/reclaim-allocations/", data={}, format="json")
+        request.user = admin_user
 
         response = view(request)
         assert response.status_code == 400
         assert "Invalid or missing address" in response.data["error"]
+
+    def test_walletauth_reclaimallocationsapiview_has_admin_permission(self):
+        assert IsAdminUser in ReclaimAllocationsAPIView.permission_classes
+
+    @pytest.mark.django_db
+    def test_walletauth_reclaimallocationsapiview_refuses_regular_user(
+        self, view, rf, valid_address
+    ):
+        request = rf.post(
+            "/reclaim-allocations/", data={"address": valid_address}, format="json"
+        )
+        request.user = User.objects.create_user(username="regular", password="x")
+        assert view(request).status_code == 403
+
+    def test_walletauth_reclaimallocationsapiview_refuses_anonymous(
+        self, view, rf, valid_address
+    ):
+        request = rf.post(
+            "/reclaim-allocations/", data={"address": valid_address}, format="json"
+        )
+        assert view(request).status_code == 403
 
 
 class TestReclaimSuccessfulAPIView:

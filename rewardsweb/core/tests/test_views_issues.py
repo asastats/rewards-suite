@@ -1145,7 +1145,7 @@ class TestIssueDetailViewSubmissionHandlers:
         mocked_log_action = mocker.patch("core.models.Profile.log_action")
         mocked_process = mocker.patch(
             "core.views.process_allocations_for_contributions",
-            return_value=[("txid", ["addr1"])],
+            return_value=[("txid", [contribution.contributor.address])],
         )
         mock_tracker_data = {
             "success": True,
@@ -1754,7 +1754,7 @@ class TestIssueDetailViewCloseFunctionality:
         )
 
     def test_issuedetailview_close_as_addressed_success_and_claimable(
-        self, client, superuser, issue, mocker
+        self, client, superuser, issue, contribution, mocker
     ):
         provider = settings.ISSUE_TRACKER_PROVIDER.lower()
         name = provider.capitalize()
@@ -1768,8 +1768,13 @@ class TestIssueDetailViewCloseFunctionality:
         )
         mock_process = mocker.patch(
             "core.views.process_allocations_for_contributions",
-            return_value=[("txid1", ["addr1"]), ("txid2", ["addr2"])],
+            return_value=[
+                ("txid1", ["addr1"]),
+                ("txid2", [contribution.contributor.address]),
+            ],
         )
+        contribution.issue = issue
+        contribution.save()
         mock_tracker_data = {
             "success": True,
             "issue": {

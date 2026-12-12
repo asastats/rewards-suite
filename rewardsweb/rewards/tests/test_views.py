@@ -276,7 +276,8 @@ class TestRewardsAddAllocationsView:
         # Mock contributions and allocation processing
         mock_contributions = mocker.MagicMock()
         mocker.patch(
-            "rewards.views.Contribution.objects.filter", return_value=mock_contributions
+            "rewards.views.Contribution.objects.pending_allocation",
+            return_value=mock_contributions,
         )
         # Mock the generator to return one successful batch
         mock_generator = mocker.patch(
@@ -318,7 +319,8 @@ class TestRewardsAddAllocationsView:
         mocker.patch("rewards.views.is_admin_account_configured", return_value=True)
         mock_contributions = mocker.MagicMock()
         mocker.patch(
-            "rewards.views.Contribution.objects.filter", return_value=mock_contributions
+            "rewards.views.Contribution.objects.pending_allocation",
+            return_value=mock_contributions,
         )
         # Mock generator with mixed results
         mock_generator = mocker.patch(
@@ -353,7 +355,8 @@ class TestRewardsAddAllocationsView:
         mocker.patch("rewards.views.is_admin_account_configured", return_value=True)
         mock_contributions = mocker.MagicMock()
         mocker.patch(
-            "rewards.views.Contribution.objects.filter", return_value=mock_contributions
+            "rewards.views.Contribution.objects.pending_allocation",
+            return_value=mock_contributions,
         )
         # Mock generator with all failures
         mock_generator = mocker.patch(
@@ -385,7 +388,8 @@ class TestRewardsAddAllocationsView:
         # Mock empty contributions
         mock_contributions = mocker.MagicMock()
         mocker.patch(
-            "rewards.views.Contribution.objects.filter", return_value=mock_contributions
+            "rewards.views.Contribution.objects.pending_allocation",
+            return_value=mock_contributions,
         )
         # Mock generator with no batches (empty case)
         mock_generator = mocker.patch(

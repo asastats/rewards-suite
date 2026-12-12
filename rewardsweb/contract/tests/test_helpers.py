@@ -10,6 +10,7 @@ from contract.helpers import (
     ALGOD_EXCEPTIONS,
     HTTPError,
     address_from_box_name,
+    app_id_for_genesis,
     app_schemas,
     atc_method_stub,
     box_name_from_address,
@@ -215,6 +216,29 @@ class TestContractHelpersFunctions:
         client.suggested_params.assert_called_once_with()
         mocked_read_json.assert_called_once()
         client.application_info.assert_called_once_with(app_id)
+
+    def test_contract_helpers_is_admin_account_configured_for_no_app_on_network(
+        self, mocker
+    ):
+        env = {
+            "admin_mainnet_mnemonic": "mnemonic-words-go-here",
+            "algod_token_mainnet": "token",
+            "algod_address_mainnet": "address",
+            "rewards_dapp_name": "rewards",
+        }
+        mocker.patch("contract.helpers.environment_variables", return_value=env)
+        client = mocker.MagicMock()
+        mocker.patch("contract.helpers.AlgodClient", return_value=client)
+        mocker.patch("contract.helpers.private_key_from_mnemonic")
+        mocker.patch("contract.helpers.address_from_private_key")
+        client.suggested_params.return_value.gh = "mainnet-genesis"
+        mocker.patch(
+            "contract.helpers.read_json",
+            return_value={"networks": {"testnet-genesis": {"appID": 5050}}},
+        )
+
+        assert is_admin_account_configured("mainnet") is False
+        client.application_info.assert_not_called()
 
     def test_contract_helpers_is_admin_account_configured_for_no_admin(self, mocker):
         network = "mainnet"
@@ -457,6 +481,36 @@ class TestContractHelpersContractFunctions:
 # # NETWORK
 class TestContractHelpersNetworkFunctions:
     """Testing class for :py:mod:`contract.helpers`network helper functions."""
+
+    # # app_id_for_genesis
+    def test_contract_helpers_app_id_for_genesis_functionality(self):
+        contract_json = {"networks": {"genesis_hash": {"appID": 5050}}}
+        assert app_id_for_genesis(contract_json, "genesis_hash") == 5050
+
+    @pytest.mark.parametrize(
+        "contract_json",
+        [{}, {"networks": {}}, {"networks": {"other": {"appID": 5050}}}],
+    )
+    def test_contract_helpers_app_id_for_genesis_for_no_app(self, contract_json):
+        with pytest.raises(ValueError) as exception:
+            app_id_for_genesis(contract_json, "genesis_hash")
+        assert str(exception.value) == "No Rewards app on this network"
+
+    def test_contract_helpers_atc_method_stub_for_no_app_on_network(self, mocker):
+        mocker.patch(
+            "contract.helpers.environment_variables",
+            return_value={"rewards_dapp_name": "rewards"},
+        )
+        client = mocker.MagicMock()
+        client.suggested_params.return_value.gh = "mainnet-genesis"
+        mocker.patch(
+            "contract.helpers.read_json",
+            return_value={"networks": {"testnet-genesis": {"appID": 5050}}},
+        )
+        mocker.patch("contract.helpers.Contract.from_json")
+
+        with pytest.raises(ValueError):
+            atc_method_stub(client, "mainnet")
 
     # # atc_method_stub
     def test_contract_helpers_atc_method_stub_for_no_admin(self, mocker):

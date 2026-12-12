@@ -877,9 +877,12 @@ class IssueDetailView(DetailView):
                 if action == "addressed":
                     success = True
                     error_message = None
+                    contributions = self.get_object().contribution_set.filter(
+                        allocated=False
+                    )
 
                     for result, payload in process_allocations_for_contributions(
-                        self.get_object().contribution_set.all(),
+                        contributions,
                         Contribution.objects.addresses_and_amounts_from_contributions,
                     ):
                         if not result:
@@ -887,9 +890,12 @@ class IssueDetailView(DetailView):
                             error_message = payload[0] if payload else "Unknown error"
                             break
 
+                        Contribution.objects.update_issue_statuses_for_addresses(
+                            payload, contributions
+                        )
+
                     if success:
-                        issue.status = IssueStatus.CLAIMABLE
-                        issue.save()
+                        issue.refresh_from_db()
                         self.request.user.profile.log_action(
                             "issue_status_set", str(issue)
                         )

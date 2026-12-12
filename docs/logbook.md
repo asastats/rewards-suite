@@ -256,3 +256,80 @@ handle raise the same error. Checked against the workspace copy of the sheet
 on a scratch PostgreSQL: the error is reproduced without the file, and with
 it all 1556 contributions import. Production code is unchanged; the fuzzy
 fallback itself is still the trap the handoff describes.
+
+## rewardsweb/contract/helpers.py: no app on the session network is "no allocation" (2026-12-12)
+
+2c61f93 made `ACTIVE_NETWORK` "mainnet", but `Rewards.arc56.json` records only
+the testnet app (750934138). `atc_method_stub` and `is_admin_account_configured`
+looked the app up as `networks[sp.gh]["appID"]`, so on a Mainnet node the
+lookup raised `KeyError`. `ClaimView` catches only `ValueError`, so
+`/rewards/claim/` returned 500 to every signed-in contributor with a valid
+address; the superuser allocation pages and the open reclaim-list API failed
+the same way. The tests mocked the lookup and did not notice.
+
+`app_id_for_genesis` now raises `ValueError("No Rewards app on this network")`.
+The claim page shows 0, `reclaimable_addresses` returns an empty list,
+`is_admin_account_configured` returns False, and the admin paths report the
+message. Once the Mainnet contract is deployed and its artifact committed,
+the pages work without a further change. Found at the start of the contract
+audit (asastats-rewards-audit).
+
+## Audit fixes W1, W2, W4, W6 (2026-12-12)
+
+From the audit in the workspace's `asastats-rewards-audit/` (findings there).
+
+### rewardsweb/walletauth/views.py `ClaimSuccessfulAPIView` (W1)
+It had no permission class: an anonymous POST with any address and any `txID`
+archived that address's issues, and the 500 that followed (no profile on
+`AnonymousUser`) came after the update. Now `IsAuthenticated`, and the address
+must be the signed-in user's contributor address (403 otherwise). The txID is
+still not checked on chain; with the next fix a user can archive only their own
+allocated issues, which costs nobody anything.
+
+### rewardsweb/core/models.py `user_has_claimed` (W2)
+It archived every issue of the address, so a claim between two allocation runs
+archived issues still `ADDRESSED`; they were never allocated, for the claimant or
+for co-authors on shared issues. Now only `CLAIMABLE` issues are archived. On a
+shared issue the first claimant still archives it, but the others' allocations
+are already on chain and their claim page reads the chain, so nothing is lost.
+
+### rewardsweb/api/views.py `IsLocalhostPermission` (W4)
+It read the first `X-Forwarded-For` entry, which the client writes: nginx's
+`$proxy_add_x_forwarded_for` appends the real address after it. Now it reads
+`X-Real-IP`, which both nginx locations overwrite with `$remote_addr`, then
+`REMOTE_ADDR` (runserver). The bot still passes: it reaches nginx on 127.0.0.1
+through the hosts entry the `setuphost` role writes.
+
+### rewardsweb/contract/network.py `fund_app` (W6)
+The default amount was `env.get("dapp_minimum_algo", 100_000)`, but the key is
+always present, so the value was the environment string or None, which algosdk
+refuses. The first Mainnet allocation run would have crashed at its third batch.
+Now `int(... or 100_000)`, as `process_allocations` already did.
+
+### rewardsweb/walletauth/views.py `AddAllocationsAPIView`, `ReclaimAllocationsAPIView` (W5, 2026-12-12)
+Both answered anonymous POSTs: the first listed every pending address and amount,
+the second ran `reclaimable_addresses()` (one algod call per box, no throttle),
+so anyone could spend the node provider's quota. Now `IsAdminUser`, like the
+`*-successful` endpoints the same admin pages call; the frontend sends the same
+headers to all four, so the admin session passes.
+
+### rewardsweb/core/models.py `Contribution.allocated`, `update_issue_statuses_for_addresses` (W3, 2026-12-12)
+Allocation state was the issue's status alone. After a successful batch, every
+`ADDRESSED` issue with a contribution from that batch became `CLAIMABLE`, so when
+a later batch failed, the unpaid co-contributors of a shared issue were never
+selected again (only `ADDRESSED` issues are). Making the status all-or-nothing
+alone was not enough: the contract's `add_allocations` adds to an existing box,
+so a rerun would pay the contributors already allocated a second time.
+
+Now each contribution has `allocated`. A successful transaction marks the
+contributions its amounts were summed from (the same queryset, by address), and
+an issue becomes `CLAIMABLE` once no contribution with a valid address and a
+non-zero reward is left unallocated. `pending_allocation()` (ADDRESSED, not
+allocated) feeds the add-allocations page, its API and the batch run. The
+close-as-addressed path in `core/views.py` uses the same marking per batch
+instead of setting `CLAIMABLE` at the end; before, a failure there left the
+issue `ADDRESSED` with some addresses already paid, and the next run paid them again.
+
+Migration `core/0003_contribution_allocated` marks the contributions of
+`claimable` and `archived` issues allocated. A side effect: setting an issue back
+to `ADDRESSED` no longer allocates its paid contributions again.

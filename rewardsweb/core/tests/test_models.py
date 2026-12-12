@@ -3352,12 +3352,141 @@ class TestContributionManager:
         assert issue_6.status == IssueStatus.ADDRESSED
         assert issue_7.status == IssueStatus.CLAIMABLE
 
+    def _shared_issue(self, second_address="ADDR-FIXED-LATER", second_amount=1000):
+        alice = Contributor.objects.create(
+            name="alice-w3",
+            address="2EVGZ4BGOSL3J64UYDE2BUGTNTBZZZLI54VUQQNZZLYCDODLY33UGXNSIU",
+        )
+        bob = Contributor.objects.create(name="bob-w3", address=second_address)
+        issue = Issue.objects.create(number=1600, status=IssueStatus.ADDRESSED)
+        cycle = Cycle.objects.create(start="2025-05-02")
+        platform = SocialPlatform.objects.create(name="GitHub")
+        reward_type = RewardType.objects.create(label="B1", name="Bug Fix")
+        reward = Reward.objects.create(type=reward_type, level=1, amount=1000)
+        other = Reward.objects.create(type=reward_type, level=2, amount=second_amount)
+        for contributor, rew in ((alice, reward), (bob, other)):
+            Contribution.objects.create(
+                cycle=cycle,
+                issue=issue,
+                contributor=contributor,
+                platform=platform,
+                reward=rew,
+                percentage=0.5,
+            )
+        return alice, bob, issue
+
+    def test_contributionmanager_update_issue_statuses_waits_for_co_contributors(
+        self,
+    ):
+        """A shared issue stays ADDRESSED until every share is allocated (W3)."""
+        bob_address = "VW55KZ3NF4GDOWI7IPWLGZDFWNXWKSRD5PETRLDABZVU5XPKRJJRK3CBSU"
+        alice, bob, issue = self._shared_issue(second_address=bob_address)
+
+        Contribution.objects.update_issue_statuses_for_addresses(
+            [alice.address], Contribution.objects.pending_allocation()
+        )
+
+        issue.refresh_from_db()
+        assert issue.status == IssueStatus.ADDRESSED
+        assert Contribution.objects.addressed_contributions_addresses_and_amounts() == (
+            [bob_address],
+            [500],
+        )
+
+        Contribution.objects.update_issue_statuses_for_addresses(
+            [bob.address], Contribution.objects.pending_allocation()
+        )
+
+        issue.refresh_from_db()
+        assert issue.status == IssueStatus.CLAIMABLE
+        assert set(
+            Contribution.objects.filter(issue=issue).values_list("allocated", flat=True)
+        ) == {True}
+
+    @pytest.mark.parametrize(
+        "second_address,second_amount",
+        [
+            ("not-an-address", 1000),
+            ("VW55KZ3NF4GDOWI7IPWLGZDFWNXWKSRD5PETRLDABZVU5XPKRJJRK3CBSU", 0),
+        ],
+    )
+    def test_contributionmanager_update_issue_statuses_ignores_unpayable_shares(
+        self, second_address, second_amount
+    ):
+        """A share without a valid address or an amount does not hold the issue."""
+        alice, _, issue = self._shared_issue(second_address, second_amount)
+
+        Contribution.objects.update_issue_statuses_for_addresses(
+            [alice.address], Contribution.objects.pending_allocation()
+        )
+
+        issue.refresh_from_db()
+        assert issue.status == IssueStatus.CLAIMABLE
+
+    def test_contributionmanager_update_issue_statuses_skips_allocated(self, mocker):
+        """An already allocated contribution is not saved again."""
+        alice, _, issue = self._shared_issue()
+        Contribution.objects.filter(contributor=alice).update(allocated=True)
+        save = mocker.spy(Contribution, "save")
+
+        Contribution.objects.update_issue_statuses_for_addresses(
+            [alice.address], Contribution.objects.filter(issue=issue)
+        )
+
+        save.assert_not_called()
+        issue.refresh_from_db()
+        assert issue.status == IssueStatus.ADDRESSED
+
+    # # pending_allocation
+    def test_contributionmanager_pending_allocation_leaves_out_allocated(self):
+        alice, bob, issue = self._shared_issue()
+        Contribution.objects.filter(contributor=alice).update(allocated=True)
+
+        pending = list(Contribution.objects.pending_allocation())
+
+        assert [contrib.contributor for contrib in pending] == [bob]
+
+    def test_contributionmanager_pending_allocation_only_addressed_issues(self):
+        _, _, issue = self._shared_issue()
+        issue.status = IssueStatus.CLAIMABLE
+        issue.save()
+
+        assert not Contribution.objects.pending_allocation().exists()
+
+    # # migration 0003
+    def test_core_migration_0003_marks_settled_issues_allocated(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        migration = import_module("core.migrations.0003_contribution_allocated")
+        _, _, issue = self._shared_issue()
+        archived = Issue.objects.create(number=1601, status=IssueStatus.ARCHIVED)
+        claimable = Issue.objects.create(number=1602, status=IssueStatus.CLAIMABLE)
+        first = Contribution.objects.filter(issue=issue).first()
+        Contribution.objects.filter(id=first.id).update(issue=archived)
+        last = Contribution.objects.filter(issue=issue).first()
+        Contribution.objects.filter(id=last.id).update(issue=claimable)
+        pending = Contribution.objects.create(
+            cycle=first.cycle,
+            issue=issue,
+            contributor=first.contributor,
+            platform=first.platform,
+            reward=first.reward,
+        )
+
+        migration.mark_settled_as_allocated(apps, None)
+
+        assert Contribution.objects.get(id=first.id).allocated is True
+        assert Contribution.objects.get(id=last.id).allocated is True
+        assert Contribution.objects.get(id=pending.id).allocated is False
+
     # # user_has_claimed
     def test_contributionmanager_user_has_claimed_updates_related_issues(self):
-        """All issues tied to contributions should be archived."""
+        """CLAIMABLE issues tied to contributions are archived."""
         contributor = Contributor.objects.create(name="user2", address="addrclaimed")
-        issue_1 = Issue.objects.create(number=524, status=IssueStatus.CREATED)
-        issue_2 = Issue.objects.create(number=525, status=IssueStatus.CREATED)
+        issue_1 = Issue.objects.create(number=524, status=IssueStatus.CLAIMABLE)
+        issue_2 = Issue.objects.create(number=525, status=IssueStatus.CLAIMABLE)
         cycle = Cycle.objects.create(start="2025-05-02")
         platform = SocialPlatform.objects.create(name="GitHub")
         reward_type = RewardType.objects.create(label="B1", name="Bug Fix")
@@ -3385,6 +3514,37 @@ class TestContributionManager:
         assert issue_1.status == IssueStatus.ARCHIVED
         assert issue_2.status == IssueStatus.ARCHIVED
 
+    @pytest.mark.parametrize(
+        "status",
+        [IssueStatus.CREATED, IssueStatus.WONTFIX, IssueStatus.ADDRESSED],
+    )
+    def test_contributionmanager_user_has_claimed_keeps_unallocated_issues(
+        self, status
+    ):
+        """An issue not yet allocated keeps its status (audit W2)."""
+        contributor = Contributor.objects.create(name="user3", address="addrpending")
+        claimable = Issue.objects.create(number=530, status=IssueStatus.CLAIMABLE)
+        pending = Issue.objects.create(number=531, status=status)
+        cycle = Cycle.objects.create(start="2025-05-02")
+        platform = SocialPlatform.objects.create(name="GitHub")
+        reward_type = RewardType.objects.create(label="B1", name="Bug Fix")
+        reward = Reward.objects.create(type=reward_type, level=1, amount=1000)
+        for issue in (claimable, pending):
+            Contribution.objects.create(
+                cycle=cycle,
+                issue=issue,
+                contributor=contributor,
+                platform=platform,
+                reward=reward,
+            )
+
+        Contribution.objects.user_has_claimed("addrpending")
+
+        claimable.refresh_from_db()
+        pending.refresh_from_db()
+        assert claimable.status == IssueStatus.ARCHIVED
+        assert pending.status == status
+
     def test_contributionmanager_user_has_claimed_with_no_contributions(self):
         """Calling the method with an address that has no contributions should not fail."""
         Issue.objects.create(number=526, status=IssueStatus.CREATED)
@@ -3398,7 +3558,7 @@ class TestContributionManager:
     ):
         """Ensure contributions without an issue assigned are not included."""
         contributor = Contributor.objects.create(name="user2", address="addrtoclaim")
-        issue = Issue.objects.create(number=527)
+        issue = Issue.objects.create(number=527, status=IssueStatus.CLAIMABLE)
         cycle = Cycle.objects.create(start="2025-05-02")
         platform = SocialPlatform.objects.create(name="GitHub")
         reward_type = RewardType.objects.create(label="B1", name="Bug Fix")
@@ -3442,6 +3602,7 @@ class TestCoreContributionModel:
             ("comment", models.CharField),
             ("reply", models.CharField),
             ("confirmed", models.BooleanField),
+            ("allocated", models.BooleanField),
             ("created_at", models.DateTimeField),
             ("updated_at", models.DateTimeField),
         ],

@@ -35,8 +35,8 @@ class TestRewardsHelpers:
         txid = "txid"
         mocked_success = mocker.patch("rewards.helpers.messages.success")
         contributions = mocker.MagicMock()
-        mocked_filter = mocker.patch(
-            "rewards.helpers.Contribution.objects.filter",
+        mocked_pending = mocker.patch(
+            "rewards.helpers.Contribution.objects.pending_allocation",
             return_value=contributions,
         )
         mocked_update = mocker.patch(
@@ -46,7 +46,7 @@ class TestRewardsHelpers:
         mocked_success.assert_called_once_with(
             request, f"✅ Allocation successful TXID: {txid}"
         )
-        mocked_filter.assert_called_once_with(issue__status=IssueStatus.ADDRESSED)
+        mocked_pending.assert_called_once_with()
         mocked_update.assert_called_once_with(addresses, contributions)
         request.user.profile.log_action.assert_called_once_with(
             "boxes_created",

@@ -677,7 +677,7 @@ class TestContractNetworkPublicFunctions:
             "algod_token_testnet": "token",
             "algod_address_testnet": "address",
             "admin_testnet_mnemonic": "mnemonic",
-            "dapp_minimum_algo": 250_000,
+            "dapp_minimum_algo": "250000",  # environment values are strings
         }
 
         mocked_env = mocker.patch(
@@ -1374,6 +1374,26 @@ class TestContractNetworkPublicFunctions:
         returned = reclaimable_addresses(network)
 
         assert returned == []
+
+    def test_contract_network_reclaimable_addresses_for_no_app_on_network(
+        self, mocker
+    ):
+        env = {
+            "algod_token_mainnet": "token",
+            "algod_address_mainnet": "address",
+        }
+        mocker.patch("contract.network.environment_variables", return_value=env)
+        client = mocker.MagicMock()
+        mocker.patch("contract.network.AlgodClient", return_value=client)
+        mocker.patch(
+            "contract.network.atc_method_stub",
+            side_effect=ValueError("No Rewards app on this network"),
+        )
+
+        returned = reclaimable_addresses("mainnet")
+
+        assert returned == []
+        client.application_boxes.assert_not_called()
 
     def test_contract_network_reclaimable_addresses_ignores_missing_box_value(
         self, mocker
