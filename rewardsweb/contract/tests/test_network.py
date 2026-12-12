@@ -11,6 +11,7 @@ from algosdk.logic import get_application_address
 from contract.network import (
     ACTIVE_NETWORK,
     _add_allocations,
+    _app_token_id,
     _check_balances,
     _reclaim_allocation,
     app_id_from_contract,
@@ -137,6 +138,25 @@ class TestContractNetworkPrivateFunctions:
             foreign_assets=[token_id],
         )
         atc.execute.assert_called_once_with(client, 2)
+
+    # # _app_token_id
+    def test_contract_network_app_token_id_from_global_state(self, mocker):
+        client = mocker.MagicMock()
+        client.application_info.return_value = {
+            "params": {
+                "global-state": [
+                    {"key": "YWRtaW5fYWRkcmVzcw==", "value": {"uint": 0}},
+                    {"key": "dG9rZW5faWQ=", "value": {"uint": 505}},
+                ]
+            }
+        }
+        assert _app_token_id(client, 2000) == 505
+        client.application_info.assert_called_once_with(2000)
+
+    def test_contract_network_app_token_id_without_token(self, mocker):
+        client = mocker.MagicMock()
+        client.application_info.return_value = {"params": {}}
+        assert _app_token_id(client, 2000) == 0
 
     # # _check_balances
     def test_contract_network_check_balances_returns_algo_and_token(self, mocker):
@@ -514,17 +534,24 @@ class TestContractNetworkPublicFunctions:
         mock_txn = mocker.MagicMock()
         mock_signed = mocker.MagicMock()
         mock_signed.transaction.get_txid.return_value = "txid123"
-        mocker.patch(
+        mocked_delete = mocker.patch(
             "contract.network.transaction.ApplicationDeleteTxn", return_value=mock_txn
         )
         mock_txn.sign.return_value = mock_signed
 
         mocked_wait = mocker.patch("contract.network.wait_for_confirmation")
+        mocked_token = mocker.patch("contract.network._app_token_id", return_value=505)
+        params = client.suggested_params.return_value
 
         client.pending_transaction_info.return_value = {"txn": {"txn": {"apid": index}}}
 
         delete_app(client, private_key, index)
 
+        mocked_token.assert_called_once_with(client, index)
+        assert params.fee == 3000
+        mocked_delete.assert_called_once_with(
+            sender_address, params, index, foreign_assets=[505]
+        )
         mock_txn.sign.assert_called_once_with(private_key)
         client.send_transactions.assert_called_once_with([mock_signed])
         mocked_wait.assert_called_once_with(client, "txid123")
@@ -1375,9 +1402,7 @@ class TestContractNetworkPublicFunctions:
 
         assert returned == []
 
-    def test_contract_network_reclaimable_addresses_for_no_app_on_network(
-        self, mocker
-    ):
+    def test_contract_network_reclaimable_addresses_for_no_app_on_network(self, mocker):
         env = {
             "algod_token_mainnet": "token",
             "algod_address_mainnet": "address",

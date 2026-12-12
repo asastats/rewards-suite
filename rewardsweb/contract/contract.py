@@ -16,6 +16,9 @@ from algopy import (
     urange,
 )
 
+#: Ten years in seconds; also keeps latest_timestamp + period from overflowing.
+MAX_CLAIM_PERIOD = 315_360_000
+
 
 class Allocation(Struct):
     """Represents a user's allocation with amount and expiration."""
@@ -70,9 +73,27 @@ class Rewards(arc4.ARC4Contract):
     @arc4.baremethod(allow_actions=["DeleteApplication"])
     def delete_application(self) -> None:
         """
-        Allows the admin to delete the application.
+        Allows the admin to delete the application once no allocation is left.
+        Any token and ALGO left in the app account go to the admin.
         """
         assert Txn.sender == self.admin_address.value, "Sender is not the admin"
+        app_address = Global.current_application_address
+        assert app_address.total_boxes == 0, "Allocations remain"
+
+        if self.token_id.value != 0:
+            itxn.AssetTransfer(
+                xfer_asset=self.token_id.value,
+                asset_receiver=self.admin_address.value,
+                asset_close_to=self.admin_address.value,
+                asset_amount=0,
+            ).submit()
+
+        if app_address.balance > 0:
+            itxn.Payment(
+                receiver=self.admin_address.value,
+                close_remainder_to=self.admin_address.value,
+                amount=0,
+            ).submit()
 
     @arc4.abimethod
     def setup(self, token: Asset, claim_period_duration: UInt64) -> None:
@@ -88,6 +109,9 @@ class Rewards(arc4.ARC4Contract):
 
         assert Txn.sender == self.admin_address.value, "Sender is not the admin"
         assert self.token_id.value == 0, "Contract already set up"
+        assert (
+            UInt64(0) < claim_period_duration <= MAX_CLAIM_PERIOD
+        ), "Invalid claim period"
         self.token_id.value = token.id
         self.claim_period_duration.value = claim_period_duration
 
@@ -123,16 +147,15 @@ class Rewards(arc4.ARC4Contract):
         for j in urange(addresses.length):
             required_funding += amounts[j].as_uint64()
 
-        assert op.Global.group_size >= UInt64(2), "Missing funding transaction in group"
-
-        funded_amount = UInt64(0)
-        for i in urange(op.Global.group_size):
-            if op.GTxn.type_enum(i) == TransactionType.AssetTransfer:
-                if op.GTxn.xfer_asset(i).id == self.token_id.value:
-                    if op.GTxn.asset_receiver(i) == Global.current_application_address:
-                        funded_amount += op.GTxn.asset_amount(i)
-
-        assert funded_amount == required_funding, "Incorrect ASA funding"
+        # The funding transfer must be the transaction right before this call.
+        assert Txn.group_index > 0, "Missing funding transaction in group"
+        funding = Txn.group_index - 1
+        assert (
+            op.GTxn.type_enum(funding) == TransactionType.AssetTransfer
+            and op.GTxn.xfer_asset(funding).id == self.token_id.value
+            and op.GTxn.asset_receiver(funding) == Global.current_application_address
+            and op.GTxn.asset_amount(funding) == required_funding
+        ), "Incorrect ASA funding"
 
         expires_at = Global.latest_timestamp + self.claim_period_duration.value
         for i in urange(addresses.length):

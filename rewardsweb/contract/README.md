@@ -21,14 +21,18 @@ This directory contains smart contract written in Puya for the Algorand blockcha
 - **Description:** Sets up the contract's parameters. It can only be called by the admin and only once. The contract automatically opts-in to the specified `token_id`.
 - **Arguments:**
     - `token_id`: The ID of the ASA (Algorand Standard Asset) to be distributed.
-    - `claim_period_duration`: The duration of the claim period in seconds (e.g., 31536000 for one year).
+    - `claim_period_duration`: The duration of the claim period in seconds (e.g., 31536000 for one year); more than 0 and at most ten years (315360000).
 
 ### `add_allocations(addresses: address[], amounts: uint64[])`
 - **Action:** `NoOp`
-- **Description:** The admin calls this method to add or update token allocations for a batch of users. If an address already has a pending allocation, the new amount is added to the existing one, and the expiration timer is reset.
+- **Description:** The admin calls this method to add or update token allocations for a batch of users. If an address already has a pending allocation, the new amount is added to the existing one, and the expiration timer is reset. The transaction right before the call in the same group must transfer exactly the sum of the amounts of the token to the app.
 - **Arguments:**
     - `addresses`: An array of user addresses.
     - `amounts`: An array of corresponding token amounts in the smallest unit of the ASA.
+
+### `delete_application()`
+- **Action:** `DeleteApplication` (bare)
+- **Description:** The admin can delete the app only when no allocation box is left. The app's token holding and its ALGO are closed to the admin, so the call needs a fee of 3000 microALGO and the token in its foreign assets (`network.delete_app` sets both).
 
 ### `claim()`
 - **Action:** `NoOp`

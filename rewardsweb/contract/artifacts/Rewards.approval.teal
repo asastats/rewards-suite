@@ -5,13 +5,13 @@
 main:
     intcblock 0 1 8 4
     bytecblock "token_id" "admin_address" "claim_period_duration" "allocations"
-    // contract/contract.py:27
+    // contract.py:30
     // class Rewards(arc4.ARC4Contract):
     txn NumAppArgs
     bz main_bare_routing@13
     txn OnCompletion
     !
-    assert // OnCompletion must be NoOp
+    assert
     txn ApplicationID
     assert
     pushbytess 0xb6e5a0e5 0xa7e93504 0xf1577726 0x97892c81 // method "setup(uint64,uint64)void", method "add_allocations(address[],uint64[])void", method "claim()void", method "reclaim_allocation(address)void"
@@ -20,7 +20,7 @@ main:
     err
 
 main_bare_routing@13:
-    // contract/contract.py:27
+    // contract.py:30
     // class Rewards(arc4.ARC4Contract):
     intc_0 // NoOp
     pushint 5 // DeleteApplication
@@ -29,11 +29,11 @@ main_bare_routing@13:
     err
 
 main_delete_application@15:
-    // contract/contract.py:70
+    // contract.py:73
     // @arc4.baremethod(allow_actions=["DeleteApplication"])
     txn ApplicationID
-    assert // can only call when not creating
-    // contract/contract.py:75
+    assert
+    // contract.py:79
     // assert Txn.sender == self.admin_address.value, "Sender is not the admin"
     txn Sender
     intc_0 // 0
@@ -42,33 +42,134 @@ main_delete_application@15:
     assert // check self.admin_address exists
     ==
     assert // Sender is not the admin
-    // contract/contract.py:70
+    // contract.py:80
+    // app_address = Global.current_application_address
+    global CurrentApplicationAddress
+    dup
+    // contract.py:81
+    // assert app_address.total_boxes == 0, "Allocations remain"
+    acct_params_get AcctTotalBoxes
+    assert // account funded
+    !
+    assert // Allocations remain
+    // contract.py:83
+    // if self.token_id.value != 0:
+    intc_0 // 0
+    bytec_0 // "token_id"
+    app_global_get_ex
+    assert // check self.token_id exists
+    bz main_after_if_else@20
+    // contract.py:84-89
+    // itxn.AssetTransfer(
+    //     xfer_asset=self.token_id.value,
+    //     asset_receiver=self.admin_address.value,
+    //     asset_close_to=self.admin_address.value,
+    //     asset_amount=0,
+    // ).submit()
+    itxn_begin
+    // contract.py:85
+    // xfer_asset=self.token_id.value,
+    intc_0 // 0
+    bytec_0 // "token_id"
+    app_global_get_ex
+    assert // check self.token_id exists
+    // contract.py:86
+    // asset_receiver=self.admin_address.value,
+    intc_0 // 0
+    bytec_1 // "admin_address"
+    app_global_get_ex
+    assert // check self.admin_address exists
+    // contract.py:88
+    // asset_amount=0,
+    intc_0 // 0
+    itxn_field AssetAmount
+    dup
+    itxn_field AssetCloseTo
+    itxn_field AssetReceiver
+    itxn_field XferAsset
+    // contract.py:84
+    // itxn.AssetTransfer(
+    intc_3 // axfer
+    itxn_field TypeEnum
+    intc_0 // 0
+    itxn_field Fee
+    // contract.py:84-89
+    // itxn.AssetTransfer(
+    //     xfer_asset=self.token_id.value,
+    //     asset_receiver=self.admin_address.value,
+    //     asset_close_to=self.admin_address.value,
+    //     asset_amount=0,
+    // ).submit()
+    itxn_submit
+
+main_after_if_else@20:
+    // contract.py:91
+    // if app_address.balance > 0:
+    acct_params_get AcctBalance
+    assert // account funded
+    bz main_after_if_else@22
+    // contract.py:92-96
+    // itxn.Payment(
+    //     receiver=self.admin_address.value,
+    //     close_remainder_to=self.admin_address.value,
+    //     amount=0,
+    // ).submit()
+    itxn_begin
+    // contract.py:93
+    // receiver=self.admin_address.value,
+    intc_0 // 0
+    bytec_1 // "admin_address"
+    app_global_get_ex
+    assert // check self.admin_address exists
+    // contract.py:95
+    // amount=0,
+    intc_0 // 0
+    itxn_field Amount
+    dup
+    itxn_field CloseRemainderTo
+    itxn_field Receiver
+    // contract.py:92
+    // itxn.Payment(
+    intc_1 // pay
+    itxn_field TypeEnum
+    intc_0 // 0
+    itxn_field Fee
+    // contract.py:92-96
+    // itxn.Payment(
+    //     receiver=self.admin_address.value,
+    //     close_remainder_to=self.admin_address.value,
+    //     amount=0,
+    // ).submit()
+    itxn_submit
+
+main_after_if_else@22:
+    // contract.py:73
     // @arc4.baremethod(allow_actions=["DeleteApplication"])
     intc_1 // 1
     return
 
 main_create_application@14:
-    // contract/contract.py:59
+    // contract.py:62
     // @arc4.baremethod(allow_actions=["NoOp"], create="require")
     txn ApplicationID
     !
-    assert // can only call when creating
-    // contract/contract.py:66
+    assert
+    // contract.py:69
     // self.admin_address.value = Txn.sender
     bytec_1 // "admin_address"
     txn Sender
     app_global_put
-    // contract/contract.py:67
+    // contract.py:70
     // self.token_id.value = UInt64(0)
     bytec_0 // "token_id"
     intc_0 // 0
     app_global_put
-    // contract/contract.py:68
+    // contract.py:71
     // self.claim_period_duration.value = UInt64(0)
     bytec_2 // "claim_period_duration"
     intc_0 // 0
     app_global_put
-    // contract/contract.py:59
+    // contract.py:62
     // @arc4.baremethod(allow_actions=["NoOp"], create="require")
     intc_1 // 1
     return
@@ -76,7 +177,7 @@ main_create_application@14:
 
 // contract.contract.Rewards.setup[routing]() -> void:
 setup:
-    // contract/contract.py:77
+    // contract.py:98
     // @arc4.abimethod
     txna ApplicationArgs 1
     dup
@@ -92,7 +193,8 @@ setup:
     ==
     assert // invalid number of bytes for arc4.uint64
     btoi
-    // contract/contract.py:89
+    dup
+    // contract.py:110
     // assert Txn.sender == self.admin_address.value, "Sender is not the admin"
     txn Sender
     intc_0 // 0
@@ -101,7 +203,7 @@ setup:
     assert // check self.admin_address exists
     ==
     assert // Sender is not the admin
-    // contract/contract.py:90
+    // contract.py:111
     // assert self.token_id.value == 0, "Contract already set up"
     intc_0 // 0
     bytec_0 // "token_id"
@@ -109,17 +211,32 @@ setup:
     assert // check self.token_id exists
     !
     assert // Contract already set up
-    // contract/contract.py:91
+    // contract.py:113
+    // UInt64(0) < claim_period_duration <= MAX_CLAIM_PERIOD
+    bz setup_bool_false@4
+    dup
+    pushint 315360000
+    <=
+    bz setup_bool_false@4
+    intc_1 // 1
+
+setup_bool_merge@5:
+    // contract.py:112-114
+    // assert (
+    //     UInt64(0) < claim_period_duration <= MAX_CLAIM_PERIOD
+    // ), "Invalid claim period"
+    assert // Invalid claim period
+    // contract.py:115
     // self.token_id.value = token.id
     bytec_0 // "token_id"
     uncover 2
     app_global_put
-    // contract/contract.py:92
+    // contract.py:116
     // self.claim_period_duration.value = claim_period_duration
     bytec_2 // "claim_period_duration"
     swap
     app_global_put
-    // contract/contract.py:94-99
+    // contract.py:118-123
     // # Contract opts-in to the ASA
     // itxn.AssetTransfer(
     //     xfer_asset=self.token_id.value,
@@ -127,29 +244,29 @@ setup:
     //     asset_amount=0,
     // ).submit()
     itxn_begin
-    // contract/contract.py:96
+    // contract.py:120
     // xfer_asset=self.token_id.value,
     intc_0 // 0
     bytec_0 // "token_id"
     app_global_get_ex
     assert // check self.token_id exists
-    // contract/contract.py:97
+    // contract.py:121
     // asset_receiver=Global.current_application_address,
     global CurrentApplicationAddress
-    // contract/contract.py:98
+    // contract.py:122
     // asset_amount=0,
     intc_0 // 0
     itxn_field AssetAmount
     itxn_field AssetReceiver
     itxn_field XferAsset
-    // contract/contract.py:94-95
+    // contract.py:118-119
     // # Contract opts-in to the ASA
     // itxn.AssetTransfer(
     intc_3 // axfer
     itxn_field TypeEnum
     intc_0 // 0
     itxn_field Fee
-    // contract/contract.py:94-99
+    // contract.py:118-123
     // # Contract opts-in to the ASA
     // itxn.AssetTransfer(
     //     xfer_asset=self.token_id.value,
@@ -157,17 +274,20 @@ setup:
     //     asset_amount=0,
     // ).submit()
     itxn_submit
-    // contract/contract.py:77
+    // contract.py:98
     // @arc4.abimethod
     intc_1 // 1
     return
+
+setup_bool_false@4:
+    intc_0 // 0
+    b setup_bool_merge@5
 
 
 // contract.contract.Rewards.add_allocations[routing]() -> void:
 add_allocations:
     pushbytes ""
-    dupn 3
-    // contract/contract.py:101
+    // contract.py:125
     // @arc4.abimethod
     txna ApplicationArgs 1
     dupn 2
@@ -176,9 +296,9 @@ add_allocations:
     dup
     cover 2
     dup
-    pushint 32 // 32
+    pushint 32
     *
-    pushint 2 // 2
+    pushint 2
     +
     uncover 2
     len
@@ -193,13 +313,13 @@ add_allocations:
     dup
     intc_2 // 8
     *
-    pushint 2 // 2
+    pushint 2
     +
     uncover 2
     len
     ==
     assert // invalid number of bytes for arc4.dynamic_array<arc4.uint64>
-    // contract/contract.py:117
+    // contract.py:141
     // assert Txn.sender == self.admin_address.value, "Sender is not the admin"
     txn Sender
     intc_0 // 0
@@ -208,122 +328,122 @@ add_allocations:
     assert // check self.admin_address exists
     ==
     assert // Sender is not the admin
-    // contract/contract.py:119
+    // contract.py:143
     // addresses.length == amounts.length
     ==
-    // contract/contract.py:118-120
+    // contract.py:142-144
     // assert (
     //     addresses.length == amounts.length
     // ), "Input arrays must have the same length"
     assert // Input arrays must have the same length
-    // contract/contract.py:122
+    // contract.py:146
     // required_funding = UInt64(0)
     intc_0 // 0
-    // contract/contract.py:123
+    cover 2
+    // contract.py:147
     // for j in urange(addresses.length):
-    dup
+    intc_0 // 0
 
 add_allocations_for_header@2:
-    // contract/contract.py:123
+    // contract.py:147
     // for j in urange(addresses.length):
     dup
-    dig 4
+    dig 3
     <
     bz add_allocations_after_for@5
-    // contract/contract.py:124
+    // contract.py:148
     // required_funding += amounts[j].as_uint64()
-    dig 2
+    dig 1
     extract 2 0
     dig 1
-    dup
-    cover 2
     intc_2 // 8
     *
     extract_uint64
-    dig 3
+    dig 4
     +
-    bury 3
-    // contract/contract.py:123
+    bury 4
+    // contract.py:147
     // for j in urange(addresses.length):
     intc_1 // 1
     +
-    bury 1
     b add_allocations_for_header@2
 
 add_allocations_after_for@5:
-    // contract/contract.py:126
-    // assert op.Global.group_size >= UInt64(2), "Missing funding transaction in group"
-    global GroupSize
-    pushint 2 // 2
-    >=
+    pop
+    // contract.py:150-151
+    // # The funding transfer must be the transaction right before this call.
+    // assert Txn.group_index > 0, "Missing funding transaction in group"
+    txn GroupIndex
     assert // Missing funding transaction in group
-    // contract/contract.py:128
-    // funded_amount = UInt64(0)
-    intc_0 // 0
-    bury 8
-    // contract/contract.py:129
-    // for i in urange(op.Global.group_size):
-    global GroupSize
+    // contract.py:152
+    // funding = Txn.group_index - 1
+    txn GroupIndex
+    intc_1 // 1
+    -
+    dup
     bury 6
-    intc_0 // 0
-    bury 7
-
-add_allocations_for_header@6:
-    // contract/contract.py:129
-    // for i in urange(op.Global.group_size):
-    dig 6
-    dig 6
-    <
-    bz add_allocations_after_for@15
-    // contract/contract.py:130
-    // if op.GTxn.type_enum(i) == TransactionType.AssetTransfer:
-    dig 6
+    // contract.py:154
+    // op.GTxn.type_enum(funding) == TransactionType.AssetTransfer
     gtxns TypeEnum
     intc_3 // axfer
     ==
-    bz add_allocations_after_if_else@13
-    // contract/contract.py:131
-    // if op.GTxn.xfer_asset(i).id == self.token_id.value:
-    dig 6
+    // contract.py:154-157
+    // op.GTxn.type_enum(funding) == TransactionType.AssetTransfer
+    // and op.GTxn.xfer_asset(funding).id == self.token_id.value
+    // and op.GTxn.asset_receiver(funding) == Global.current_application_address
+    // and op.GTxn.asset_amount(funding) == required_funding
+    bz add_allocations_bool_false@10
+    // contract.py:155
+    // and op.GTxn.xfer_asset(funding).id == self.token_id.value
+    dig 4
     gtxns XferAsset
     intc_0 // 0
     bytec_0 // "token_id"
     app_global_get_ex
     assert // check self.token_id exists
     ==
-    bz add_allocations_after_if_else@13
-    // contract/contract.py:132
-    // if op.GTxn.asset_receiver(i) == Global.current_application_address:
-    dig 6
+    // contract.py:154-157
+    // op.GTxn.type_enum(funding) == TransactionType.AssetTransfer
+    // and op.GTxn.xfer_asset(funding).id == self.token_id.value
+    // and op.GTxn.asset_receiver(funding) == Global.current_application_address
+    // and op.GTxn.asset_amount(funding) == required_funding
+    bz add_allocations_bool_false@10
+    // contract.py:156
+    // and op.GTxn.asset_receiver(funding) == Global.current_application_address
+    dig 4
     gtxns AssetReceiver
     global CurrentApplicationAddress
     ==
-    bz add_allocations_after_if_else@13
-    // contract/contract.py:133
-    // funded_amount += op.GTxn.asset_amount(i)
-    dig 6
+    // contract.py:154-157
+    // op.GTxn.type_enum(funding) == TransactionType.AssetTransfer
+    // and op.GTxn.xfer_asset(funding).id == self.token_id.value
+    // and op.GTxn.asset_receiver(funding) == Global.current_application_address
+    // and op.GTxn.asset_amount(funding) == required_funding
+    bz add_allocations_bool_false@10
+    // contract.py:157
+    // and op.GTxn.asset_amount(funding) == required_funding
+    dig 4
     gtxns AssetAmount
-    dig 8
-    +
-    bury 8
-
-add_allocations_after_if_else@13:
-    // contract/contract.py:129
-    // for i in urange(op.Global.group_size):
-    dig 6
-    intc_1 // 1
-    +
-    bury 7
-    b add_allocations_for_header@6
-
-add_allocations_after_for@15:
-    // contract/contract.py:135
-    // assert funded_amount == required_funding, "Incorrect ASA funding"
-    dig 7
-    dig 2
+    dig 3
     ==
+    // contract.py:154-157
+    // op.GTxn.type_enum(funding) == TransactionType.AssetTransfer
+    // and op.GTxn.xfer_asset(funding).id == self.token_id.value
+    // and op.GTxn.asset_receiver(funding) == Global.current_application_address
+    // and op.GTxn.asset_amount(funding) == required_funding
+    bz add_allocations_bool_false@10
+    intc_1 // 1
+
+add_allocations_bool_merge@11:
+    // contract.py:153-158
+    // assert (
+    //     op.GTxn.type_enum(funding) == TransactionType.AssetTransfer
+    //     and op.GTxn.xfer_asset(funding).id == self.token_id.value
+    //     and op.GTxn.asset_receiver(funding) == Global.current_application_address
+    //     and op.GTxn.asset_amount(funding) == required_funding
+    // ), "Incorrect ASA funding"
     assert // Incorrect ASA funding
-    // contract/contract.py:137
+    // contract.py:160
     // expires_at = Global.latest_timestamp + self.claim_period_duration.value
     global LatestTimestamp
     intc_0 // 0
@@ -331,155 +451,153 @@ add_allocations_after_for@15:
     app_global_get_ex
     assert // check self.claim_period_duration exists
     +
-    bury 9
-    // contract/contract.py:138
+    swap
+    // contract.py:161
     // for i in urange(addresses.length):
     intc_0 // 0
-    bury 7
 
-add_allocations_for_header@16:
-    // contract/contract.py:138
+add_allocations_for_header@12:
+    // contract.py:161
     // for i in urange(addresses.length):
-    dig 6
+    dup
     dig 4
     <
-    bz add_allocations_after_for@22
-    // contract/contract.py:139
+    bz add_allocations_after_for@18
+    // contract.py:162
     // address = addresses[i].native
-    dig 4
+    dig 5
     extract 2 0
-    dig 7
+    dig 1
     dup
     cover 2
-    pushint 32 // 32
+    pushint 32
     *
-    pushint 32 // 32
+    pushint 32
     extract3 // on error: index access is out of bounds
-    // contract/contract.py:140
+    // contract.py:163
     // amount = amounts[i].as_uint64()
-    dig 4
+    dig 3
     extract 2 0
     uncover 2
     intc_2 // 8
     *
     extract_uint64
-    swap
-    // contract/contract.py:141
+    cover 2
+    // contract.py:164
     // allocation_box = self.allocations.box(address)
     bytec_3 // "allocations"
     swap
     concat
     dup
-    cover 2
-    // contract/contract.py:142
+    // contract.py:165
     // if allocation_box:
     box_len
     bury 1
-    bz add_allocations_else_body@19
-    // contract/contract.py:143-144
+    bz add_allocations_else_body@15
+    // contract.py:166-167
     // # Update existing allocation
     // existing_allocation = allocation_box.value.copy()
-    swap
     dup
     box_get
     assert // check Box exists
-    // contract/contract.py:145
+    // contract.py:168
     // existing_allocation.amount += amount
     dup
     intc_0 // 0
     extract_uint64
-    uncover 3
+    uncover 4
     +
     itob
     replace2 0
-    // contract/contract.py:146
+    // contract.py:169
     // existing_allocation.expires_at = expires_at
-    dig 10
+    dig 4
     itob
     replace2 8
-    // contract/contract.py:147
+    // contract.py:170
     // allocation_box.value = existing_allocation.copy()
     box_put
 
-add_allocations_after_if_else@20:
-    // contract/contract.py:138
+add_allocations_after_if_else@16:
+    // contract.py:161
     // for i in urange(addresses.length):
-    dig 6
     intc_1 // 1
     +
-    bury 7
-    b add_allocations_for_header@16
+    b add_allocations_for_header@12
 
-add_allocations_else_body@19:
-    // contract/contract.py:150-151
+add_allocations_else_body@15:
+    // contract.py:173-174
     // # Create new allocation
     // assert allocation_box.create()
-    swap
     dup
-    pushint 16 // 16
+    pushint 16
     box_create
     assert
-    // contract/contract.py:152
+    // contract.py:175
     // allocation_box.value = Allocation(amount=amount, expires_at=expires_at)
-    swap
+    uncover 2
     itob
-    dig 10
+    dig 4
     itob
     concat
     box_put
-    b add_allocations_after_if_else@20
+    b add_allocations_after_if_else@16
 
-add_allocations_after_for@22:
-    // contract/contract.py:101
+add_allocations_after_for@18:
+    // contract.py:125
     // @arc4.abimethod
     intc_1 // 1
     return
 
+add_allocations_bool_false@10:
+    intc_0 // 0
+    b add_allocations_bool_merge@11
+
 
 // contract.contract.Rewards.claim[routing]() -> void:
 claim:
-    // contract/contract.py:163
+    // contract.py:186
     // sender = Txn.sender
     txn Sender
-    // contract/contract.py:164
+    // contract.py:187
     // allocation_box = self.allocations.box(sender)
     bytec_3 // "allocations"
     dig 1
     concat
-    // contract/contract.py:165
+    // contract.py:188
     // assert allocation_box, "Sender has no allocation"
     dup
     box_len
     bury 1
     assert // Sender has no allocation
-    // contract/contract.py:167
+    // contract.py:190
     // allocation = allocation_box.value.copy()
     dup
     box_get
     pop
-    // contract/contract.py:169
+    // contract.py:192
     // Global.latest_timestamp <= allocation.expires_at
     global LatestTimestamp
     dig 1
     intc_2 // 8
     extract_uint64
     <=
-    // contract/contract.py:168-170
+    // contract.py:191-193
     // assert (
     //     Global.latest_timestamp <= allocation.expires_at
     // ), "Claim period has ended"
     assert // Claim period has ended
-    // contract/contract.py:172
+    // contract.py:195
     // amount_to_claim = allocation.amount
     intc_0 // 0
     extract_uint64
-    // contract/contract.py:176
+    // contract.py:199
     // sender, self.token_id.value
     intc_0 // 0
     bytec_0 // "token_id"
     app_global_get_ex
     assert // check self.token_id exists
-    // contract/contract.py:174-177
+    // contract.py:197-200
     // # Check if the user is already opted-in to the asset
     // balance, opted_in = op.AssetHoldingGet.asset_balance(
     //     sender, self.token_id.value
@@ -488,10 +606,10 @@ claim:
     dig 1
     asset_holding_get AssetBalance
     bury 1
-    // contract/contract.py:178
+    // contract.py:201
     // assert opted_in, "Sender has not opted-in to the asset"
     assert // Sender has not opted-in to the asset
-    // contract/contract.py:180-185
+    // contract.py:203-208
     // # Create the transaction to transfer the allocated amount
     // itxn.AssetTransfer(
     //     xfer_asset=self.token_id.value,
@@ -504,14 +622,14 @@ claim:
     uncover 2
     itxn_field AssetReceiver
     itxn_field XferAsset
-    // contract/contract.py:180-181
+    // contract.py:203-204
     // # Create the transaction to transfer the allocated amount
     // itxn.AssetTransfer(
     intc_3 // axfer
     itxn_field TypeEnum
     intc_0 // 0
     itxn_field Fee
-    // contract/contract.py:180-185
+    // contract.py:203-208
     // # Create the transaction to transfer the allocated amount
     // itxn.AssetTransfer(
     //     xfer_asset=self.token_id.value,
@@ -519,12 +637,12 @@ claim:
     //     asset_amount=amount_to_claim,
     // ).submit()
     itxn_submit
-    // contract/contract.py:187-188
+    // contract.py:210-211
     // # Delete the allocation to prevent claiming again
     // del allocation_box.value
     box_del
     pop
-    // contract/contract.py:154
+    // contract.py:177
     // @arc4.abimethod(name="claim")
     intc_1 // 1
     return
@@ -532,15 +650,15 @@ claim:
 
 // contract.contract.Rewards.reclaim_allocation[routing]() -> void:
 reclaim_allocation:
-    // contract/contract.py:190
+    // contract.py:213
     // @arc4.abimethod
     txna ApplicationArgs 1
     dup
     len
-    pushint 32 // 32
+    pushint 32
     ==
     assert // invalid number of bytes for arc4.static_array<arc4.uint8, 32>
-    // contract/contract.py:198
+    // contract.py:221
     // assert Txn.sender == self.admin_address.value, "Sender is not the admin"
     txn Sender
     intc_0 // 0
@@ -551,35 +669,35 @@ reclaim_allocation:
     dig 1
     ==
     assert // Sender is not the admin
-    // contract/contract.py:199
+    // contract.py:222
     // allocation_box = self.allocations.box(user_address)
     bytec_3 // "allocations"
     uncover 2
     concat
-    // contract/contract.py:200
+    // contract.py:223
     // assert allocation_box, "User has no allocation"
     dup
     box_len
     bury 1
     assert // User has no allocation
-    // contract/contract.py:201
+    // contract.py:224
     // allocation = allocation_box.value.copy()
     dup
     box_get
     pop
-    // contract/contract.py:203
+    // contract.py:226
     // Global.latest_timestamp > allocation.expires_at
     global LatestTimestamp
     dig 1
     intc_2 // 8
     extract_uint64
     >
-    // contract/contract.py:202-204
+    // contract.py:225-227
     // assert (
     //     Global.latest_timestamp > allocation.expires_at
     // ), "Claim period has not ended for this user"
     assert // Claim period has not ended for this user
-    // contract/contract.py:206-211
+    // contract.py:229-234
     // # Transfer the user's allocated amount back to the admin
     // itxn.AssetTransfer(
     //     xfer_asset=self.token_id.value,
@@ -587,13 +705,13 @@ reclaim_allocation:
     //     asset_amount=allocation.amount,
     // ).submit()
     itxn_begin
-    // contract/contract.py:208
+    // contract.py:231
     // xfer_asset=self.token_id.value,
     intc_0 // 0
     bytec_0 // "token_id"
     app_global_get_ex
     assert // check self.token_id exists
-    // contract/contract.py:210
+    // contract.py:233
     // asset_amount=allocation.amount,
     swap
     intc_0 // 0
@@ -602,14 +720,14 @@ reclaim_allocation:
     uncover 2
     itxn_field AssetReceiver
     itxn_field XferAsset
-    // contract/contract.py:206-207
+    // contract.py:229-230
     // # Transfer the user's allocated amount back to the admin
     // itxn.AssetTransfer(
     intc_3 // axfer
     itxn_field TypeEnum
     intc_0 // 0
     itxn_field Fee
-    // contract/contract.py:206-211
+    // contract.py:229-234
     // # Transfer the user's allocated amount back to the admin
     // itxn.AssetTransfer(
     //     xfer_asset=self.token_id.value,
@@ -617,12 +735,12 @@ reclaim_allocation:
     //     asset_amount=allocation.amount,
     // ).submit()
     itxn_submit
-    // contract/contract.py:213-214
+    // contract.py:236-237
     // # Delete the allocation
     // del allocation_box.value
     box_del
     pop
-    // contract/contract.py:190
+    // contract.py:213
     // @arc4.abimethod
     intc_1 // 1
     return

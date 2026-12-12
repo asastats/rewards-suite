@@ -66,6 +66,82 @@ class TestContractRewards:
         # we consider this successful.
         pass
 
+    def test_contract_rewards_delete_application_sweeps_token_and_algo(
+        self, context: AlgopyTestContext
+    ) -> None:
+        admin = context.default_sender
+
+        with context.txn.create_group(active_txn_overrides={"sender": admin}):
+            contract = Rewards()
+            contract.create_application()
+            asset = context.any.asset()
+            contract.setup(asset, context.any.uint64(1, 1000))
+
+        app_address = _app(context, contract).address
+        context.ledger.update_account(app_address, balance=algopy.UInt64(500_000))
+
+        with context.txn.create_group(
+            active_txn_overrides={
+                "on_completion": algopy.OnCompleteAction.DeleteApplication,
+                "sender": admin,
+            }
+        ):
+            contract.delete_application()
+
+        last_group = context.txn.last_group
+        close_asset = last_group.get_itxn_group(0).asset_transfer(0)
+        assert close_asset.xfer_asset == asset
+        assert close_asset.asset_close_to == admin
+        assert close_asset.asset_receiver == admin
+        assert close_asset.asset_amount == 0
+        close_algo = last_group.get_itxn_group(1).payment(0)
+        assert close_algo.close_remainder_to == admin
+        assert close_algo.receiver == admin
+        assert close_algo.amount == 0
+
+    def test_contract_rewards_delete_application_before_setup_without_algo(
+        self, context: AlgopyTestContext
+    ) -> None:
+        admin = context.default_sender
+
+        with context.txn.create_group(active_txn_overrides={"sender": admin}):
+            contract = Rewards()
+            contract.create_application()
+
+        app_address = _app(context, contract).address
+        context.ledger.update_account(app_address, balance=algopy.UInt64(0))
+
+        with context.txn.create_group(
+            active_txn_overrides={
+                "on_completion": algopy.OnCompleteAction.DeleteApplication,
+                "sender": admin,
+            }
+        ):
+            contract.delete_application()
+
+        assert len(context.txn.last_group.itxn_groups) == 0
+
+    def test_contract_rewards_delete_application_fails_with_allocations(
+        self, context: AlgopyTestContext
+    ) -> None:
+        admin = context.default_sender
+
+        with context.txn.create_group(active_txn_overrides={"sender": admin}):
+            contract = Rewards()
+            contract.create_application()
+
+        app_address = _app(context, contract).address
+        context.ledger.update_account(app_address, total_boxes=algopy.UInt64(1))
+
+        with pytest.raises(AssertionError, match="Allocations remain"):
+            with context.txn.create_group(
+                active_txn_overrides={
+                    "on_completion": algopy.OnCompleteAction.DeleteApplication,
+                    "sender": admin,
+                }
+            ):
+                contract.delete_application()
+
     def test_contract_rewards_delete_application_fails_for_non_admin(
         self, context: AlgopyTestContext
     ) -> None:
@@ -108,6 +184,32 @@ class TestContractRewards:
         assert inner_txn.asset_receiver == app.address
         assert inner_txn.asset_amount == 0
 
+    @pytest.mark.parametrize("duration", [0, 315_360_001])
+    def test_contract_rewards_setup_fails_for_invalid_claim_period(
+        self, context: AlgopyTestContext, duration: int
+    ) -> None:
+        admin = context.default_sender
+
+        with context.txn.create_group(active_txn_overrides={"sender": admin}):
+            contract = Rewards()
+            contract.create_application()
+
+        with pytest.raises(AssertionError, match="Invalid claim period"):
+            with context.txn.create_group(active_txn_overrides={"sender": admin}):
+                contract.setup(context.any.asset(), algopy.UInt64(duration))
+
+    def test_contract_rewards_setup_accepts_ten_years(
+        self, context: AlgopyTestContext
+    ) -> None:
+        admin = context.default_sender
+
+        with context.txn.create_group(active_txn_overrides={"sender": admin}):
+            contract = Rewards()
+            contract.create_application()
+            contract.setup(context.any.asset(), algopy.UInt64(315_360_000))
+
+        assert contract.claim_period_duration.value == 315_360_000
+
     def test_contract_rewards_setup_fails_for_non_admin(
         self, context: AlgopyTestContext
     ) -> None:
@@ -120,7 +222,7 @@ class TestContractRewards:
 
         with pytest.raises(AssertionError, match="Sender is not the admin"):
             with context.txn.create_group(active_txn_overrides={"sender": non_admin}):
-                contract.setup(context.any.asset(), context.any.uint64())
+                contract.setup(context.any.asset(), context.any.uint64(1, 1000))
 
     def test_contract_rewards_setup_fails_if_already_set_up(
         self, context: AlgopyTestContext
@@ -131,7 +233,7 @@ class TestContractRewards:
             contract = Rewards()
             contract.create_application()
             asset = context.any.asset()
-            duration = context.any.uint64()
+            duration = context.any.uint64(1, 1000)
             contract.setup(asset, duration)
 
         with pytest.raises(AssertionError, match="Contract already set up"):
@@ -174,6 +276,12 @@ class TestContractRewards:
         # Create group with funding transaction
         with context.txn.create_group(
             gtxns=[
+                context.any.txn.asset_transfer(
+                    sender=admin,
+                    xfer_asset=asset,
+                    asset_receiver=context.ledger.get_app(contract).address,
+                    asset_amount=required_funding,
+                ),
                 context.any.txn.application_call(
                     sender=admin,
                     app_id=context.ledger.get_app(contract),
@@ -183,14 +291,8 @@ class TestContractRewards:
                         amounts.bytes,
                     ],
                 ),
-                context.any.txn.asset_transfer(
-                    sender=admin,
-                    xfer_asset=asset,
-                    asset_receiver=context.ledger.get_app(contract).address,
-                    asset_amount=required_funding,
-                ),
             ],
-            active_txn_index=0,
+            active_txn_index=1,
         ):
             # This should execute without assertion errors
             contract.add_allocations(addresses, amounts)
@@ -335,7 +437,7 @@ class TestContractRewards:
         with context.txn.create_group(active_txn_overrides={"sender": admin}):
             contract = Rewards()
             contract.create_application()
-            contract.setup(context.any.asset(), context.any.uint64())
+            contract.setup(context.any.asset(), context.any.uint64(1, 1000))
 
         user1 = context.any.account()
         amount1 = context.any.uint64()
@@ -356,7 +458,7 @@ class TestContractRewards:
         with context.txn.create_group(active_txn_overrides={"sender": admin}):
             contract = Rewards()
             contract.create_application()
-            contract.setup(context.any.asset(), context.any.uint64())
+            contract.setup(context.any.asset(), context.any.uint64(1, 1000))
 
         user1 = context.any.account()
         user2 = context.any.account()
@@ -473,7 +575,7 @@ class TestContractRewards:
         with context.txn.create_group(active_txn_overrides={"sender": admin}):
             contract = Rewards()
             contract.create_application()
-            contract.setup(context.any.asset(), context.any.uint64())
+            contract.setup(context.any.asset(), context.any.uint64(1, 1000))
 
         user = context.any.account()
 
@@ -826,7 +928,7 @@ class TestContractRewards:
         with context.txn.create_group(active_txn_overrides={"sender": admin}):
             contract = Rewards()
             contract.create_application()
-            contract.setup(context.any.asset(), context.any.uint64())
+            contract.setup(context.any.asset(), context.any.uint64(1, 1000))
 
         user_no_alloc = context.any.account()
 

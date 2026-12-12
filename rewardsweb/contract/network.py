@@ -104,6 +104,22 @@ def _add_allocations(network, addresses, amounts):
     return response.tx_ids[0]
 
 
+def _app_token_id(client, app_id):
+    """Return the token id from the app's global state, 0 before setup.
+
+    :param client: Algorand Node client instance
+    :type client: :class:`AlgodClient`
+    :param app_id: application identifier
+    :type app_id: int
+    :return: int
+    """
+    for state in client.application_info(app_id)["params"].get("global-state", []):
+        if base64.b64decode(state["key"]) == b"token_id":
+            return state["value"]["uint"]
+
+    return 0
+
+
 def _check_balances(client, address, token_id):
     """Return available ALGO and token balances for a given account.
 
@@ -327,7 +343,8 @@ def delete_app(client, private_key, app_id):
     """Delete an existing application on the Algorand blockchain.
 
     Builds and submits an ApplicationDelete transaction, waits for confirmation,
-    and prints application id removed from the blockchain.
+    and prints application id removed from the blockchain. The contract refuses
+    while any allocation is left and closes its token and ALGO to the admin.
 
     :param client: Algorand Node client instance
     :type client: :class:`AlgodClient`
@@ -335,18 +352,24 @@ def delete_app(client, private_key, app_id):
     :type private_key: str
     :param app_id: application identifier
     :type app_id: int
+    :var token_id: the app's token, referenced for the closing inner transfer
+    :type token_id: int
     """
     # declare sender
     sender = address_from_private_key(private_key)
+
+    token_id = _app_token_id(client, app_id)
 
     # get node suggested parameters
     params = client.suggested_params()
     # comment out the next two (2) lines to use suggested fees
     params.flat_fee = True
-    params.fee = 1000
+    params.fee = 3000  # the call plus two inner closing transactions
 
     # create unsigned transaction
-    txn = transaction.ApplicationDeleteTxn(sender, params, app_id)
+    txn = transaction.ApplicationDeleteTxn(
+        sender, params, app_id, foreign_assets=[token_id] if token_id else None
+    )
 
     # sign transaction
     signed_txn = txn.sign(private_key)

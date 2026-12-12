@@ -1,9 +1,9 @@
 {
   "version": 3,
   "sources": [
-    "../contract.py"
+    "../../../../../../home/ipaleka/claude/rewards-suite/rewardsweb/contract/contract.py"
   ],
-  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AA0BA;;AAAA;;;AAAA;;AAAA;AAAA;AAAA;;AAAA;AAAA;;;;;;;;;;;;;;;;;;;;;;AAAA;;;AAAA;;;;;;;;;;AAAA;AAAA;AAAA;;AAAA;;AAAA;;;;;;AAAA;AA2CK;;AAAA;AAKU;;AAAc;AAAA;AAAA;AAAA;AAAd;AAAP;AALH;AAAA;AAXA;;AAAA;AAAA;AAOG;AAA2B;;AAA3B;AACA;AAAsB;AAAtB;AACA;AAAmC;AAAnC;AATH;AAAA;AAkBA;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAYU;;AAAc;AAAA;AAAA;AAAA;AAAd;AAAP;AACO;AAAA;AAAA;AAAA;AAAA;AAAP;AACA;AAAA;;AAAA;AACA;AAAA;AAAA;AAGA;AACe;AAAA;AAAA;AAAA;AACI;;AACF;;;;;;;AAHjB;;;AAAA;;;AAAA;AAlBH;AAAA;;;;;AAwBA;;;AAAA;;AAAA;AAAA;AAAA;AAAA;;AAAA;AAAA;;AAAA;AAAA;;AAAA;AAAA;;AAAA;AAAA;AAAA;AAAA;;;AAAA;AAAA;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;;AAAA;AAAA;;AAAA;AAAA;AAAA;AAgBU;;AAAc;AAAA;AAAA;AAAA;AAAd;AAAP;AAEI;AADJ;AAImB;AACV;AAAjB;AAAA;;AAAA;AAAA;;;AACgC;;AAAA;;;AAAA;;AAAA;AAAA;;AAAA;AAAA;AAAA;AAApB;;AAAA;AAAA;;AADK;AAAA;;;;;;AAGF;;AAAwB;;AAAxB;AAAP;AAEgB;AAAhB;;AACgB;;AAAA;;AAAP;;;AAAjB;;AAAA;;AAAA;AAAA;;;AACe;;AAAA;;AAAwB;AAAxB;AAAf;;;AACmB;;AAAA;;AAA4B;AAAA;AAAA;AAAA;AAA5B;AAAnB;;;AACuB;;AAAA;;AAA6B;;AAA7B;AAAvB;;;AACyC;;AAAA;;AAAjB;;AAAA;AAAA;;AAJP;;AAAA;AAAA;;;;;;AAMF;;AAAA;;AAAA;AAAP;AAEa;;AAA0B;AAAA;AAAA;AAAA;AAA1B;AAAA;;AACJ;;;AAAjB;;AAAA;;AAAA;AAAA;;;AACsB;;AAAA;;;AAAA;;AAAA;AAAA;;AAAA;;AAAA;AAAA;;AAAA;AACD;;AAAA;;;AAAA;;AAAA;AAAA;AAAA;AAAA;AACQ;AAAA;AAAA;AAAA;AAAA;;AACd;AAAA;;AAAf;;;AAEsC;AAAA;AAAA;AAAA;AACtB;AAAA;AAAA;AAAA;;AAAA;AAAA;AAAA;;AACA;;AAAA;AAAA;;AACA;AATC;;AAAA;AAAA;;;;;;AAaM;AAAA;AAAA;;AAAA;AAAP;AACuB;AAAA;AAAA;;AAAA;AAAA;AAAvB;;;;AAnDX;AAAA;AA8DY;;AACQ;AAAA;;AAAA;AACV;AAAA;AAAA;;AAAP;AAEa;AAAA;AAAA;AAET;;AAA2B;;AAAA;AAAA;AAA3B;AADJ;AAIkB;AAAA;AAIN;AAAA;AAAA;AAAA;AADQ;;AAAA;;AAAA;;AAAA;;AAGpB;AAGA;;;;;;;;;;AAAA;;;AAAA;;;AAAA;AAOA;;AAlCH;AAAA;AAoCA;;;AAAA;AAAA;AAAA;;AAAA;AAAA;AAQU;;AAAc;AAAA;AAAA;AAAA;AAAd;AAAA;;AAAA;AAAP;AACiB;AAAA;;AAAA;AACV;AAAA;AAAA;;AAAP;AACa;AAAA;AAAA;AAET;;AAA0B;;AAAA;AAAA;AAA1B;AADJ;AAKA;AACe;AAAA;AAAA;AAAA;AAEE;AAAA;AAAA;;;;;;;;;AAHjB;;;AAAA;;;AAAA;AAOA;;AAxBH;AAAA",
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AA6BA;;AAAA;;;AAAA;;AAAA;AAAA;AAAA;;AAAA;AAAA;;;;;;;;;;;;;;;;;;;;;;AAAA;;;AAAA;;;;;;;;;;AAAA;AAAA;AAAA;;AAAA;;AAAA;;;;;;AAAA;AA2CK;;AAAA;AAMU;;AAAc;AAAA;AAAA;AAAA;AAAd;AAAP;AACc;;AAAA;AACP;;AAAA;AAAA;AAAP;AAEG;AAAA;AAAA;AAAA;AAAX;;;AACY;AACe;AAAA;AAAA;AAAA;AACI;AAAA;AAAA;AAAA;AAEF;;;;;;;;;;AAJjB;;;AAAA;;;AAAA;AAOD;;AAAA;AAAX;;;AACY;AACa;AAAA;AAAA;AAAA;AAEF;;;;;;;;AAHX;;;AAAA;;;AAAA;AAnBP;AAAA;AAXA;;AAAA;AAAA;AAOG;AAA2B;;AAA3B;AACA;AAAsB;AAAtB;AACA;AAAmC;AAAnC;AATH;AAAA;AAoCA;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAYU;;AAAc;AAAA;AAAA;AAAA;AAAd;AAAP;AACO;AAAA;AAAA;AAAA;AAAA;AAAP;AAEI;;;AAAY;AAAyB;;;;;;AAAzB;AAAZ;;;;AADJ;AAGA;AAAA;;AAAA;AACA;AAAA;AAAA;AAGA;AACe;AAAA;AAAA;AAAA;AACI;;AACF;;;;;;;AAHjB;;;AAAA;;;AAAA;AArBH;AAAA;;;;;;;AA2BA;;;AAAA;;AAAA;AAAA;AAAA;AAAA;;AAAA;AAAA;;AAAA;AAAA;;AAAA;AAAA;;AAAA;AAAA;AAAA;AAAA;;;AAAA;AAAA;;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;;AAAA;AAAA;;AAAA;AAAA;AAAA;AAgBU;;AAAc;AAAA;AAAA;AAAA;AAAd;AAAP;AAEI;AADJ;AAImB;AAAnB;;AACS;AAAjB;AAAA;;AAAA;AAAA;;;AACgC;;AAAA;;;AAAA;;AAAA;AAAA;AAAA;AAApB;;AAAA;AAAA;;AADK;AAAA;;;;;AAIF;;AAAP;AACU;;AAAkB;AAAlB;AAAA;AAAA;;AAEN;;AAA8B;AAA9B;AAAA;;;AACI;;AAAA;;AAAkC;AAAA;AAAA;AAAA;AAAlC;AADJ;;;AAEI;;AAAA;;AAAmC;;AAAnC;AAFJ;;;AAGI;;AAAA;;AAAA;;AAAA;AAHJ;;;;AADJ;AAOa;;AAA0B;AAAA;AAAA;AAAA;AAA1B;AAAA;AACJ;AAAjB;AAAA;;AAAA;AAAA;;;AACsB;;AAAA;;;AAAA;;AAAA;AAAA;;AAAA;;AAAA;AAAA;;AAAA;AACD;;AAAA;;;AAAA;;AAAA;AAAA;AAAA;AAAA;;AACQ;AAAA;AAAA;AAAA;AACd;AAAA;;AAAf;;;AAEsC;AAAA;AAAA;AACtB;AAAA;AAAA;AAAA;;AAAA;AAAA;AAAA;;AACA;;AAAA;AAAA;;AACA;AATC;AAAA;;;;AAaM;AAAA;;AAAA;AAAP;AACuB;;AAAA;AAAA;;AAAA;AAAA;AAAvB;;;;AAlDX;AAAA;;;;;AA6DY;;AACQ;AAAA;;AAAA;AACV;AAAA;AAAA;;AAAP;AAEa;AAAA;AAAA;AAET;;AAA2B;;AAAA;AAAA;AAA3B;AADJ;AAIkB;AAAA;AAIN;AAAA;AAAA;AAAA;AADQ;;AAAA;;AAAA;;AAAA;;AAGpB;AAGA;;;;;;;;;;AAAA;;;AAAA;;;AAAA;AAOA;;AAlCH;AAAA;AAoCA;;;AAAA;AAAA;AAAA;;AAAA;AAAA;AAQU;;AAAc;AAAA;AAAA;AAAA;AAAd;AAAA;;AAAA;AAAP;AACiB;AAAA;;AAAA;AACV;AAAA;AAAA;;AAAP;AACa;AAAA;AAAA;AAET;;AAA0B;;AAAA;AAAA;AAA1B;AADJ;AAKA;AACe;AAAA;AAAA;AAAA;AAEE;AAAA;AAAA;;;;;;;;;AAHjB;;;AAAA;;;AAAA;AAOA;;AAxBH;AAAA",
   "op_pc_offset": 0,
   "pc_events": {
     "1": {
@@ -48,8 +48,7 @@
       ]
     },
     "74": {
-      "error": "OnCompletion must be NoOp",
-      "op": "assert // OnCompletion must be NoOp",
+      "op": "assert",
       "stack_out": []
     },
     "75": {
@@ -158,8 +157,7 @@
       ]
     },
     "128": {
-      "error": "can only call when not creating",
-      "op": "assert // can only call when not creating",
+      "op": "assert",
       "stack_out": []
     },
     "129": {
@@ -231,6 +229,400 @@
       "stack_out": []
     },
     "137": {
+      "op": "global CurrentApplicationAddress"
+    },
+    "139": {
+      "op": "dup",
+      "defined_out": [
+        "app_address#0"
+      ],
+      "stack_out": [
+        "app_address#0",
+        "app_address#0"
+      ]
+    },
+    "140": {
+      "op": "acct_params_get AcctTotalBoxes",
+      "defined_out": [
+        "app_address#0",
+        "check%0#0",
+        "value%0#0"
+      ],
+      "stack_out": [
+        "app_address#0",
+        "value%0#0",
+        "check%0#0"
+      ]
+    },
+    "142": {
+      "error": "account funded",
+      "op": "assert // account funded",
+      "stack_out": [
+        "app_address#0",
+        "value%0#0"
+      ]
+    },
+    "143": {
+      "op": "!",
+      "defined_out": [
+        "app_address#0",
+        "tmp%3#0"
+      ],
+      "stack_out": [
+        "app_address#0",
+        "tmp%3#0"
+      ]
+    },
+    "144": {
+      "error": "Allocations remain",
+      "op": "assert // Allocations remain",
+      "stack_out": [
+        "app_address#0"
+      ]
+    },
+    "145": {
+      "op": "intc_0 // 0",
+      "stack_out": [
+        "app_address#0",
+        "0"
+      ]
+    },
+    "146": {
+      "op": "bytec_0 // \"token_id\"",
+      "defined_out": [
+        "\"token_id\"",
+        "0",
+        "app_address#0"
+      ],
+      "stack_out": [
+        "app_address#0",
+        "0",
+        "\"token_id\""
+      ]
+    },
+    "147": {
+      "op": "app_global_get_ex",
+      "defined_out": [
+        "app_address#0",
+        "maybe_exists%1#0",
+        "maybe_value%1#0"
+      ],
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%1#0",
+        "maybe_exists%1#0"
+      ]
+    },
+    "148": {
+      "error": "check self.token_id exists",
+      "op": "assert // check self.token_id exists",
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%1#0"
+      ]
+    },
+    "149": {
+      "op": "bz main_after_if_else@20",
+      "stack_out": [
+        "app_address#0"
+      ]
+    },
+    "152": {
+      "op": "itxn_begin"
+    },
+    "153": {
+      "op": "intc_0 // 0",
+      "stack_out": [
+        "app_address#0",
+        "0"
+      ]
+    },
+    "154": {
+      "op": "bytec_0 // \"token_id\"",
+      "stack_out": [
+        "app_address#0",
+        "0",
+        "\"token_id\""
+      ]
+    },
+    "155": {
+      "op": "app_global_get_ex",
+      "defined_out": [
+        "app_address#0",
+        "maybe_exists%2#0",
+        "maybe_value%2#0"
+      ],
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "maybe_exists%2#0"
+      ]
+    },
+    "156": {
+      "error": "check self.token_id exists",
+      "op": "assert // check self.token_id exists",
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0"
+      ]
+    },
+    "157": {
+      "op": "intc_0 // 0",
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "0"
+      ]
+    },
+    "158": {
+      "op": "bytec_1 // \"admin_address\"",
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "0",
+        "\"admin_address\""
+      ]
+    },
+    "159": {
+      "op": "app_global_get_ex",
+      "defined_out": [
+        "app_address#0",
+        "maybe_exists%3#0",
+        "maybe_value%2#0",
+        "maybe_value%3#0"
+      ],
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "maybe_value%3#0",
+        "maybe_exists%3#0"
+      ]
+    },
+    "160": {
+      "error": "check self.admin_address exists",
+      "op": "assert // check self.admin_address exists",
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "maybe_value%3#0"
+      ]
+    },
+    "161": {
+      "op": "intc_0 // 0",
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "maybe_value%3#0",
+        "0"
+      ]
+    },
+    "162": {
+      "op": "itxn_field AssetAmount",
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "maybe_value%3#0"
+      ]
+    },
+    "164": {
+      "op": "dup",
+      "defined_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "maybe_value%3#0",
+        "maybe_value%3#0 (copy)"
+      ],
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "maybe_value%3#0",
+        "maybe_value%3#0 (copy)"
+      ]
+    },
+    "165": {
+      "op": "itxn_field AssetCloseTo",
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0",
+        "maybe_value%3#0"
+      ]
+    },
+    "167": {
+      "op": "itxn_field AssetReceiver",
+      "stack_out": [
+        "app_address#0",
+        "maybe_value%2#0"
+      ]
+    },
+    "169": {
+      "op": "itxn_field XferAsset",
+      "stack_out": [
+        "app_address#0"
+      ]
+    },
+    "171": {
+      "op": "intc_3 // axfer",
+      "defined_out": [
+        "app_address#0",
+        "axfer"
+      ],
+      "stack_out": [
+        "app_address#0",
+        "axfer"
+      ]
+    },
+    "172": {
+      "op": "itxn_field TypeEnum",
+      "stack_out": [
+        "app_address#0"
+      ]
+    },
+    "174": {
+      "op": "intc_0 // 0",
+      "stack_out": [
+        "app_address#0",
+        "0"
+      ]
+    },
+    "175": {
+      "op": "itxn_field Fee",
+      "stack_out": [
+        "app_address#0"
+      ]
+    },
+    "177": {
+      "op": "itxn_submit"
+    },
+    "178": {
+      "block": "main_after_if_else@20",
+      "stack_in": [
+        "app_address#0"
+      ],
+      "op": "acct_params_get AcctBalance",
+      "defined_out": [
+        "check%1#0",
+        "value%1#0"
+      ],
+      "stack_out": [
+        "value%1#0",
+        "check%1#0"
+      ]
+    },
+    "180": {
+      "error": "account funded",
+      "op": "assert // account funded",
+      "stack_out": [
+        "value%1#0"
+      ]
+    },
+    "181": {
+      "op": "bz main_after_if_else@22",
+      "stack_out": []
+    },
+    "184": {
+      "op": "itxn_begin"
+    },
+    "185": {
+      "op": "intc_0 // 0",
+      "defined_out": [
+        "0"
+      ],
+      "stack_out": [
+        "0"
+      ]
+    },
+    "186": {
+      "op": "bytec_1 // \"admin_address\"",
+      "defined_out": [
+        "\"admin_address\"",
+        "0"
+      ],
+      "stack_out": [
+        "0",
+        "\"admin_address\""
+      ]
+    },
+    "187": {
+      "op": "app_global_get_ex",
+      "defined_out": [
+        "maybe_exists%5#0",
+        "maybe_value%5#0"
+      ],
+      "stack_out": [
+        "maybe_value%5#0",
+        "maybe_exists%5#0"
+      ]
+    },
+    "188": {
+      "error": "check self.admin_address exists",
+      "op": "assert // check self.admin_address exists",
+      "stack_out": [
+        "maybe_value%5#0"
+      ]
+    },
+    "189": {
+      "op": "intc_0 // 0",
+      "stack_out": [
+        "maybe_value%5#0",
+        "0"
+      ]
+    },
+    "190": {
+      "op": "itxn_field Amount",
+      "stack_out": [
+        "maybe_value%5#0"
+      ]
+    },
+    "192": {
+      "op": "dup",
+      "defined_out": [
+        "maybe_value%5#0",
+        "maybe_value%5#0 (copy)"
+      ],
+      "stack_out": [
+        "maybe_value%5#0",
+        "maybe_value%5#0 (copy)"
+      ]
+    },
+    "193": {
+      "op": "itxn_field CloseRemainderTo",
+      "stack_out": [
+        "maybe_value%5#0"
+      ]
+    },
+    "195": {
+      "op": "itxn_field Receiver",
+      "stack_out": []
+    },
+    "197": {
+      "op": "intc_1 // pay",
+      "defined_out": [
+        "pay"
+      ],
+      "stack_out": [
+        "pay"
+      ]
+    },
+    "198": {
+      "op": "itxn_field TypeEnum",
+      "stack_out": []
+    },
+    "200": {
+      "op": "intc_0 // 0",
+      "stack_out": [
+        "0"
+      ]
+    },
+    "201": {
+      "op": "itxn_field Fee",
+      "stack_out": []
+    },
+    "203": {
+      "op": "itxn_submit"
+    },
+    "204": {
+      "block": "main_after_if_else@22",
+      "stack_in": [],
       "op": "intc_1 // 1",
       "defined_out": [
         "1"
@@ -239,11 +631,11 @@
         "1"
       ]
     },
-    "138": {
+    "205": {
       "op": "return",
       "stack_out": []
     },
-    "139": {
+    "206": {
       "block": "main_create_application@14",
       "stack_in": [],
       "op": "txn ApplicationID",
@@ -254,7 +646,7 @@
         "tmp%8#0"
       ]
     },
-    "141": {
+    "208": {
       "op": "!",
       "defined_out": [
         "tmp%9#0"
@@ -263,12 +655,11 @@
         "tmp%9#0"
       ]
     },
-    "142": {
-      "error": "can only call when creating",
-      "op": "assert // can only call when creating",
+    "209": {
+      "op": "assert",
       "stack_out": []
     },
-    "143": {
+    "210": {
       "op": "bytec_1 // \"admin_address\"",
       "defined_out": [
         "\"admin_address\""
@@ -277,7 +668,7 @@
         "\"admin_address\""
       ]
     },
-    "144": {
+    "211": {
       "op": "txn Sender",
       "defined_out": [
         "\"admin_address\"",
@@ -288,11 +679,11 @@
         "tmp%0#2"
       ]
     },
-    "146": {
+    "213": {
       "op": "app_global_put",
       "stack_out": []
     },
-    "147": {
+    "214": {
       "op": "bytec_0 // \"token_id\"",
       "defined_out": [
         "\"token_id\""
@@ -301,7 +692,7 @@
         "\"token_id\""
       ]
     },
-    "148": {
+    "215": {
       "op": "intc_0 // 0",
       "defined_out": [
         "\"token_id\"",
@@ -312,11 +703,11 @@
         "0"
       ]
     },
-    "149": {
+    "216": {
       "op": "app_global_put",
       "stack_out": []
     },
-    "150": {
+    "217": {
       "op": "bytec_2 // \"claim_period_duration\"",
       "defined_out": [
         "\"claim_period_duration\""
@@ -325,18 +716,18 @@
         "\"claim_period_duration\""
       ]
     },
-    "151": {
+    "218": {
       "op": "intc_0 // 0",
       "stack_out": [
         "\"claim_period_duration\"",
         "0"
       ]
     },
-    "152": {
+    "219": {
       "op": "app_global_put",
       "stack_out": []
     },
-    "153": {
+    "220": {
       "op": "intc_1 // 1",
       "defined_out": [
         "1"
@@ -345,11 +736,11 @@
         "1"
       ]
     },
-    "154": {
+    "221": {
       "op": "return",
       "stack_out": []
     },
-    "155": {
+    "222": {
       "subroutine": "contract.contract.Rewards.setup[routing]",
       "params": {},
       "block": "setup",
@@ -362,7 +753,7 @@
         "tmp%0#0"
       ]
     },
-    "158": {
+    "225": {
       "op": "dup",
       "defined_out": [
         "tmp%0#0",
@@ -373,7 +764,7 @@
         "tmp%0#0 (copy)"
       ]
     },
-    "159": {
+    "226": {
       "op": "len",
       "defined_out": [
         "len%0#0",
@@ -384,7 +775,7 @@
         "len%0#0"
       ]
     },
-    "160": {
+    "227": {
       "op": "intc_2 // 8",
       "defined_out": [
         "8",
@@ -397,7 +788,7 @@
         "8"
       ]
     },
-    "161": {
+    "228": {
       "op": "==",
       "defined_out": [
         "eq%0#0",
@@ -408,14 +799,14 @@
         "eq%0#0"
       ]
     },
-    "162": {
+    "229": {
       "error": "invalid number of bytes for arc4.uint64",
       "op": "assert // invalid number of bytes for arc4.uint64",
       "stack_out": [
         "tmp%0#0"
       ]
     },
-    "163": {
+    "230": {
       "op": "btoi",
       "defined_out": [
         "token#0"
@@ -424,7 +815,7 @@
         "token#0"
       ]
     },
-    "164": {
+    "231": {
       "op": "txna ApplicationArgs 2",
       "defined_out": [
         "tmp%2#0",
@@ -435,7 +826,7 @@
         "tmp%2#0"
       ]
     },
-    "167": {
+    "234": {
       "op": "dup",
       "defined_out": [
         "tmp%2#0",
@@ -448,7 +839,7 @@
         "tmp%2#0 (copy)"
       ]
     },
-    "168": {
+    "235": {
       "op": "len",
       "defined_out": [
         "len%1#0",
@@ -461,7 +852,7 @@
         "len%1#0"
       ]
     },
-    "169": {
+    "236": {
       "op": "intc_2 // 8",
       "stack_out": [
         "token#0",
@@ -470,7 +861,7 @@
         "8"
       ]
     },
-    "170": {
+    "237": {
       "op": "==",
       "defined_out": [
         "eq%1#0",
@@ -483,7 +874,7 @@
         "eq%1#0"
       ]
     },
-    "171": {
+    "238": {
       "error": "invalid number of bytes for arc4.uint64",
       "op": "assert // invalid number of bytes for arc4.uint64",
       "stack_out": [
@@ -491,7 +882,7 @@
         "tmp%2#0"
       ]
     },
-    "172": {
+    "239": {
       "op": "btoi",
       "defined_out": [
         "claim_period_duration#0",
@@ -502,7 +893,19 @@
         "claim_period_duration#0"
       ]
     },
-    "173": {
+    "240": {
+      "op": "dup",
+      "defined_out": [
+        "claim_period_duration#0",
+        "token#0"
+      ],
+      "stack_out": [
+        "token#0",
+        "claim_period_duration#0",
+        "claim_period_duration#0"
+      ]
+    },
+    "241": {
       "op": "txn Sender",
       "defined_out": [
         "claim_period_duration#0",
@@ -512,25 +915,21 @@
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "tmp%0#1"
       ]
     },
-    "175": {
+    "243": {
       "op": "intc_0 // 0",
-      "defined_out": [
-        "0",
-        "claim_period_duration#0",
-        "tmp%0#1",
-        "token#0"
-      ],
       "stack_out": [
         "token#0",
+        "claim_period_duration#0",
         "claim_period_duration#0",
         "tmp%0#1",
         "0"
       ]
     },
-    "176": {
+    "244": {
       "op": "bytec_1 // \"admin_address\"",
       "defined_out": [
         "\"admin_address\"",
@@ -542,12 +941,13 @@
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "tmp%0#1",
         "0",
         "\"admin_address\""
       ]
     },
-    "177": {
+    "245": {
       "op": "app_global_get_ex",
       "defined_out": [
         "claim_period_duration#0",
@@ -559,22 +959,24 @@
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "tmp%0#1",
         "maybe_value%0#0",
         "maybe_exists%0#0"
       ]
     },
-    "178": {
+    "246": {
       "error": "check self.admin_address exists",
       "op": "assert // check self.admin_address exists",
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "tmp%0#1",
         "maybe_value%0#0"
       ]
     },
-    "179": {
+    "247": {
       "op": "==",
       "defined_out": [
         "claim_period_duration#0",
@@ -584,26 +986,29 @@
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "tmp%1#1"
       ]
     },
-    "180": {
+    "248": {
       "error": "Sender is not the admin",
       "op": "assert // Sender is not the admin",
       "stack_out": [
         "token#0",
+        "claim_period_duration#0",
         "claim_period_duration#0"
       ]
     },
-    "181": {
+    "249": {
       "op": "intc_0 // 0",
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "0"
       ]
     },
-    "182": {
+    "250": {
       "op": "bytec_0 // \"token_id\"",
       "defined_out": [
         "\"token_id\"",
@@ -614,11 +1019,12 @@
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "0",
         "\"token_id\""
       ]
     },
-    "183": {
+    "251": {
       "op": "app_global_get_ex",
       "defined_out": [
         "claim_period_duration#0",
@@ -629,20 +1035,22 @@
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "maybe_value%1#0",
         "maybe_exists%1#0"
       ]
     },
-    "184": {
+    "252": {
       "error": "check self.token_id exists",
       "op": "assert // check self.token_id exists",
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "maybe_value%1#0"
       ]
     },
-    "185": {
+    "253": {
       "op": "!",
       "defined_out": [
         "claim_period_duration#0",
@@ -652,78 +1060,176 @@
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
+        "claim_period_duration#0",
         "tmp%2#1"
       ]
     },
-    "186": {
+    "254": {
       "error": "Contract already set up",
       "op": "assert // Contract already set up",
+      "stack_out": [
+        "token#0",
+        "claim_period_duration#0",
+        "claim_period_duration#0"
+      ]
+    },
+    "255": {
+      "op": "bz setup_bool_false@4",
       "stack_out": [
         "token#0",
         "claim_period_duration#0"
       ]
     },
-    "187": {
+    "258": {
+      "op": "dup",
+      "defined_out": [
+        "claim_period_duration#0",
+        "claim_period_duration#0 (copy)",
+        "token#0"
+      ],
+      "stack_out": [
+        "token#0",
+        "claim_period_duration#0",
+        "claim_period_duration#0 (copy)"
+      ]
+    },
+    "259": {
+      "op": "pushint 315360000",
+      "defined_out": [
+        "315360000",
+        "claim_period_duration#0",
+        "claim_period_duration#0 (copy)",
+        "token#0"
+      ],
+      "stack_out": [
+        "token#0",
+        "claim_period_duration#0",
+        "claim_period_duration#0 (copy)",
+        "315360000"
+      ]
+    },
+    "265": {
+      "op": "<=",
+      "defined_out": [
+        "claim_period_duration#0",
+        "tmp%4#0",
+        "token#0"
+      ],
+      "stack_out": [
+        "token#0",
+        "claim_period_duration#0",
+        "tmp%4#0"
+      ]
+    },
+    "266": {
+      "op": "bz setup_bool_false@4",
+      "stack_out": [
+        "token#0",
+        "claim_period_duration#0"
+      ]
+    },
+    "269": {
+      "op": "intc_1 // 1",
+      "defined_out": [
+        "and_result%0#0",
+        "claim_period_duration#0",
+        "token#0"
+      ],
+      "stack_out": [
+        "token#0",
+        "claim_period_duration#0",
+        "and_result%0#0"
+      ]
+    },
+    "270": {
+      "error": "Invalid claim period",
+      "block": "setup_bool_merge@5",
+      "stack_in": [
+        "token#0",
+        "claim_period_duration#0",
+        "and_result%0#0"
+      ],
+      "op": "assert // Invalid claim period",
+      "defined_out": [],
+      "stack_out": [
+        "token#0",
+        "claim_period_duration#0"
+      ]
+    },
+    "271": {
       "op": "bytec_0 // \"token_id\"",
+      "defined_out": [
+        "\"token_id\""
+      ],
       "stack_out": [
         "token#0",
         "claim_period_duration#0",
         "\"token_id\""
       ]
     },
-    "188": {
+    "272": {
       "op": "uncover 2",
+      "defined_out": [
+        "\"token_id\"",
+        "token#0"
+      ],
       "stack_out": [
         "claim_period_duration#0",
         "\"token_id\"",
         "token#0"
       ]
     },
-    "190": {
+    "274": {
       "op": "app_global_put",
       "stack_out": [
         "claim_period_duration#0"
       ]
     },
-    "191": {
+    "275": {
       "op": "bytec_2 // \"claim_period_duration\"",
       "defined_out": [
-        "\"claim_period_duration\"",
-        "claim_period_duration#0"
+        "\"claim_period_duration\""
       ],
       "stack_out": [
         "claim_period_duration#0",
         "\"claim_period_duration\""
       ]
     },
-    "192": {
+    "276": {
       "op": "swap",
+      "defined_out": [
+        "\"claim_period_duration\"",
+        "claim_period_duration#0"
+      ],
       "stack_out": [
         "\"claim_period_duration\"",
         "claim_period_duration#0"
       ]
     },
-    "193": {
+    "277": {
       "op": "app_global_put",
       "stack_out": []
     },
-    "194": {
+    "278": {
       "op": "itxn_begin"
     },
-    "195": {
+    "279": {
       "op": "intc_0 // 0",
+      "defined_out": [
+        "0"
+      ],
       "stack_out": [
         "0"
       ]
     },
-    "196": {
+    "280": {
       "op": "bytec_0 // \"token_id\"",
       "stack_out": [
         "0",
         "\"token_id\""
       ]
     },
-    "197": {
+    "281": {
       "op": "app_global_get_ex",
       "defined_out": [
         "maybe_exists%2#0",
@@ -734,14 +1240,14 @@
         "maybe_exists%2#0"
       ]
     },
-    "198": {
+    "282": {
       "error": "check self.token_id exists",
       "op": "assert // check self.token_id exists",
       "stack_out": [
         "maybe_value%2#0"
       ]
     },
-    "199": {
+    "283": {
       "op": "global CurrentApplicationAddress",
       "defined_out": [
         "inner_txn_params%0%%param_AssetReceiver_idx_0#0",
@@ -752,7 +1258,7 @@
         "inner_txn_params%0%%param_AssetReceiver_idx_0#0"
       ]
     },
-    "201": {
+    "285": {
       "op": "intc_0 // 0",
       "stack_out": [
         "maybe_value%2#0",
@@ -760,24 +1266,24 @@
         "0"
       ]
     },
-    "202": {
+    "286": {
       "op": "itxn_field AssetAmount",
       "stack_out": [
         "maybe_value%2#0",
         "inner_txn_params%0%%param_AssetReceiver_idx_0#0"
       ]
     },
-    "204": {
+    "288": {
       "op": "itxn_field AssetReceiver",
       "stack_out": [
         "maybe_value%2#0"
       ]
     },
-    "206": {
+    "290": {
       "op": "itxn_field XferAsset",
       "stack_out": []
     },
-    "208": {
+    "292": {
       "op": "intc_3 // axfer",
       "defined_out": [
         "axfer"
@@ -786,24 +1292,24 @@
         "axfer"
       ]
     },
-    "209": {
+    "293": {
       "op": "itxn_field TypeEnum",
       "stack_out": []
     },
-    "211": {
+    "295": {
       "op": "intc_0 // 0",
       "stack_out": [
         "0"
       ]
     },
-    "212": {
+    "296": {
       "op": "itxn_field Fee",
       "stack_out": []
     },
-    "214": {
+    "298": {
       "op": "itxn_submit"
     },
-    "215": {
+    "299": {
       "op": "intc_1 // 1",
       "defined_out": [
         "1"
@@ -812,62 +1318,66 @@
         "1"
       ]
     },
-    "216": {
+    "300": {
       "op": "return",
       "stack_out": []
     },
-    "217": {
+    "301": {
+      "block": "setup_bool_false@4",
+      "stack_in": [
+        "token#0",
+        "claim_period_duration#0"
+      ],
+      "op": "intc_0 // 0",
+      "defined_out": [
+        "and_result%0#0"
+      ],
+      "stack_out": [
+        "token#0",
+        "claim_period_duration#0",
+        "and_result%0#0"
+      ]
+    },
+    "302": {
+      "op": "b setup_bool_merge@5"
+    },
+    "305": {
       "subroutine": "contract.contract.Rewards.add_allocations[routing]",
       "params": {},
       "block": "add_allocations",
       "stack_in": [],
       "op": "pushbytes \"\"",
       "stack_out": [
-        "expires_at#0"
+        "funding#0"
       ]
     },
-    "219": {
-      "op": "dupn 3",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0"
-      ]
-    },
-    "221": {
+    "307": {
       "op": "txna ApplicationArgs 1"
     },
-    "224": {
+    "310": {
       "op": "dupn 2",
       "defined_out": [
         "addresses#0",
         "addresses#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "addresses#0",
         "addresses#0 (copy)"
       ]
     },
-    "226": {
+    "312": {
       "op": "intc_0 // 0",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "addresses#0",
         "addresses#0 (copy)",
         "0"
       ]
     },
-    "227": {
+    "313": {
       "error": "invalid array length header",
       "op": "extract_uint16 // on error: invalid array length header",
       "defined_out": [
@@ -875,46 +1385,37 @@
         "aggregate%array_length%0#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "addresses#0",
         "aggregate%array_length%0#0"
       ]
     },
-    "228": {
+    "314": {
       "op": "dup",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "aggregate%array_length%0#0"
       ]
     },
-    "229": {
+    "315": {
       "op": "cover 2",
       "defined_out": [
         "addresses#0",
         "aggregate%array_length%0#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "addresses#0",
         "aggregate%array_length%0#0"
       ]
     },
-    "231": {
+    "317": {
       "op": "dup",
       "defined_out": [
         "addresses#0",
@@ -922,10 +1423,7 @@
         "aggregate%array_length%0#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "addresses#0",
@@ -933,8 +1431,8 @@
         "aggregate%array_length%0#0 (copy)"
       ]
     },
-    "232": {
-      "op": "pushint 32 // 32",
+    "318": {
+      "op": "pushint 32",
       "defined_out": [
         "32",
         "addresses#0",
@@ -942,10 +1440,7 @@
         "aggregate%array_length%0#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "addresses#0",
@@ -954,7 +1449,7 @@
         "32"
       ]
     },
-    "234": {
+    "320": {
       "op": "*",
       "defined_out": [
         "addresses#0",
@@ -962,10 +1457,7 @@
         "mul%0#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "addresses#0",
@@ -973,8 +1465,8 @@
         "mul%0#0"
       ]
     },
-    "235": {
-      "op": "pushint 2 // 2",
+    "321": {
+      "op": "pushint 2",
       "defined_out": [
         "2",
         "addresses#0",
@@ -982,10 +1474,7 @@
         "mul%0#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "addresses#0",
@@ -994,7 +1483,7 @@
         "2"
       ]
     },
-    "237": {
+    "323": {
       "op": "+",
       "defined_out": [
         "add%0#0",
@@ -1002,10 +1491,7 @@
         "aggregate%array_length%0#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "addresses#0",
@@ -1013,13 +1499,10 @@
         "add%0#0"
       ]
     },
-    "238": {
+    "324": {
       "op": "uncover 2",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "aggregate%array_length%0#0",
@@ -1027,7 +1510,7 @@
         "addresses#0"
       ]
     },
-    "240": {
+    "326": {
       "op": "len",
       "defined_out": [
         "add%0#0",
@@ -1036,10 +1519,7 @@
         "len%0#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "aggregate%array_length%0#0",
@@ -1047,7 +1527,7 @@
         "len%0#0"
       ]
     },
-    "241": {
+    "327": {
       "op": "==",
       "defined_out": [
         "addresses#0",
@@ -1055,33 +1535,27 @@
         "eq%0#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "aggregate%array_length%0#0",
         "eq%0#0"
       ]
     },
-    "242": {
+    "328": {
       "error": "invalid number of bytes for arc4.dynamic_array<arc4.static_array<arc4.uint8, 32>>",
       "op": "assert // invalid number of bytes for arc4.dynamic_array<arc4.static_array<arc4.uint8, 32>>",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "aggregate%array_length%0#0"
       ]
     },
-    "243": {
+    "329": {
       "op": "txna ApplicationArgs 2"
     },
-    "246": {
+    "332": {
       "op": "dup",
       "defined_out": [
         "addresses#0",
@@ -1089,10 +1563,7 @@
         "amounts#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "aggregate%array_length%0#0",
@@ -1100,7 +1571,7 @@
         "amounts#0"
       ]
     },
-    "247": {
+    "333": {
       "op": "cover 2",
       "defined_out": [
         "addresses#0",
@@ -1108,10 +1579,7 @@
         "amounts#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1119,7 +1587,7 @@
         "amounts#0"
       ]
     },
-    "249": {
+    "335": {
       "op": "dup",
       "defined_out": [
         "addresses#0",
@@ -1128,10 +1596,7 @@
         "amounts#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1140,13 +1605,10 @@
         "amounts#0 (copy)"
       ]
     },
-    "250": {
+    "336": {
       "op": "intc_0 // 0",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1156,7 +1618,7 @@
         "0"
       ]
     },
-    "251": {
+    "337": {
       "error": "invalid array length header",
       "op": "extract_uint16 // on error: invalid array length header",
       "defined_out": [
@@ -1166,10 +1628,7 @@
         "amounts#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1178,7 +1637,7 @@
         "aggregate%array_length%1#0"
       ]
     },
-    "252": {
+    "338": {
       "op": "dup",
       "defined_out": [
         "addresses#0",
@@ -1188,10 +1647,7 @@
         "amounts#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1201,7 +1657,7 @@
         "aggregate%array_length%1#0 (copy)"
       ]
     },
-    "253": {
+    "339": {
       "op": "intc_2 // 8",
       "defined_out": [
         "8",
@@ -1212,10 +1668,7 @@
         "amounts#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1226,7 +1679,7 @@
         "8"
       ]
     },
-    "254": {
+    "340": {
       "op": "*",
       "defined_out": [
         "addresses#0",
@@ -1236,10 +1689,7 @@
         "mul%1#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1249,13 +1699,10 @@
         "mul%1#0"
       ]
     },
-    "255": {
-      "op": "pushint 2 // 2",
+    "341": {
+      "op": "pushint 2",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1266,7 +1713,7 @@
         "2"
       ]
     },
-    "257": {
+    "343": {
       "op": "+",
       "defined_out": [
         "add%1#0",
@@ -1276,10 +1723,7 @@
         "amounts#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1289,13 +1733,10 @@
         "add%1#0"
       ]
     },
-    "258": {
+    "344": {
       "op": "uncover 2",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1305,7 +1746,7 @@
         "amounts#0"
       ]
     },
-    "260": {
+    "346": {
       "op": "len",
       "defined_out": [
         "add%1#0",
@@ -1316,10 +1757,7 @@
         "len%1#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1329,7 +1767,7 @@
         "len%1#0"
       ]
     },
-    "261": {
+    "347": {
       "op": "==",
       "defined_out": [
         "addresses#0",
@@ -1339,10 +1777,7 @@
         "eq%1#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1351,14 +1786,11 @@
         "eq%1#0"
       ]
     },
-    "262": {
+    "348": {
       "error": "invalid number of bytes for arc4.dynamic_array<arc4.uint64>",
       "op": "assert // invalid number of bytes for arc4.dynamic_array<arc4.uint64>",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1366,7 +1798,7 @@
         "aggregate%array_length%1#0"
       ]
     },
-    "263": {
+    "349": {
       "op": "txn Sender",
       "defined_out": [
         "addresses#0",
@@ -1376,10 +1808,7 @@
         "tmp%0#1"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1388,13 +1817,10 @@
         "tmp%0#1"
       ]
     },
-    "265": {
+    "351": {
       "op": "intc_0 // 0",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1404,7 +1830,7 @@
         "0"
       ]
     },
-    "266": {
+    "352": {
       "op": "bytec_1 // \"admin_address\"",
       "defined_out": [
         "\"admin_address\"",
@@ -1416,10 +1842,7 @@
         "tmp%0#1"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1430,7 +1853,7 @@
         "\"admin_address\""
       ]
     },
-    "267": {
+    "353": {
       "op": "app_global_get_ex",
       "defined_out": [
         "addresses#0",
@@ -1442,10 +1865,7 @@
         "tmp%0#1"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1456,14 +1876,11 @@
         "maybe_exists%0#0"
       ]
     },
-    "268": {
+    "354": {
       "error": "check self.admin_address exists",
       "op": "assert // check self.admin_address exists",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1473,7 +1890,7 @@
         "maybe_value%0#0"
       ]
     },
-    "269": {
+    "355": {
       "op": "==",
       "defined_out": [
         "addresses#0",
@@ -1483,10 +1900,7 @@
         "tmp%1#1"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1495,14 +1909,11 @@
         "tmp%1#1"
       ]
     },
-    "270": {
+    "356": {
       "error": "Sender is not the admin",
       "op": "assert // Sender is not the admin",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
@@ -1510,7 +1921,7 @@
         "aggregate%array_length%1#0"
       ]
     },
-    "271": {
+    "357": {
       "op": "==",
       "defined_out": [
         "addresses#0",
@@ -1519,34 +1930,57 @@
         "tmp%4#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0",
         "tmp%4#0"
       ]
     },
-    "272": {
+    "358": {
       "error": "Input arrays must have the same length",
       "op": "assert // Input arrays must have the same length",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
         "aggregate%array_length%0#0",
         "amounts#0"
       ]
     },
-    "273": {
-      "op": "intc_0 // 0"
+    "359": {
+      "op": "intc_0 // 0",
+      "defined_out": [
+        "addresses#0",
+        "aggregate%array_length%0#0",
+        "amounts#0",
+        "required_funding#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "aggregate%array_length%0#0",
+        "amounts#0",
+        "required_funding#0"
+      ]
     },
-    "274": {
-      "op": "dup",
+    "360": {
+      "op": "cover 2",
+      "defined_out": [
+        "addresses#0",
+        "aggregate%array_length%0#0",
+        "amounts#0",
+        "required_funding#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0"
+      ]
+    },
+    "362": {
+      "op": "intc_0 // 0",
       "defined_out": [
         "addresses#0",
         "aggregate%array_length%0#0",
@@ -1555,2760 +1989,1927 @@
         "required_funding#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0"
       ]
     },
-    "275": {
+    "363": {
       "block": "add_allocations_for_header@2",
       "stack_in": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0"
       ],
       "op": "dup",
       "defined_out": [
-        "j#0"
+        "j#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0",
-        "j#0"
+        "j#0 (copy)"
       ]
     },
-    "276": {
-      "op": "dig 4",
+    "364": {
+      "op": "dig 3",
       "defined_out": [
-        "aggregate%array_length%0#0",
-        "j#0"
+        "aggregate%array_length%0#0 (copy)",
+        "j#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0",
-        "j#0",
-        "aggregate%array_length%0#0"
+        "j#0 (copy)",
+        "aggregate%array_length%0#0 (copy)"
       ]
     },
-    "278": {
+    "366": {
       "op": "<",
       "defined_out": [
-        "aggregate%array_length%0#0",
-        "continue_looping%0#0",
-        "j#0"
+        "continue_looping%0#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0",
         "continue_looping%0#0"
       ]
     },
-    "279": {
+    "367": {
       "op": "bz add_allocations_after_for@5",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0"
       ]
     },
-    "282": {
-      "op": "dig 2",
+    "370": {
+      "op": "dig 1",
       "defined_out": [
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "j#0"
+        "amounts#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0",
-        "amounts#0"
+        "amounts#0 (copy)"
       ]
     },
-    "284": {
+    "372": {
       "op": "extract 2 0",
       "defined_out": [
-        "aggregate%array_length%0#0",
-        "aggregate%array_trimmed%0#0",
-        "amounts#0",
-        "j#0"
+        "aggregate%array_trimmed%0#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0",
         "aggregate%array_trimmed%0#0"
       ]
     },
-    "287": {
+    "375": {
       "op": "dig 1",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "aggregate%array_trimmed%0#0",
-        "j#0"
-      ]
-    },
-    "289": {
-      "op": "dup",
       "defined_out": [
-        "aggregate%array_length%0#0",
         "aggregate%array_trimmed%0#0",
-        "amounts#0",
         "j#0",
         "j#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "aggregate%array_trimmed%0#0",
-        "j#0 (copy)",
-        "j#0 (copy)"
-      ]
-    },
-    "290": {
-      "op": "cover 2",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
         "j#0",
         "aggregate%array_trimmed%0#0",
         "j#0 (copy)"
       ]
     },
-    "292": {
+    "377": {
       "op": "intc_2 // 8",
       "defined_out": [
         "8",
-        "aggregate%array_length%0#0",
         "aggregate%array_trimmed%0#0",
-        "amounts#0",
         "j#0",
         "j#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "j#0",
         "aggregate%array_trimmed%0#0",
         "j#0 (copy)",
         "8"
       ]
     },
-    "293": {
+    "378": {
       "op": "*",
       "defined_out": [
-        "aggregate%array_length%0#0",
         "aggregate%array_trimmed%0#0",
         "aggregate%bytes_offset%0#0",
-        "amounts#0",
         "j#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "j#0",
         "aggregate%array_trimmed%0#0",
         "aggregate%bytes_offset%0#0"
       ]
     },
-    "294": {
+    "379": {
       "op": "extract_uint64",
       "defined_out": [
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "j#0",
         "tmp%6#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "j#0",
         "tmp%6#0"
       ]
     },
-    "295": {
-      "op": "dig 3",
+    "380": {
+      "op": "dig 4",
       "defined_out": [
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "j#0",
         "required_funding#0",
         "tmp%6#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "j#0",
         "tmp%6#0",
         "required_funding#0"
       ]
     },
-    "297": {
+    "382": {
       "op": "+",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "j#0",
         "required_funding#0"
       ]
     },
-    "298": {
-      "op": "bury 3",
+    "383": {
+      "op": "bury 4",
       "defined_out": [
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "j#0",
         "required_funding#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "j#0"
       ]
     },
-    "300": {
+    "385": {
       "op": "intc_1 // 1",
       "defined_out": [
         "1",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "j#0",
         "required_funding#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "j#0",
         "1"
       ]
     },
-    "301": {
+    "386": {
       "op": "+",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "j#0"
-      ]
-    },
-    "302": {
-      "op": "bury 1",
       "defined_out": [
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "j#0",
         "required_funding#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0"
       ]
     },
-    "304": {
+    "387": {
       "op": "b add_allocations_for_header@2"
     },
-    "307": {
+    "390": {
       "block": "add_allocations_after_for@5",
       "stack_in": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
         "j#0"
       ],
-      "op": "global GroupSize",
+      "op": "pop",
+      "defined_out": [],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0"
+      ]
+    },
+    "391": {
+      "op": "txn GroupIndex",
       "defined_out": [
         "tmp%8#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "tmp%8#0"
       ]
     },
-    "309": {
-      "op": "pushint 2 // 2",
-      "defined_out": [
-        "2",
-        "tmp%8#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%8#0",
-        "2"
-      ]
-    },
-    "311": {
-      "op": ">=",
-      "defined_out": [
-        "tmp%9#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%9#0"
-      ]
-    },
-    "312": {
+    "393": {
       "error": "Missing funding transaction in group",
       "op": "assert // Missing funding transaction in group",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "amounts#0"
       ]
     },
-    "313": {
-      "op": "intc_0 // 0",
+    "394": {
+      "op": "txn GroupIndex",
       "defined_out": [
-        "funded_amount#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "funded_amount#0"
-      ]
-    },
-    "314": {
-      "op": "bury 8",
-      "defined_out": [
-        "funded_amount#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ]
-    },
-    "316": {
-      "op": "global GroupSize",
-      "defined_out": [
-        "funded_amount#0",
         "tmp%10#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "tmp%10#0"
       ]
     },
-    "318": {
+    "396": {
+      "op": "intc_1 // 1",
+      "defined_out": [
+        "1",
+        "tmp%10#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0",
+        "tmp%10#0",
+        "1"
+      ]
+    },
+    "397": {
+      "op": "-",
+      "defined_out": [
+        "funding#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0",
+        "funding#0"
+      ]
+    },
+    "398": {
+      "op": "dup",
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0",
+        "funding#0",
+        "funding#0"
+      ]
+    },
+    "399": {
       "op": "bury 6",
       "defined_out": [
-        "funded_amount#0",
-        "tmp%10#0"
+        "funding#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0"
+        "funding#0"
       ]
     },
-    "320": {
-      "op": "intc_0 // 0",
-      "defined_out": [
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
-      ]
-    },
-    "321": {
-      "op": "bury 7",
-      "defined_out": [
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ]
-    },
-    "323": {
-      "block": "add_allocations_for_header@6",
-      "stack_in": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ],
-      "op": "dig 6",
-      "defined_out": [
-        "i#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
-      ]
-    },
-    "325": {
-      "op": "dig 6",
-      "defined_out": [
-        "i#0",
-        "tmp%10#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0",
-        "tmp%10#0"
-      ]
-    },
-    "327": {
-      "op": "<",
-      "defined_out": [
-        "continue_looping%1#0",
-        "i#0",
-        "tmp%10#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "continue_looping%1#0"
-      ]
-    },
-    "328": {
-      "op": "bz add_allocations_after_for@15",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ]
-    },
-    "331": {
-      "op": "dig 6",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
-      ]
-    },
-    "333": {
+    "401": {
       "op": "gtxns TypeEnum",
       "defined_out": [
-        "i#0",
-        "tmp%10#0",
-        "tmp%11#0"
+        "funding#0",
+        "tmp%12#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%11#0"
+        "tmp%12#0"
       ]
     },
-    "335": {
+    "403": {
       "op": "intc_3 // axfer",
       "defined_out": [
         "axfer",
-        "i#0",
-        "tmp%10#0",
-        "tmp%11#0"
+        "funding#0",
+        "tmp%12#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%11#0",
+        "tmp%12#0",
         "axfer"
       ]
     },
-    "336": {
+    "404": {
       "op": "==",
       "defined_out": [
-        "i#0",
-        "tmp%10#0",
-        "tmp%12#0"
+        "funding#0",
+        "tmp%13#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%12#0"
+        "tmp%13#0"
       ]
     },
-    "337": {
-      "op": "bz add_allocations_after_if_else@13",
+    "405": {
+      "op": "bz add_allocations_bool_false@10",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "amounts#0"
       ]
     },
-    "340": {
-      "op": "dig 6",
+    "408": {
+      "op": "dig 4",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
+        "funding#0"
       ]
     },
-    "342": {
+    "410": {
       "op": "gtxns XferAsset",
       "defined_out": [
-        "i#0",
-        "tmp%10#0",
-        "tmp%13#0"
+        "funding#0",
+        "tmp%14#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%13#0"
+        "tmp%14#0"
       ]
     },
-    "344": {
+    "412": {
       "op": "intc_0 // 0",
-      "defined_out": [
-        "0",
-        "i#0",
-        "tmp%10#0",
-        "tmp%13#0"
-      ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%13#0",
+        "tmp%14#0",
         "0"
       ]
     },
-    "345": {
+    "413": {
       "op": "bytec_0 // \"token_id\"",
       "defined_out": [
         "\"token_id\"",
         "0",
-        "i#0",
-        "tmp%10#0",
-        "tmp%13#0"
+        "funding#0",
+        "tmp%14#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%13#0",
+        "tmp%14#0",
         "0",
         "\"token_id\""
       ]
     },
-    "346": {
+    "414": {
       "op": "app_global_get_ex",
       "defined_out": [
-        "i#0",
+        "funding#0",
         "maybe_exists%1#0",
         "maybe_value%1#0",
-        "tmp%10#0",
-        "tmp%13#0"
+        "tmp%14#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%13#0",
+        "tmp%14#0",
         "maybe_value%1#0",
         "maybe_exists%1#0"
       ]
     },
-    "347": {
+    "415": {
       "error": "check self.token_id exists",
       "op": "assert // check self.token_id exists",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%13#0",
+        "tmp%14#0",
         "maybe_value%1#0"
       ]
     },
-    "348": {
+    "416": {
       "op": "==",
       "defined_out": [
-        "i#0",
-        "tmp%10#0",
-        "tmp%14#0"
+        "funding#0",
+        "tmp%15#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%14#0"
+        "tmp%15#0"
       ]
     },
-    "349": {
-      "op": "bz add_allocations_after_if_else@13",
+    "417": {
+      "op": "bz add_allocations_bool_false@10",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "amounts#0"
       ]
     },
-    "352": {
-      "op": "dig 6",
+    "420": {
+      "op": "dig 4",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
+        "funding#0"
       ]
     },
-    "354": {
+    "422": {
       "op": "gtxns AssetReceiver",
       "defined_out": [
-        "i#0",
-        "tmp%10#0",
-        "tmp%15#0"
+        "funding#0",
+        "tmp%16#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%15#0"
+        "tmp%16#0"
       ]
     },
-    "356": {
+    "424": {
       "op": "global CurrentApplicationAddress",
       "defined_out": [
-        "i#0",
-        "tmp%10#0",
-        "tmp%15#0",
-        "tmp%16#0"
+        "funding#0",
+        "tmp%16#0",
+        "tmp%17#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%15#0",
-        "tmp%16#0"
+        "tmp%16#0",
+        "tmp%17#0"
       ]
     },
-    "358": {
+    "426": {
       "op": "==",
       "defined_out": [
-        "i#0",
-        "tmp%10#0",
-        "tmp%17#0"
+        "funding#0",
+        "tmp%18#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%17#0"
+        "tmp%18#0"
       ]
     },
-    "359": {
-      "op": "bz add_allocations_after_if_else@13",
+    "427": {
+      "op": "bz add_allocations_bool_false@10",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "amounts#0"
       ]
     },
-    "362": {
-      "op": "dig 6",
+    "430": {
+      "op": "dig 4",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
+        "funding#0"
       ]
     },
-    "364": {
+    "432": {
       "op": "gtxns AssetAmount",
       "defined_out": [
-        "i#0",
-        "tmp%10#0",
-        "tmp%18#0"
+        "funding#0",
+        "tmp%19#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%18#0"
+        "tmp%19#0"
       ]
     },
-    "366": {
-      "op": "dig 8",
+    "434": {
+      "op": "dig 3",
       "defined_out": [
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "tmp%18#0"
+        "funding#0",
+        "required_funding#0",
+        "tmp%19#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "tmp%18#0",
-        "funded_amount#0"
-      ]
-    },
-    "368": {
-      "op": "+",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "funded_amount#0"
-      ]
-    },
-    "369": {
-      "op": "bury 8",
-      "defined_out": [
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ]
-    },
-    "371": {
-      "block": "add_allocations_after_if_else@13",
-      "stack_in": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ],
-      "op": "dig 6",
-      "defined_out": [
-        "i#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
-      ]
-    },
-    "373": {
-      "op": "intc_1 // 1",
-      "defined_out": [
-        "1",
-        "i#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0",
-        "1"
-      ]
-    },
-    "374": {
-      "op": "+",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
-      ]
-    },
-    "375": {
-      "op": "bury 7",
-      "defined_out": [
-        "i#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ]
-    },
-    "377": {
-      "op": "b add_allocations_for_header@6"
-    },
-    "380": {
-      "block": "add_allocations_after_for@15",
-      "stack_in": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ],
-      "op": "dig 7",
-      "defined_out": [
-        "funded_amount#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "funded_amount#0"
-      ]
-    },
-    "382": {
-      "op": "dig 2",
-      "defined_out": [
-        "funded_amount#0",
-        "required_funding#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "funded_amount#0",
+        "tmp%19#0",
         "required_funding#0"
       ]
     },
-    "384": {
+    "436": {
       "op": "==",
       "defined_out": [
-        "funded_amount#0",
+        "funding#0",
         "required_funding#0",
         "tmp%20#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "tmp%20#0"
       ]
     },
-    "385": {
-      "error": "Incorrect ASA funding",
-      "op": "assert // Incorrect ASA funding",
+    "437": {
+      "op": "bz add_allocations_bool_false@10",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "amounts#0"
       ]
     },
-    "386": {
+    "440": {
+      "op": "intc_1 // 1",
+      "defined_out": [
+        "and_result%0#0",
+        "funding#0",
+        "required_funding#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0",
+        "and_result%0#0"
+      ]
+    },
+    "441": {
+      "error": "Incorrect ASA funding",
+      "block": "add_allocations_bool_merge@11",
+      "stack_in": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0",
+        "and_result%0#0"
+      ],
+      "op": "assert // Incorrect ASA funding",
+      "defined_out": [],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0"
+      ]
+    },
+    "442": {
       "op": "global LatestTimestamp",
       "defined_out": [
-        "funded_amount#0",
-        "required_funding#0",
         "tmp%21#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "tmp%21#0"
       ]
     },
-    "388": {
+    "444": {
       "op": "intc_0 // 0",
       "defined_out": [
         "0",
-        "funded_amount#0",
-        "required_funding#0",
         "tmp%21#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "tmp%21#0",
         "0"
       ]
     },
-    "389": {
+    "445": {
       "op": "bytec_2 // \"claim_period_duration\"",
       "defined_out": [
         "\"claim_period_duration\"",
         "0",
-        "funded_amount#0",
-        "required_funding#0",
         "tmp%21#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "tmp%21#0",
         "0",
         "\"claim_period_duration\""
       ]
     },
-    "390": {
+    "446": {
       "op": "app_global_get_ex",
       "defined_out": [
-        "funded_amount#0",
         "maybe_exists%2#0",
         "maybe_value%2#0",
-        "required_funding#0",
         "tmp%21#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "tmp%21#0",
         "maybe_value%2#0",
         "maybe_exists%2#0"
       ]
     },
-    "391": {
+    "447": {
       "error": "check self.claim_period_duration exists",
       "op": "assert // check self.claim_period_duration exists",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "tmp%21#0",
         "maybe_value%2#0"
       ]
     },
-    "392": {
+    "448": {
       "op": "+",
       "defined_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "required_funding#0"
+        "expires_at#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
+        "required_funding#0",
         "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "expires_at#0"
       ]
     },
-    "393": {
-      "op": "bury 9",
+    "449": {
+      "op": "swap",
       "defined_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "required_funding#0"
+        "expires_at#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0"
       ]
     },
-    "395": {
+    "450": {
       "op": "intc_0 // 0",
       "defined_out": [
         "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "required_funding#0"
+        "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "i#0"
       ]
     },
-    "396": {
-      "op": "bury 7",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ]
-    },
-    "398": {
-      "block": "add_allocations_for_header@16",
+    "451": {
+      "block": "add_allocations_for_header@12",
       "stack_in": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
-      ],
-      "op": "dig 6",
-      "defined_out": [
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "i#0"
       ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
-      ]
-    },
-    "400": {
-      "op": "dig 4",
-      "defined_out": [
-        "aggregate%array_length%0#0",
-        "i#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0",
-        "aggregate%array_length%0#0"
-      ]
-    },
-    "402": {
-      "op": "<",
-      "defined_out": [
-        "aggregate%array_length%0#0",
-        "continue_looping%2#0",
-        "i#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "continue_looping%2#0"
-      ]
-    },
-    "403": {
-      "op": "bz add_allocations_after_for@22",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0"
-      ]
-    },
-    "406": {
-      "op": "dig 4",
-      "defined_out": [
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "i#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "addresses#0"
-      ]
-    },
-    "408": {
-      "op": "extract 2 0",
-      "defined_out": [
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "aggregate%array_trimmed%1#0",
-        "i#0"
-      ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "aggregate%array_trimmed%1#0"
-      ]
-    },
-    "411": {
-      "op": "dig 7",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "aggregate%array_trimmed%1#0",
-        "i#0"
-      ]
-    },
-    "413": {
       "op": "dup",
       "defined_out": [
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "aggregate%array_trimmed%1#0",
-        "i#0",
         "i#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
+        "i#0 (copy)"
+      ]
+    },
+    "452": {
+      "op": "dig 4",
+      "defined_out": [
+        "aggregate%array_length%0#0 (copy)",
+        "i#0 (copy)"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
+        "i#0 (copy)",
+        "aggregate%array_length%0#0 (copy)"
+      ]
+    },
+    "454": {
+      "op": "<",
+      "defined_out": [
+        "continue_looping%1#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
+        "continue_looping%1#0"
+      ]
+    },
+    "455": {
+      "op": "bz add_allocations_after_for@18",
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0"
+      ]
+    },
+    "458": {
+      "op": "dig 5",
+      "defined_out": [
+        "addresses#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
+        "addresses#0"
+      ]
+    },
+    "460": {
+      "op": "extract 2 0",
+      "defined_out": [
+        "addresses#0",
+        "aggregate%array_trimmed%1#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
+        "aggregate%array_trimmed%1#0"
+      ]
+    },
+    "463": {
+      "op": "dig 1",
+      "defined_out": [
+        "addresses#0",
+        "aggregate%array_trimmed%1#0",
+        "i#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
+        "aggregate%array_trimmed%1#0",
+        "i#0"
+      ]
+    },
+    "465": {
+      "op": "dup",
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "aggregate%array_trimmed%1#0",
         "i#0 (copy)",
         "i#0 (copy)"
       ]
     },
-    "414": {
+    "466": {
       "op": "cover 2",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "i#0",
         "aggregate%array_trimmed%1#0",
         "i#0 (copy)"
       ]
     },
-    "416": {
-      "op": "pushint 32 // 32",
+    "468": {
+      "op": "pushint 32",
       "defined_out": [
         "32",
         "addresses#0",
-        "aggregate%array_length%0#0",
         "aggregate%array_trimmed%1#0",
         "i#0",
         "i#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "i#0",
         "aggregate%array_trimmed%1#0",
         "i#0 (copy)",
         "32"
       ]
     },
-    "418": {
+    "470": {
       "op": "*",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "aggregate%array_trimmed%1#0",
         "aggregate%bytes_offset%1#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "i#0",
         "aggregate%array_trimmed%1#0",
         "aggregate%bytes_offset%1#0"
       ]
     },
-    "419": {
-      "op": "pushint 32 // 32",
+    "471": {
+      "op": "pushint 32",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "i#0",
         "aggregate%array_trimmed%1#0",
         "aggregate%bytes_offset%1#0",
         "32"
       ]
     },
-    "421": {
+    "473": {
       "error": "index access is out of bounds",
       "op": "extract3 // on error: index access is out of bounds",
       "defined_out": [
         "address#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "i#0",
         "address#0"
       ]
     },
-    "422": {
-      "op": "dig 4",
+    "474": {
+      "op": "dig 3",
       "defined_out": [
         "address#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
+        "amounts#0 (copy)",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "i#0",
         "address#0",
-        "amounts#0"
+        "amounts#0 (copy)"
       ]
     },
-    "424": {
+    "476": {
       "op": "extract 2 0",
       "defined_out": [
         "address#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
         "aggregate%array_trimmed%2#0",
-        "amounts#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "i#0",
         "address#0",
         "aggregate%array_trimmed%2#0"
       ]
     },
-    "427": {
+    "479": {
       "op": "uncover 2",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "address#0",
         "aggregate%array_trimmed%2#0",
         "i#0"
       ]
     },
-    "429": {
+    "481": {
       "op": "intc_2 // 8",
       "defined_out": [
         "8",
         "address#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
         "aggregate%array_trimmed%2#0",
-        "amounts#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "address#0",
         "aggregate%array_trimmed%2#0",
         "i#0",
         "8"
       ]
     },
-    "430": {
+    "482": {
       "op": "*",
       "defined_out": [
         "address#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
         "aggregate%array_trimmed%2#0",
         "aggregate%bytes_offset%2#0",
-        "amounts#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "address#0",
         "aggregate%array_trimmed%2#0",
         "aggregate%bytes_offset%2#0"
       ]
     },
-    "431": {
+    "483": {
       "op": "extract_uint64",
       "defined_out": [
         "address#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
         "amount#0",
-        "amounts#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "address#0",
         "amount#0"
       ]
     },
-    "432": {
-      "op": "swap",
+    "484": {
+      "op": "cover 2",
       "defined_out": [
         "address#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
         "amount#0",
-        "amounts#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "address#0"
       ]
     },
-    "433": {
+    "486": {
       "op": "bytec_3 // \"allocations\"",
       "defined_out": [
         "\"allocations\"",
         "address#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
         "amount#0",
-        "amounts#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "address#0",
         "\"allocations\""
       ]
     },
-    "434": {
+    "487": {
       "op": "swap",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "\"allocations\"",
         "address#0"
       ]
     },
-    "435": {
+    "488": {
       "op": "concat",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "allocation_box#0",
         "amount#0",
-        "amounts#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0"
       ]
     },
-    "436": {
+    "489": {
       "op": "dup",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "amount#0",
-        "allocation_box#0",
-        "allocation_box#0"
-      ]
-    },
-    "437": {
-      "op": "cover 2",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "allocation_box#0",
         "amount#0",
-        "amounts#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
-        "allocation_box#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
+        "allocation_box#0",
         "allocation_box#0"
       ]
     },
-    "439": {
+    "490": {
       "op": "box_len",
       "defined_out": [
         "_%0#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
         "allocation_box#0",
         "amount#0",
-        "amounts#0",
         "i#0",
         "maybe_exists%3#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
-        "allocation_box#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
+        "allocation_box#0",
         "_%0#0",
         "maybe_exists%3#0"
       ]
     },
-    "440": {
+    "491": {
       "op": "bury 1",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
-        "allocation_box#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
+        "allocation_box#0",
         "maybe_exists%3#0"
       ]
     },
-    "442": {
-      "op": "bz add_allocations_else_body@19",
+    "493": {
+      "op": "bz add_allocations_else_body@15",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
-        "allocation_box#0",
-        "amount#0"
-      ]
-    },
-    "445": {
-      "op": "swap",
-      "stack_out": [
+        "aggregate%array_length%0#0",
         "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "amount#0",
+        "i#0",
         "allocation_box#0"
       ]
     },
-    "446": {
+    "496": {
       "op": "dup",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "allocation_box#0",
         "allocation_box#0 (copy)",
         "amount#0",
-        "amounts#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0",
         "allocation_box#0 (copy)"
       ]
     },
-    "447": {
+    "497": {
       "op": "box_get",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "aggregate%box_get%1#0",
         "allocation_box#0",
         "amount#0",
-        "amounts#0",
         "existing_allocation#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0",
         "aggregate%box_get%1#0"
       ]
     },
-    "448": {
+    "498": {
       "error": "check Box exists",
       "op": "assert // check Box exists",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0"
       ]
     },
-    "449": {
+    "499": {
       "op": "dup",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "allocation_box#0",
         "amount#0",
-        "amounts#0",
         "existing_allocation#0",
         "existing_allocation#0 (copy)",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0",
         "existing_allocation#0 (copy)"
       ]
     },
-    "450": {
+    "500": {
       "op": "intc_0 // 0",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0",
         "existing_allocation#0 (copy)",
         "0"
       ]
     },
-    "451": {
+    "501": {
       "op": "extract_uint64",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "allocation_box#0",
         "amount#0",
-        "amounts#0",
         "existing_allocation#0",
         "i#0",
-        "values%0#0"
+        "tmp%25#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0",
-        "values%0#0"
+        "tmp%25#0"
       ]
     },
-    "452": {
-      "op": "uncover 3",
+    "502": {
+      "op": "uncover 4",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0",
-        "values%0#0",
+        "tmp%25#0",
         "amount#0"
       ]
     },
-    "454": {
+    "504": {
       "op": "+",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "allocation_box#0",
-        "amounts#0",
         "existing_allocation#0",
         "i#0",
-        "tmp%25#0"
+        "tmp%26#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0",
-        "tmp%25#0"
+        "tmp%26#0"
       ]
     },
-    "455": {
+    "505": {
       "op": "itob",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "aggregate%val_as_bytes%0#0",
         "allocation_box#0",
-        "amounts#0",
         "existing_allocation#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0",
         "aggregate%val_as_bytes%0#0"
       ]
     },
-    "456": {
+    "506": {
       "op": "replace2 0",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0"
       ]
     },
-    "458": {
-      "op": "dig 10",
+    "508": {
+      "op": "dig 4",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "allocation_box#0",
-        "amounts#0",
         "existing_allocation#0",
-        "expires_at#0",
+        "expires_at#0 (copy)",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0",
-        "expires_at#0"
+        "expires_at#0 (copy)"
       ]
     },
-    "460": {
+    "510": {
       "op": "itob",
       "defined_out": [
         "addresses#0",
-        "aggregate%array_length%0#0",
         "aggregate%val_as_bytes%1#0",
         "allocation_box#0",
-        "amounts#0",
         "existing_allocation#0",
-        "expires_at#0",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0",
         "aggregate%val_as_bytes%1#0"
       ]
     },
-    "461": {
+    "511": {
       "op": "replace2 8",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "existing_allocation#0"
       ]
     },
-    "463": {
+    "513": {
       "op": "box_put",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0"
       ]
     },
-    "464": {
-      "block": "add_allocations_after_if_else@20",
+    "514": {
+      "block": "add_allocations_after_if_else@16",
       "stack_in": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
-      ],
-      "op": "dig 6",
-      "defined_out": [
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "i#0"
       ],
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
-      ]
-    },
-    "466": {
       "op": "intc_1 // 1",
       "defined_out": [
         "1",
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "i#0",
         "1"
       ]
     },
-    "467": {
+    "515": {
       "op": "+",
-      "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
-        "required_funding#0",
-        "j#0",
-        "i#0"
-      ]
-    },
-    "468": {
-      "op": "bury 7",
       "defined_out": [
         "i#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0"
       ]
     },
-    "470": {
-      "op": "b add_allocations_for_header@16"
+    "516": {
+      "op": "b add_allocations_for_header@12"
     },
-    "473": {
-      "block": "add_allocations_else_body@19",
+    "519": {
+      "block": "add_allocations_else_body@15",
       "stack_in": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
-        "allocation_box#0",
-        "amount#0"
-      ],
-      "op": "swap",
-      "defined_out": [
-        "allocation_box#0"
-      ],
-      "stack_out": [
+        "aggregate%array_length%0#0",
         "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
-        "addresses#0",
-        "aggregate%array_length%0#0",
         "amounts#0",
-        "required_funding#0",
-        "j#0",
         "amount#0",
+        "i#0",
         "allocation_box#0"
-      ]
-    },
-    "474": {
+      ],
       "op": "dup",
       "defined_out": [
         "allocation_box#0",
         "allocation_box#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0",
         "allocation_box#0 (copy)"
       ]
     },
-    "475": {
-      "op": "pushint 16 // 16",
+    "520": {
+      "op": "pushint 16",
       "defined_out": [
         "16",
         "allocation_box#0",
         "allocation_box#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0",
         "allocation_box#0 (copy)",
         "16"
       ]
     },
-    "477": {
+    "522": {
       "op": "box_create",
       "defined_out": [
         "allocation_box#0",
-        "tmp%26#0"
+        "tmp%27#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0",
-        "tmp%26#0"
+        "tmp%27#0"
       ]
     },
-    "478": {
+    "523": {
       "op": "assert",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
         "amount#0",
+        "i#0",
         "allocation_box#0"
       ]
     },
-    "479": {
-      "op": "swap",
+    "524": {
+      "op": "uncover 2",
       "defined_out": [
         "allocation_box#0",
         "amount#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "amount#0"
       ]
     },
-    "480": {
+    "526": {
       "op": "itob",
       "defined_out": [
         "aggregate%val_as_bytes%2#0",
         "allocation_box#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "aggregate%val_as_bytes%2#0"
       ]
     },
-    "481": {
-      "op": "dig 10",
+    "527": {
+      "op": "dig 4",
       "defined_out": [
         "aggregate%val_as_bytes%2#0",
         "allocation_box#0",
-        "expires_at#0"
+        "expires_at#0 (copy)"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "aggregate%val_as_bytes%2#0",
-        "expires_at#0"
+        "expires_at#0 (copy)"
       ]
     },
-    "483": {
+    "529": {
       "op": "itob",
       "defined_out": [
         "aggregate%val_as_bytes%2#0",
         "aggregate%val_as_bytes%3#0",
-        "allocation_box#0",
-        "expires_at#0"
+        "allocation_box#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "aggregate%val_as_bytes%2#0",
         "aggregate%val_as_bytes%3#0"
       ]
     },
-    "484": {
+    "530": {
       "op": "concat",
       "defined_out": [
         "aggregate%head%1#0",
-        "allocation_box#0",
-        "expires_at#0"
+        "allocation_box#0"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "allocation_box#0",
         "aggregate%head%1#0"
       ]
     },
-    "485": {
+    "531": {
       "op": "box_put",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0"
       ]
     },
-    "486": {
-      "op": "b add_allocations_after_if_else@20"
+    "532": {
+      "op": "b add_allocations_after_if_else@16"
     },
-    "489": {
-      "block": "add_allocations_after_for@22",
+    "535": {
+      "block": "add_allocations_after_for@18",
       "stack_in": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0"
       ],
       "op": "intc_1 // 1",
       "defined_out": [
         "1"
       ],
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0",
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0",
         "1"
       ]
     },
-    "490": {
+    "536": {
       "op": "return",
       "stack_out": [
-        "expires_at#0",
-        "funded_amount#0",
-        "i#0",
-        "tmp%10#0",
+        "funding#0",
         "addresses#0",
-        "aggregate%array_length%0#0",
-        "amounts#0",
         "required_funding#0",
-        "j#0"
+        "aggregate%array_length%0#0",
+        "expires_at#0",
+        "amounts#0",
+        "i#0"
       ]
     },
-    "491": {
+    "537": {
+      "block": "add_allocations_bool_false@10",
+      "stack_in": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0"
+      ],
+      "op": "intc_0 // 0",
+      "defined_out": [
+        "and_result%0#0"
+      ],
+      "stack_out": [
+        "funding#0",
+        "addresses#0",
+        "required_funding#0",
+        "aggregate%array_length%0#0",
+        "amounts#0",
+        "and_result%0#0"
+      ]
+    },
+    "538": {
+      "op": "b add_allocations_bool_merge@11"
+    },
+    "541": {
       "subroutine": "contract.contract.Rewards.claim[routing]",
       "params": {},
       "block": "claim",
@@ -4321,7 +3922,7 @@
         "sender#0"
       ]
     },
-    "493": {
+    "543": {
       "op": "bytec_3 // \"allocations\"",
       "defined_out": [
         "\"allocations\"",
@@ -4332,7 +3933,7 @@
         "\"allocations\""
       ]
     },
-    "494": {
+    "544": {
       "op": "dig 1",
       "defined_out": [
         "\"allocations\"",
@@ -4345,7 +3946,7 @@
         "sender#0 (copy)"
       ]
     },
-    "496": {
+    "546": {
       "op": "concat",
       "defined_out": [
         "allocation_box#0",
@@ -4356,7 +3957,7 @@
         "allocation_box#0"
       ]
     },
-    "497": {
+    "547": {
       "op": "dup",
       "defined_out": [
         "allocation_box#0",
@@ -4369,7 +3970,7 @@
         "allocation_box#0 (copy)"
       ]
     },
-    "498": {
+    "548": {
       "op": "box_len",
       "defined_out": [
         "_%0#0",
@@ -4384,7 +3985,7 @@
         "maybe_exists%0#0"
       ]
     },
-    "499": {
+    "549": {
       "op": "bury 1",
       "stack_out": [
         "sender#0",
@@ -4392,7 +3993,7 @@
         "maybe_exists%0#0"
       ]
     },
-    "501": {
+    "551": {
       "error": "Sender has no allocation",
       "op": "assert // Sender has no allocation",
       "stack_out": [
@@ -4400,7 +4001,7 @@
         "allocation_box#0"
       ]
     },
-    "502": {
+    "552": {
       "op": "dup",
       "stack_out": [
         "sender#0",
@@ -4408,7 +4009,7 @@
         "allocation_box#0 (copy)"
       ]
     },
-    "503": {
+    "553": {
       "op": "box_get",
       "defined_out": [
         "aggregate%box_get%1#0",
@@ -4423,7 +4024,7 @@
         "aggregate%box_get%1#0"
       ]
     },
-    "504": {
+    "554": {
       "op": "pop",
       "stack_out": [
         "sender#0",
@@ -4431,7 +4032,7 @@
         "allocation#0"
       ]
     },
-    "505": {
+    "555": {
       "op": "global LatestTimestamp",
       "defined_out": [
         "allocation#0",
@@ -4446,7 +4047,7 @@
         "tmp%1#0"
       ]
     },
-    "507": {
+    "557": {
       "op": "dig 1",
       "defined_out": [
         "allocation#0",
@@ -4463,7 +4064,7 @@
         "allocation#0 (copy)"
       ]
     },
-    "509": {
+    "559": {
       "op": "intc_2 // 8",
       "defined_out": [
         "8",
@@ -4482,39 +4083,39 @@
         "8"
       ]
     },
-    "510": {
+    "560": {
       "op": "extract_uint64",
       "defined_out": [
         "allocation#0",
         "allocation_box#0",
         "sender#0",
         "tmp%1#0",
-        "values%0#0"
+        "tmp%2#0"
       ],
       "stack_out": [
         "sender#0",
         "allocation_box#0",
         "allocation#0",
         "tmp%1#0",
-        "values%0#0"
+        "tmp%2#0"
       ]
     },
-    "511": {
+    "561": {
       "op": "<=",
       "defined_out": [
         "allocation#0",
         "allocation_box#0",
         "sender#0",
-        "tmp%2#0"
+        "tmp%3#0"
       ],
       "stack_out": [
         "sender#0",
         "allocation_box#0",
         "allocation#0",
-        "tmp%2#0"
+        "tmp%3#0"
       ]
     },
-    "512": {
+    "562": {
       "error": "Claim period has ended",
       "op": "assert // Claim period has ended",
       "stack_out": [
@@ -4523,7 +4124,7 @@
         "allocation#0"
       ]
     },
-    "513": {
+    "563": {
       "op": "intc_0 // 0",
       "defined_out": [
         "0",
@@ -4538,7 +4139,7 @@
         "0"
       ]
     },
-    "514": {
+    "564": {
       "op": "extract_uint64",
       "defined_out": [
         "allocation_box#0",
@@ -4551,7 +4152,7 @@
         "amount_to_claim#0"
       ]
     },
-    "515": {
+    "565": {
       "op": "intc_0 // 0",
       "stack_out": [
         "sender#0",
@@ -4560,7 +4161,7 @@
         "0"
       ]
     },
-    "516": {
+    "566": {
       "op": "bytec_0 // \"token_id\"",
       "defined_out": [
         "\"token_id\"",
@@ -4577,7 +4178,7 @@
         "\"token_id\""
       ]
     },
-    "517": {
+    "567": {
       "op": "app_global_get_ex",
       "defined_out": [
         "allocation_box#0",
@@ -4594,7 +4195,7 @@
         "maybe_exists%1#0"
       ]
     },
-    "518": {
+    "568": {
       "error": "check self.token_id exists",
       "op": "assert // check self.token_id exists",
       "stack_out": [
@@ -4604,7 +4205,7 @@
         "maybe_value%0#0"
       ]
     },
-    "519": {
+    "569": {
       "op": "dig 3",
       "stack_out": [
         "sender#0",
@@ -4614,7 +4215,7 @@
         "sender#0 (copy)"
       ]
     },
-    "521": {
+    "571": {
       "op": "dig 1",
       "defined_out": [
         "allocation_box#0",
@@ -4633,7 +4234,7 @@
         "maybe_value%0#0 (copy)"
       ]
     },
-    "523": {
+    "573": {
       "op": "asset_holding_get AssetBalance",
       "defined_out": [
         "allocation_box#0",
@@ -4652,7 +4253,7 @@
         "opted_in#0"
       ]
     },
-    "525": {
+    "575": {
       "op": "bury 1",
       "stack_out": [
         "sender#0",
@@ -4662,7 +4263,7 @@
         "opted_in#0"
       ]
     },
-    "527": {
+    "577": {
       "error": "Sender has not opted-in to the asset",
       "op": "assert // Sender has not opted-in to the asset",
       "stack_out": [
@@ -4672,10 +4273,10 @@
         "maybe_value%0#0"
       ]
     },
-    "528": {
+    "578": {
       "op": "itxn_begin"
     },
-    "529": {
+    "579": {
       "op": "swap",
       "stack_out": [
         "sender#0",
@@ -4684,7 +4285,7 @@
         "amount_to_claim#0"
       ]
     },
-    "530": {
+    "580": {
       "op": "itxn_field AssetAmount",
       "stack_out": [
         "sender#0",
@@ -4692,7 +4293,7 @@
         "maybe_value%0#0"
       ]
     },
-    "532": {
+    "582": {
       "op": "uncover 2",
       "stack_out": [
         "allocation_box#0",
@@ -4700,20 +4301,20 @@
         "sender#0"
       ]
     },
-    "534": {
+    "584": {
       "op": "itxn_field AssetReceiver",
       "stack_out": [
         "allocation_box#0",
         "maybe_value%0#0"
       ]
     },
-    "536": {
+    "586": {
       "op": "itxn_field XferAsset",
       "stack_out": [
         "allocation_box#0"
       ]
     },
-    "538": {
+    "588": {
       "op": "intc_3 // axfer",
       "defined_out": [
         "allocation_box#0",
@@ -4724,29 +4325,29 @@
         "axfer"
       ]
     },
-    "539": {
+    "589": {
       "op": "itxn_field TypeEnum",
       "stack_out": [
         "allocation_box#0"
       ]
     },
-    "541": {
+    "591": {
       "op": "intc_0 // 0",
       "stack_out": [
         "allocation_box#0",
         "0"
       ]
     },
-    "542": {
+    "592": {
       "op": "itxn_field Fee",
       "stack_out": [
         "allocation_box#0"
       ]
     },
-    "544": {
+    "594": {
       "op": "itxn_submit"
     },
-    "545": {
+    "595": {
       "op": "box_del",
       "defined_out": [
         "{box_del}"
@@ -4755,11 +4356,11 @@
         "{box_del}"
       ]
     },
-    "546": {
+    "596": {
       "op": "pop",
       "stack_out": []
     },
-    "547": {
+    "597": {
       "op": "intc_1 // 1",
       "defined_out": [
         "1"
@@ -4768,11 +4369,11 @@
         "1"
       ]
     },
-    "548": {
+    "598": {
       "op": "return",
       "stack_out": []
     },
-    "549": {
+    "599": {
       "subroutine": "contract.contract.Rewards.reclaim_allocation[routing]",
       "params": {},
       "block": "reclaim_allocation",
@@ -4785,7 +4386,7 @@
         "user_address#0"
       ]
     },
-    "552": {
+    "602": {
       "op": "dup",
       "defined_out": [
         "user_address#0",
@@ -4796,7 +4397,7 @@
         "user_address#0 (copy)"
       ]
     },
-    "553": {
+    "603": {
       "op": "len",
       "defined_out": [
         "len%0#0",
@@ -4807,8 +4408,8 @@
         "len%0#0"
       ]
     },
-    "554": {
-      "op": "pushint 32 // 32",
+    "604": {
+      "op": "pushint 32",
       "defined_out": [
         "32",
         "len%0#0",
@@ -4820,7 +4421,7 @@
         "32"
       ]
     },
-    "556": {
+    "606": {
       "op": "==",
       "defined_out": [
         "eq%0#0",
@@ -4831,14 +4432,14 @@
         "eq%0#0"
       ]
     },
-    "557": {
+    "607": {
       "error": "invalid number of bytes for arc4.static_array<arc4.uint8, 32>",
       "op": "assert // invalid number of bytes for arc4.static_array<arc4.uint8, 32>",
       "stack_out": [
         "user_address#0"
       ]
     },
-    "558": {
+    "608": {
       "op": "txn Sender",
       "defined_out": [
         "tmp%0#1",
@@ -4849,7 +4450,7 @@
         "tmp%0#1"
       ]
     },
-    "560": {
+    "610": {
       "op": "intc_0 // 0",
       "defined_out": [
         "0",
@@ -4862,7 +4463,7 @@
         "0"
       ]
     },
-    "561": {
+    "611": {
       "op": "bytec_1 // \"admin_address\"",
       "defined_out": [
         "\"admin_address\"",
@@ -4877,7 +4478,7 @@
         "\"admin_address\""
       ]
     },
-    "562": {
+    "612": {
       "op": "app_global_get_ex",
       "defined_out": [
         "maybe_exists%0#0",
@@ -4892,7 +4493,7 @@
         "maybe_exists%0#0"
       ]
     },
-    "563": {
+    "613": {
       "error": "check self.admin_address exists",
       "op": "assert // check self.admin_address exists",
       "stack_out": [
@@ -4901,7 +4502,7 @@
         "maybe_value%0#0"
       ]
     },
-    "564": {
+    "614": {
       "op": "swap",
       "stack_out": [
         "user_address#0",
@@ -4909,7 +4510,7 @@
         "tmp%0#1"
       ]
     },
-    "565": {
+    "615": {
       "op": "dig 1",
       "defined_out": [
         "maybe_value%0#0",
@@ -4924,7 +4525,7 @@
         "maybe_value%0#0 (copy)"
       ]
     },
-    "567": {
+    "617": {
       "op": "==",
       "defined_out": [
         "maybe_value%0#0",
@@ -4937,7 +4538,7 @@
         "tmp%1#1"
       ]
     },
-    "568": {
+    "618": {
       "error": "Sender is not the admin",
       "op": "assert // Sender is not the admin",
       "stack_out": [
@@ -4945,7 +4546,7 @@
         "maybe_value%0#0"
       ]
     },
-    "569": {
+    "619": {
       "op": "bytec_3 // \"allocations\"",
       "defined_out": [
         "\"allocations\"",
@@ -4958,7 +4559,7 @@
         "\"allocations\""
       ]
     },
-    "570": {
+    "620": {
       "op": "uncover 2",
       "stack_out": [
         "maybe_value%0#0",
@@ -4966,7 +4567,7 @@
         "user_address#0"
       ]
     },
-    "572": {
+    "622": {
       "op": "concat",
       "defined_out": [
         "allocation_box#0",
@@ -4977,7 +4578,7 @@
         "allocation_box#0"
       ]
     },
-    "573": {
+    "623": {
       "op": "dup",
       "defined_out": [
         "allocation_box#0",
@@ -4990,7 +4591,7 @@
         "allocation_box#0 (copy)"
       ]
     },
-    "574": {
+    "624": {
       "op": "box_len",
       "defined_out": [
         "_%0#0",
@@ -5005,7 +4606,7 @@
         "maybe_exists%1#0"
       ]
     },
-    "575": {
+    "625": {
       "op": "bury 1",
       "stack_out": [
         "maybe_value%0#0",
@@ -5013,7 +4614,7 @@
         "maybe_exists%1#0"
       ]
     },
-    "577": {
+    "627": {
       "error": "User has no allocation",
       "op": "assert // User has no allocation",
       "stack_out": [
@@ -5021,7 +4622,7 @@
         "allocation_box#0"
       ]
     },
-    "578": {
+    "628": {
       "op": "dup",
       "stack_out": [
         "maybe_value%0#0",
@@ -5029,7 +4630,7 @@
         "allocation_box#0 (copy)"
       ]
     },
-    "579": {
+    "629": {
       "op": "box_get",
       "defined_out": [
         "aggregate%box_get%1#0",
@@ -5044,7 +4645,7 @@
         "aggregate%box_get%1#0"
       ]
     },
-    "580": {
+    "630": {
       "op": "pop",
       "stack_out": [
         "maybe_value%0#0",
@@ -5052,7 +4653,7 @@
         "allocation#0"
       ]
     },
-    "581": {
+    "631": {
       "op": "global LatestTimestamp",
       "defined_out": [
         "allocation#0",
@@ -5067,7 +4668,7 @@
         "tmp%2#0"
       ]
     },
-    "583": {
+    "633": {
       "op": "dig 1",
       "defined_out": [
         "allocation#0",
@@ -5084,7 +4685,7 @@
         "allocation#0 (copy)"
       ]
     },
-    "585": {
+    "635": {
       "op": "intc_2 // 8",
       "defined_out": [
         "8",
@@ -5103,39 +4704,39 @@
         "8"
       ]
     },
-    "586": {
+    "636": {
       "op": "extract_uint64",
       "defined_out": [
         "allocation#0",
         "allocation_box#0",
         "maybe_value%0#0",
         "tmp%2#0",
-        "values%0#0"
+        "tmp%3#0"
       ],
       "stack_out": [
         "maybe_value%0#0",
         "allocation_box#0",
         "allocation#0",
         "tmp%2#0",
-        "values%0#0"
+        "tmp%3#0"
       ]
     },
-    "587": {
+    "637": {
       "op": ">",
       "defined_out": [
         "allocation#0",
         "allocation_box#0",
         "maybe_value%0#0",
-        "tmp%3#0"
+        "tmp%4#0"
       ],
       "stack_out": [
         "maybe_value%0#0",
         "allocation_box#0",
         "allocation#0",
-        "tmp%3#0"
+        "tmp%4#0"
       ]
     },
-    "588": {
+    "638": {
       "error": "Claim period has not ended for this user",
       "op": "assert // Claim period has not ended for this user",
       "stack_out": [
@@ -5144,10 +4745,10 @@
         "allocation#0"
       ]
     },
-    "589": {
+    "639": {
       "op": "itxn_begin"
     },
-    "590": {
+    "640": {
       "op": "intc_0 // 0",
       "stack_out": [
         "maybe_value%0#0",
@@ -5156,7 +4757,7 @@
         "0"
       ]
     },
-    "591": {
+    "641": {
       "op": "bytec_0 // \"token_id\"",
       "defined_out": [
         "\"token_id\"",
@@ -5173,7 +4774,7 @@
         "\"token_id\""
       ]
     },
-    "592": {
+    "642": {
       "op": "app_global_get_ex",
       "defined_out": [
         "allocation#0",
@@ -5190,7 +4791,7 @@
         "maybe_exists%2#0"
       ]
     },
-    "593": {
+    "643": {
       "error": "check self.token_id exists",
       "op": "assert // check self.token_id exists",
       "stack_out": [
@@ -5200,7 +4801,7 @@
         "maybe_value%1#0"
       ]
     },
-    "594": {
+    "644": {
       "op": "swap",
       "stack_out": [
         "maybe_value%0#0",
@@ -5209,7 +4810,7 @@
         "allocation#0"
       ]
     },
-    "595": {
+    "645": {
       "op": "intc_0 // 0",
       "stack_out": [
         "maybe_value%0#0",
@@ -5219,22 +4820,22 @@
         "0"
       ]
     },
-    "596": {
+    "646": {
       "op": "extract_uint64",
       "defined_out": [
         "allocation_box#0",
         "maybe_value%0#0",
         "maybe_value%1#0",
-        "values%1#0"
+        "tmp%5#0"
       ],
       "stack_out": [
         "maybe_value%0#0",
         "allocation_box#0",
         "maybe_value%1#0",
-        "values%1#0"
+        "tmp%5#0"
       ]
     },
-    "597": {
+    "647": {
       "op": "itxn_field AssetAmount",
       "stack_out": [
         "maybe_value%0#0",
@@ -5242,7 +4843,7 @@
         "maybe_value%1#0"
       ]
     },
-    "599": {
+    "649": {
       "op": "uncover 2",
       "stack_out": [
         "allocation_box#0",
@@ -5250,20 +4851,20 @@
         "maybe_value%0#0"
       ]
     },
-    "601": {
+    "651": {
       "op": "itxn_field AssetReceiver",
       "stack_out": [
         "allocation_box#0",
         "maybe_value%1#0"
       ]
     },
-    "603": {
+    "653": {
       "op": "itxn_field XferAsset",
       "stack_out": [
         "allocation_box#0"
       ]
     },
-    "605": {
+    "655": {
       "op": "intc_3 // axfer",
       "defined_out": [
         "allocation_box#0",
@@ -5274,29 +4875,29 @@
         "axfer"
       ]
     },
-    "606": {
+    "656": {
       "op": "itxn_field TypeEnum",
       "stack_out": [
         "allocation_box#0"
       ]
     },
-    "608": {
+    "658": {
       "op": "intc_0 // 0",
       "stack_out": [
         "allocation_box#0",
         "0"
       ]
     },
-    "609": {
+    "659": {
       "op": "itxn_field Fee",
       "stack_out": [
         "allocation_box#0"
       ]
     },
-    "611": {
+    "661": {
       "op": "itxn_submit"
     },
-    "612": {
+    "662": {
       "op": "box_del",
       "defined_out": [
         "{box_del}"
@@ -5305,11 +4906,11 @@
         "{box_del}"
       ]
     },
-    "613": {
+    "663": {
       "op": "pop",
       "stack_out": []
     },
-    "614": {
+    "664": {
       "op": "intc_1 // 1",
       "defined_out": [
         "1"
@@ -5318,7 +4919,7 @@
         "1"
       ]
     },
-    "615": {
+    "665": {
       "op": "return",
       "stack_out": []
     }

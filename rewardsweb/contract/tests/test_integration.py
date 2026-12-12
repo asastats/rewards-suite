@@ -25,7 +25,11 @@ from algosdk.atomic_transaction_composer import (
     TransactionWithSigner,
 )
 from algosdk.error import AlgodHTTPError
-from algosdk.transaction import AssetCreateTxn
+from algosdk.transaction import (
+    ApplicationDeleteTxn,
+    AssetCreateTxn,
+    wait_for_confirmation,
+)
 from dotenv import load_dotenv
 
 from contract.helpers import compile_program
@@ -1468,3 +1472,232 @@ class TestContractMultipleUsers(BaseTestContract):
                 )
             )
             assert user_asset_info["asset-holding"]["amount"] == amounts[i]
+
+
+class TestContractFundingPosition(BaseTestContract):
+    """The funding transfer must be the transaction right before the call (R2)."""
+
+    name = "position"
+
+    @pytest.fixture
+    def other_account(self, algorand_client: AlgorandClient) -> SigningAccount:
+        return algorand_client.account.from_environment(
+            "OTHER_ACCOUNT" + "_" + self.name.upper(),
+            fund_with=AlgoAmount(algo=10),
+        )
+
+    def _transfer(self, asset_creator_account, token_id, amount):
+        return AssetTransferParams(
+            sender=asset_creator_account.address,
+            asset_id=token_id,
+            receiver=self.rewards_client.app_address,
+            amount=amount,
+            signer=asset_creator_account.signer,
+        )
+
+    def _call(self, admin_account, user_account, amount, note=b""):
+        return self.rewards_client.params.call(
+            AppClientMethodCallParams(
+                method="add_allocations",
+                args=[[user_account.address], [amount]],
+                sender=admin_account.address,
+                signer=admin_account.signer,
+                box_references=[user_account.address.encode()],
+                static_fee=AlgoAmount(micro_algo=2000),
+                note=note,
+            )
+        )
+
+    def test_contract_rewards_two_calls_cannot_share_one_funding(
+        self,
+        admin_account: SigningAccount,
+        asset_creator_account: SigningAccount,
+        token_id: int,
+        user_account: SigningAccount,
+        other_account: SigningAccount,
+    ) -> None:
+        amount = 1_000_000
+        with pytest.raises(LogicError, match="Incorrect ASA funding"):
+            (
+                self.rewards_client.algorand.new_group()
+                .add_asset_transfer(
+                    self._transfer(asset_creator_account, token_id, amount)
+                )
+                .add_app_call_method_call(
+                    self._call(admin_account, user_account, amount)
+                )
+                .add_app_call_method_call(
+                    self._call(admin_account, other_account, amount, note=b"2")
+                )
+                .send(SendParams(cover_app_call_inner_transaction_fees=True))
+            )
+
+    def test_contract_rewards_funding_must_be_right_before_the_call(
+        self,
+        admin_account: SigningAccount,
+        asset_creator_account: SigningAccount,
+        token_id: int,
+        user_account: SigningAccount,
+    ) -> None:
+        amount = 1_000_000
+        with pytest.raises(LogicError, match="Incorrect ASA funding"):
+            (
+                self.rewards_client.algorand.new_group()
+                .add_asset_transfer(
+                    self._transfer(asset_creator_account, token_id, amount)
+                )
+                .add_payment(
+                    PaymentParams(
+                        sender=admin_account.address,
+                        receiver=admin_account.address,
+                        amount=AlgoAmount(micro_algo=0),
+                        signer=admin_account.signer,
+                    )
+                )
+                .add_app_call_method_call(
+                    self._call(admin_account, user_account, amount)
+                )
+                .send(SendParams(cover_app_call_inner_transaction_fees=True))
+            )
+
+    def test_contract_rewards_funding_after_the_call_fails(
+        self,
+        admin_account: SigningAccount,
+        asset_creator_account: SigningAccount,
+        token_id: int,
+        user_account: SigningAccount,
+    ) -> None:
+        amount = 1_000_000
+        with pytest.raises(LogicError, match="Missing funding transaction in group"):
+            (
+                self.rewards_client.algorand.new_group()
+                .add_app_call_method_call(
+                    self._call(admin_account, user_account, amount)
+                )
+                .add_asset_transfer(
+                    self._transfer(asset_creator_account, token_id, amount)
+                )
+                .send(SendParams(cover_app_call_inner_transaction_fees=True))
+            )
+
+
+class TestContractDelete(BaseTestContract):
+    """Deleting the app (R1): refused while allocations remain, then sweeps."""
+
+    name = "delete"
+
+    def _delete(self, admin_account, token_id):
+        algod = self.rewards_client.algorand.client.algod
+        sp = algod.suggested_params()
+        sp.flat_fee = True
+        sp.fee = 3000
+        txn = ApplicationDeleteTxn(
+            admin_account.address,
+            sp,
+            self.rewards_client.app_id,
+            foreign_assets=[token_id],
+        )
+        txid = algod.send_transaction(txn.sign(admin_account.private_key))
+        wait_for_confirmation(algod, txid, 5)
+
+    def _allocate(self, admin_account, asset_creator_account, token_id, user, amount):
+        (
+            self.rewards_client.algorand.new_group()
+            .add_asset_transfer(
+                AssetTransferParams(
+                    sender=asset_creator_account.address,
+                    asset_id=token_id,
+                    receiver=self.rewards_client.app_address,
+                    amount=amount,
+                    signer=asset_creator_account.signer,
+                )
+            )
+            .add_app_call_method_call(
+                self.rewards_client.params.call(
+                    AppClientMethodCallParams(
+                        method="add_allocations",
+                        args=[[user.address], [amount]],
+                        sender=admin_account.address,
+                        signer=admin_account.signer,
+                        box_references=[user.address.encode()],
+                        static_fee=AlgoAmount(micro_algo=2000),
+                    )
+                )
+            )
+            .send(SendParams(cover_app_call_inner_transaction_fees=True))
+        )
+
+    def _opt_in(self, account, token_id):
+        self.rewards_client.algorand.send.asset_opt_in(
+            AssetTransferParams(
+                sender=account.address,
+                asset_id=token_id,
+                amount=0,
+                receiver=account.address,
+                signer=account.signer,
+            )
+        )
+
+    def test_contract_rewards_delete_refused_while_allocations_remain(
+        self,
+        admin_account: SigningAccount,
+        asset_creator_account: SigningAccount,
+        token_id: int,
+        user_account: SigningAccount,
+    ) -> None:
+        self._opt_in(admin_account, token_id)
+        self._allocate(
+            admin_account, asset_creator_account, token_id, user_account, 100
+        )
+        # "Allocations remain": algod reports only the failed assert
+        with pytest.raises(AlgodHTTPError, match="assert failed"):
+            self._delete(admin_account, token_id)
+        algod = self.rewards_client.algorand.client.algod
+        assert algod.application_info(self.rewards_client.app_id)["id"]
+
+    def test_contract_rewards_delete_sweeps_token_and_algo_to_admin(
+        self,
+        admin_account: SigningAccount,
+        asset_creator_account: SigningAccount,
+        token_id: int,
+        user_account: SigningAccount,
+    ) -> None:
+        algod = self.rewards_client.algorand.client.algod
+        self._opt_in(admin_account, token_id)
+        self._opt_in(user_account, token_id)
+        self._allocate(
+            admin_account, asset_creator_account, token_id, user_account, 100
+        )
+        self.rewards_client.send.call(
+            AppClientMethodCallParams(
+                method="claim",
+                sender=user_account.address,
+                signer=user_account.signer,
+                box_references=[user_account.address.encode()],
+                static_fee=AlgoAmount(micro_algo=2000),
+                asset_references=[token_id],
+            )
+        )
+        # a stray transfer straight to the app, outside any allocation
+        _make_transfer(
+            asset_creator_account, self.rewards_client.app_address, token_id, 7
+        )
+        admin_tokens = algod.account_asset_info(admin_account.address, token_id)[
+            "asset-holding"
+        ]["amount"]
+        app_algo = algod.account_info(self.rewards_client.app_address)["amount"]
+        admin_algo = algod.account_info(admin_account.address)["amount"]
+
+        self._delete(admin_account, token_id)
+
+        assert (
+            algod.account_asset_info(admin_account.address, token_id)["asset-holding"][
+                "amount"
+            ]
+            == admin_tokens + 7
+        )
+        assert algod.account_info(self.rewards_client.app_address)["amount"] == 0
+        assert (
+            algod.account_info(admin_account.address)["amount"]
+            == admin_algo + app_algo - 3000
+        )
