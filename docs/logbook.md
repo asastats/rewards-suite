@@ -447,3 +447,26 @@ harmless, a missing one makes the inner transfer fail). The opt-in pays the
 
 claimRewards used to return txIDs[0], the opt-in's id, which the claim-successful
 notification stored. It now returns the last id, the claim call itself.
+
+## rewardsweb/frontend/package.json, rewardsweb/core/package-lock.json: Dependabot alerts (2026-12-12)
+
+50 open alerts, all npm: 45 in development scope (jest, vite, typedoc and their
+trees), 5 runtime (ws, decode-uri-component, uuid, all inside the wallet
+libraries). `npm audit fix` (no --force) in core/ and frontend/ cleared most.
+Then vite pinned 8.0.16 -> 8.1.7 (the 8.0.0-8.1.5 range), and ws 7.5.3 under
+@walletconnect/socket-transport (Defly's WalletConnect v1) overridden to 7.5.15,
+same major. Vite 8.1 renamed the lazy chunks and added a rolldown-runtime
+chunk; bundle.js imports it relatively like main.esm, all referenced chunks
+checked present. Jest 208 (frontend) and 59 (core) pass, 100%.
+
+Left on purpose:
+- decode-uri-component 0.2.2 (query-string 6 under @walletconnect/utils 1.8):
+  the patched 0.5.x is ESM-only with a default export, and query-string calls
+  `require('decode-uri-component')(...)`, so an override would break Defly
+  connect. The input is WalletConnect URIs in the user's own browser.
+- uuid 9.0.1 (Kibisis's avm-web-provider): the bug needs v3/v5/v6 with a
+  `buf` argument; the provider calls only `v4()`.
+- glob and minimatch under jest 29: fixed only by jest 30; test tooling, never
+  given untrusted patterns.
+- elliptic (crypto-browserify via vite-plugin-node-polyfills): npm reports no
+  patched version at all; not among Dependabot's alerts.
