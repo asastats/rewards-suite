@@ -95,6 +95,13 @@
 
   <!-- Allocations Table -->
   {% if allocations %}
+  {% if not use_admin_account %}
+  <div class="stat-card">
+    <h3 class="font-semibold mb-3"><i class="fas fa-wallet mr-2"></i>Admin wallet</h3>
+    {% include "account/snippets/algorand_connect.html" with method="Admin" %}
+  </div>
+  {% endif %}
+
   <div id="add-allocations-container">
       {% csrf_token %}
       {% partial allocations_table_partial %}

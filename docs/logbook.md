@@ -413,3 +413,24 @@ network switch), for /v2/transactions/params. connect-src now allows
 https://*.4160.nodely.dev. A grep of every built chunk (static/js and
 static/assets) for https/wss hosts found no other fetch target that the policy
 still blocks; the rest are links, store pages and Defly's sound file.
+
+## core/templates/account/snippets/algorand_connect.html, rewards admin pages (2026-12-12)
+
+The login/link wallet cards showed every button at once (Connect, Disconnect,
+Send Tx, Auth, Set Active) in a grid until the bundle hid them, and "Send Tx"
+was a leftover test: a real 0-ALGO self-payment, reported only in the console.
+Rebuilt after the ASA Stats website's wallet cards (frontend
+website/templates/snippets/wallet_cards.html): Connect first; Set active,
+Disconnect and the sign-in button start hidden and appear by state; the sign-in
+button reads "Sign in" or "Link address"; Send Tx and sendTransaction removed,
+debug console.info lines dropped. The network switch became one small row.
+
+The admin pages (Add/Reclaim Allocations) sign with whichever wallet account is
+active in the browser, but had no card to connect one: on Mainnet (cold admin,
+no ADMIN_MAINNET_MNEMONIC on the server) the user signed in on the login page
+with the admin wallet, which created a plain user and a Contributor for the
+admin address (walletauth verify creates both for an unknown address), so the
+site showed a contributor, not the superuser. The admin pages now render the
+same cards with method="Admin" when the admin account is not configured:
+connect only, no sign-in button, no network switch. The admin signs in with the
+superuser account and connects the admin wallet there.

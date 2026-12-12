@@ -3,16 +3,12 @@
  */
 
 import { WalletComponent } from "./WalletComponent";
-import { AtomicTransactionComposer, isValidAddress } from "algosdk";
+import { isValidAddress } from "algosdk";
 
 // ─────────────────────────────────────────────────────────────
 // FULL Mocks for algosdk
 // ─────────────────────────────────────────────────────────────
 jest.mock("algosdk", () => ({
-  AtomicTransactionComposer: jest.fn().mockImplementation(() => ({
-    addTransaction: jest.fn(),
-    execute: jest.fn().mockResolvedValue({ confirmedRound: 999, txIDs: ["TX123"] }),
-  })),
   makePaymentTxnWithSuggestedParamsFromObject: jest.fn(() => ({ txnMock: true })),
   encodeUnsignedTransaction: jest.fn(() => new Uint8Array([1, 2, 3])),
   isValidAddress: jest.fn(() => true),
@@ -66,7 +62,6 @@ function setupDOM() {
       <button id="disconnect-button-testwallet"></button>
       <button id="set-active-button-testwallet"></button>
       <button id="auth-button-testwallet"></button>
-      <button id="transaction-button-testwallet"></button>
       <select></select>
     </div>
   `;
@@ -163,31 +158,6 @@ describe("WalletComponent interaction", () => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// sendTransaction tests
-// ─────────────────────────────────────────────────────────────
-describe("WalletComponent transactions", () => {
-  it("sends transaction successfully", async () => {
-    mockWallet.activeAccount = { address: "OK_ADDRESS" };
-    await component.sendTransaction();
-
-    expect(AtomicTransactionComposer).toHaveBeenCalled();
-  });
-
-  it("handles invalid address (branch: !isValidAddress)", async () => {
-    (isValidAddress as jest.Mock).mockReturnValue(false);
-
-    console.error = jest.fn();
-    mockWallet.activeAccount = { address: "INVALID" };
-
-    await component.sendTransaction();
-    expect(console.error).toHaveBeenCalled();
-  });
-
-
-
-});
-
-// ─────────────────────────────────────────────────────────────
 // auth tests
 // ─────────────────────────────────────────────────────────────
 describe("WalletComponent authentication flow", () => {
@@ -268,27 +238,15 @@ describe("WalletComponent authentication flow", () => {
     expect(alert.textContent).toContain("BAD");
   });
 
-  it("throws when activeAddress is missing OR invalid", async () => {
+  it("auth refuses an invalid active address", async () => {
     console.error = jest.fn();
-
-    // Case #1: no active account
-    mockWallet.activeAccount = null;
-    await component.sendTransaction();
-
-    expect(console.error).toHaveBeenCalledWith(
-      "[App] Error signing transaction:",
-      expect.any(Error)
-    );
-
-    // Case #2: invalid address format
     mockWallet.activeAccount = { address: "BADFORMAT" };
     (isValidAddress as jest.Mock).mockReturnValueOnce(false);
 
-    await component.sendTransaction();
+    await component.auth();
 
-    expect(console.error).toHaveBeenCalled();
     expect((console.error as jest.Mock).mock.calls.at(-1)[1].message)
-      .toContain("Invalid address format");
+      .toContain("Invalid or missing address: BADFORMAT");
   });
 
 });
@@ -310,37 +268,6 @@ describe("Additional render test", () => {
     mockWallet._cb(mockWallet);
 
     expect(root.querySelector("h4 .badge")).toBeNull();
-  });
-
-  // -----------------------------------------------------------------------------
-  // sendTransaction: no active address
-  // -----------------------------------------------------------------------------
-  it("sendTransaction throws when there is no active account", async () => {
-    console.error = jest.fn();
-    mockWallet.activeAccount = null; // ← force missing account
-
-    await component.sendTransaction();
-
-    expect(console.error).toHaveBeenCalledWith(
-      "[App] Error signing transaction:",
-      expect.any(Error)
-    );
-  });
-
-  // -----------------------------------------------------------------------------
-  // sendTransaction: invalid address
-  // -----------------------------------------------------------------------------
-  it("sendTransaction throws when address format is invalid", async () => {
-    console.error = jest.fn();
-    (isValidAddress as jest.Mock).mockReturnValue(false);
-
-    mockWallet.activeAccount = { address: "BADADDR" };
-
-    await component.sendTransaction();
-
-    expect(console.error).toHaveBeenCalled();
-    expect((console.error as jest.Mock).mock.calls[0][1].message)
-      .toContain("Invalid address format");
   });
 
   // -----------------------------------------------------------------------------
@@ -401,16 +328,6 @@ describe("Additional render test", () => {
   });
 
   // -----------------------------------------------------------------------------
-  // Click routing: transaction-button triggers sendTransaction()
-  // -----------------------------------------------------------------------------
-  it("clicking transaction-button triggers sendTransaction()", () => {
-    const spy = jest.spyOn(component, "sendTransaction");
-    const btn = root.querySelector(`#transaction-button-testwallet`)!;
-    btn.click();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  // -----------------------------------------------------------------------------
   // Click routing: auth-button triggers auth()
   // -----------------------------------------------------------------------------
   it("clicking auth-button triggers auth()", () => {
@@ -451,7 +368,6 @@ describe('WalletComponent line 152 coverage', () => {
       <button id="disconnect-button-testwallet"></button>
       <button id="set-active-button-testwallet"></button>
       <button id="auth-button-testwallet"></button>
-      <button id="transaction-button-testwallet"></button>
       <select></select>
       <h4></h4>
     `;
@@ -486,6 +402,41 @@ describe('WalletComponent line 152 coverage', () => {
 // ─────────────────────────────────────────────────────────────
 // cleanup
 // ─────────────────────────────────────────────────────────────
+describe("Admin card (connect only)", () => {
+  it("renders without a sign-in button, heading or account list", () => {
+    const adminCard = document.createElement("div");
+    adminCard.innerHTML = `
+      <button id="connect-button-testwallet"></button>
+      <button id="disconnect-button-testwallet"></button>
+      <button id="set-active-button-testwallet"></button>
+    `;
+    const adminWallet = { ...mockWallet, isConnected: true, isActive: true };
+    const adminComponent = new WalletComponent(adminWallet, mockManager);
+    adminComponent.bind(adminCard);
+
+    expect(adminCard.querySelector<HTMLButtonElement>("#connect-button-testwallet")!.style.display).toBe("none");
+    expect(adminCard.querySelector<HTMLButtonElement>("#disconnect-button-testwallet")!.style.display).toBe("block");
+    expect(adminCard.querySelector<HTMLButtonElement>("#set-active-button-testwallet")!.style.display).toBe("none");
+    adminComponent.destroy();
+  });
+
+  it("a connected card shows the sign-in button only when active", () => {
+    mockWallet.isConnected = true;
+    mockWallet.isActive = false;
+    mockWallet.accounts = [{ address: "ADDR123456789" }];
+    mockWallet._cb(mockWallet);
+    const auth = root.querySelector<HTMLButtonElement>("#auth-button-testwallet")!;
+    const setActive = root.querySelector<HTMLButtonElement>("#set-active-button-testwallet")!;
+    expect(auth.style.display).toBe("none");
+    expect(setActive.style.display).toBe("block");
+
+    mockWallet.isActive = true;
+    mockWallet._cb(mockWallet);
+    expect(auth.style.display).toBe("block");
+    expect(setActive.style.display).toBe("none");
+  });
+});
+
 describe("WalletComponent cleanup", () => {
   it("destroy unsubscribes events", () => {
     component.destroy();

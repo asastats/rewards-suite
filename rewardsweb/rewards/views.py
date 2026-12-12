@@ -21,6 +21,7 @@ from rewards.helpers import (
     added_allocations_for_addresses,
     reclaimed_allocation_for_address,
 )
+from utils.constants.core import ALGORAND_WALLETS
 
 
 class ClaimView(LoginRequiredMixin, TemplateView):
@@ -91,6 +92,7 @@ class AddAllocationsView(LoginRequiredMixin, TemplateView):
         if addresses:
             context["allocations"] = zip(addresses, amounts)
             context["use_admin_account"] = is_admin_account_configured()
+            context["wallets"] = ALGORAND_WALLETS
 
         return context
 
@@ -152,6 +154,7 @@ class ReclaimAllocationsView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context["addresses"] = reclaimable_addresses()
         context["use_admin_account"] = is_admin_account_configured()
+        context["wallets"] = ALGORAND_WALLETS
         return context
 
     def post(self, request, *args, **kwargs):

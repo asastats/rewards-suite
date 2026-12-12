@@ -70,7 +70,6 @@ class CommonAuthTests(SeleniumTestCase):
 
         hidden_ids = [
             f"disconnect-button-{wid}",
-            f"transaction-button-{wid}",
             f"auth-button-{wid}",
             f"set-active-button-{wid}",
         ]
