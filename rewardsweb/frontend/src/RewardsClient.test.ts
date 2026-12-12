@@ -182,6 +182,60 @@ describe("RewardsClient", () => {
       expect(mockExecute).toHaveBeenCalled();
     });
 
+    it("skips the opt-in when the account already holds the token", async () => {
+      (mockManager.algodClient as any).accountAssetInformation = jest
+        .fn()
+        .mockReturnValue({ do: jest.fn().mockResolvedValue({}) });
+      mockExecute.mockResolvedValueOnce({
+        confirmedRound: 123,
+        txIDs: ["claimtx"],
+      });
+
+      const txID = await rewardsClient.claimRewards();
+
+      expect(
+        (mockManager.algodClient as any).accountAssetInformation
+      ).toHaveBeenCalledWith(TEST_ADDRESS_1, 1);
+      expect(mockAddTransaction).not.toHaveBeenCalled();
+      expect(
+        algosdk.makeAssetTransferTxnWithSuggestedParamsFromObject
+      ).not.toHaveBeenCalled();
+      expect(mockAddMethodCall).toHaveBeenCalledWith(
+        expect.objectContaining({
+          suggestedParams: expect.objectContaining({ fee: BigInt(2000) }),
+        })
+      );
+      expect(txID).toBe("claimtx");
+    });
+
+    it("opts in at the minimum fee and returns the claim's id", async () => {
+      (mockManager.algodClient as any).accountAssetInformation = jest
+        .fn()
+        .mockReturnValue({
+          do: jest.fn().mockRejectedValue(new Error("account asset info not found")),
+        });
+      mockExecute.mockResolvedValueOnce({
+        confirmedRound: 123,
+        txIDs: ["optintx", "claimtx"],
+      });
+
+      const txID = await rewardsClient.claimRewards();
+
+      expect(
+        algosdk.makeAssetTransferTxnWithSuggestedParamsFromObject
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sender: TEST_ADDRESS_1,
+          receiver: TEST_ADDRESS_1,
+          amount: 0,
+          assetIndex: 1,
+          suggestedParams: expect.objectContaining({ fee: BigInt(1000) }),
+        })
+      );
+      expect(mockAddTransaction).toHaveBeenCalledTimes(1);
+      expect(txID).toBe("claimtx");
+    });
+
     it("should throw an error if no active account is selected", async () => {
       mockManager.activeAccount = null;
 

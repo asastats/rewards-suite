@@ -434,3 +434,16 @@ site showed a contributor, not the superuser. The admin pages now render the
 same cards with method="Admin" when the admin account is not configured:
 connect only, no sign-in button, no network switch. The admin signs in with the
 superuser account and connects the admin wallet there.
+
+## rewardsweb/frontend/src/RewardsClient.ts: claim opt-in only when needed (2026-12-12)
+
+The first Mainnet claim (round 67821226, group V1mbRnyj...) came from an
+account that already held ASASTATS, yet the group carried a 0-amount self
+opt-in, and that opt-in used the claim's 2000 microALGO fee. claimRewards now
+asks algod `accountAssetInformation` first and adds the opt-in only when the
+lookup fails (any failure counts as "not opted in": an extra opt-in is
+harmless, a missing one makes the inner transfer fail). The opt-in pays the
+1000 minimum; the claim keeps 2000 for its inner transfer.
+
+claimRewards used to return txIDs[0], the opt-in's id, which the claim-successful
+notification stored. It now returns the last id, the claim call itself.
