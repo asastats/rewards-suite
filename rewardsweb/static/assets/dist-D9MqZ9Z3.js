@@ -1,0 +1,1 @@
+import{s as r}from"./rolldown-runtime-Bpprpzce.js";import"../js/bundle.js";import{t}from"./es5-DJ5QLPg6.js";import{f as s}from"./index-ba872692-D5Agk332.js";var p=r(t(),1);export{s as PeraWalletConnect};
