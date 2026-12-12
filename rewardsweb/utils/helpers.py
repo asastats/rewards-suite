@@ -129,9 +129,10 @@ def convert_and_clean_excel(input_file, output_file, legacy_contributions):
 
     print("Dataframe size: " + str(len(df.index)))
 
-    df1 = df.iloc[:855]  # start part
+    # data rows before 2023-12-16; adding rows above that point moves it (logbook)
+    df1 = df.iloc[:919]  # start part
     df2 = df.iloc[replacement_index:]  # Part to cut and insert
-    df3 = df.iloc[855:replacement_index]  # final part
+    df3 = df.iloc[919:replacement_index]  # final part
 
     df = pd.concat([df1, df2, df3])
     df[0] = df[0].str.strip()  # Remove leading and trailing spaces from column 0
