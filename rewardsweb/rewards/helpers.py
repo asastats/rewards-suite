@@ -2,7 +2,7 @@
 
 from django.contrib import messages
 
-from core.models import Contribution, IssueStatus
+from core.models import Contribution
 
 
 def added_allocations_for_addresses(request, addresses, txid):
@@ -23,7 +23,7 @@ def added_allocations_for_addresses(request, addresses, txid):
     """
     if txid:
         messages.success(request, f"✅ Allocation successful TXID: {str(txid)}")
-        contributions = Contribution.objects.filter(issue__status=IssueStatus.ADDRESSED)
+        contributions = Contribution.objects.pending_allocation()
         Contribution.objects.update_issue_statuses_for_addresses(
             addresses, contributions
         )

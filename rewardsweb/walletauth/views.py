@@ -302,6 +302,8 @@ class WalletVerifyAPIView(APIView):
 class AddAllocationsAPIView(APIView):
     """Provide data for adding new allocations."""
 
+    permission_classes = [IsAdminUser]
+
     def post(self, request, *args, **kwargs):
         """Return allocation data for the received address.
 
@@ -416,6 +418,8 @@ class ClaimSuccessfulAPIView(APIView):
 
 class ReclaimAllocationsAPIView(APIView):
     """Provide a list of allocations that can be reclaimed."""
+
+    permission_classes = [IsAdminUser]
 
     def post(self, request, *args, **kwargs):
         """Return reclaimable allocation data.

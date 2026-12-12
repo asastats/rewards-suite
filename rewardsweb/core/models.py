@@ -769,10 +769,16 @@ class ContributionManager(models.Manager):
         :type contributions: :class:`django.db.models.query.QuerySet`
         :return: two-tuple
         """
-        contributions = self.filter(issue__status=IssueStatus.ADDRESSED).select_related(
-            "contributor", "reward", "issue"
-        )
-        return self.addresses_and_amounts_from_contributions(contributions)
+        return self.addresses_and_amounts_from_contributions(self.pending_allocation())
+
+    def pending_allocation(self):
+        """Return contributions of addressed issues not yet allocated on chain.
+
+        :return: :class:`django.db.models.query.QuerySet`
+        """
+        return self.filter(
+            issue__status=IssueStatus.ADDRESSED, allocated=False
+        ).select_related("contributor", "reward", "issue")
 
     def assign_issue(self, issue_id, contribution_id):
         """Assign issue `issue_id` to the contribution defined by `contribution_id`.
@@ -796,23 +802,36 @@ class ContributionManager(models.Manager):
             pass
 
     def update_issue_statuses_for_addresses(self, addresses, contributions):
-        """Create collection of addresses and related amounts from `contributions`.
+        """Mark `addresses`' contributions allocated, then settle their issues.
 
-        :param addresses: colection of addresses to update issue statuses for
+        An issue becomes CLAIMABLE only when none of its payable contributions
+        is left unallocated (audit W3).
+
+        :param addresses: addresses allocated by one successful transaction
         :type addresses: list
-        :param contributions: contributions to locate issues from by addresses
+        :param contributions: contributions the allocated amounts were summed from
         :type contributions: :class:`django.db.models.query.QuerySet`
-        :var contrib: colection of addresses and related contribution ammounts
-        :type contrib: :class:`Contribution`
+        :var issue_ids: issues of the contributions just allocated
+        :type issue_ids: set
         """
+        issue_ids = set()
         for contrib in contributions:
-            if (
-                contrib.contributor.address in addresses
-                and contrib.reward.amount
-                and contrib.issue.status == IssueStatus.ADDRESSED
+            if contrib.contributor.address in addresses and not contrib.allocated:
+                contrib.allocated = True
+                contrib.save(update_fields=["allocated"])
+                issue_ids.add(contrib.issue_id)
+
+        for issue in Issue.objects.filter(
+            id__in=issue_ids, status=IssueStatus.ADDRESSED
+        ):
+            if not any(
+                is_valid_address(contrib.contributor.address) and contrib.reward.amount
+                for contrib in issue.contribution_set.filter(
+                    allocated=False
+                ).select_related("contributor", "reward")
             ):
-                contrib.issue.status = IssueStatus.CLAIMABLE
-                contrib.issue.save()
+                issue.status = IssueStatus.CLAIMABLE
+                issue.save()
 
     def user_has_claimed(self, address):
         """Archive the CLAIMABLE issues of `address`'s contributions.
@@ -852,6 +871,7 @@ class Contribution(models.Model):
     comment = models.CharField(max_length=255, blank=True, null=True)
     reply = models.CharField(max_length=255, blank=True, null=True)
     confirmed = models.BooleanField(default=False)
+    allocated = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

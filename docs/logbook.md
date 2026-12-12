@@ -305,3 +305,31 @@ The default amount was `env.get("dapp_minimum_algo", 100_000)`, but the key is
 always present, so the value was the environment string or None, which algosdk
 refuses. The first Mainnet allocation run would have crashed at its third batch.
 Now `int(... or 100_000)`, as `process_allocations` already did.
+
+### rewardsweb/walletauth/views.py `AddAllocationsAPIView`, `ReclaimAllocationsAPIView` (W5, 2026-12-12)
+Both answered anonymous POSTs: the first listed every pending address and amount,
+the second ran `reclaimable_addresses()` (one algod call per box, no throttle),
+so anyone could spend the node provider's quota. Now `IsAdminUser`, like the
+`*-successful` endpoints the same admin pages call; the frontend sends the same
+headers to all four, so the admin session passes.
+
+### rewardsweb/core/models.py `Contribution.allocated`, `update_issue_statuses_for_addresses` (W3, 2026-12-12)
+Allocation state was the issue's status alone. After a successful batch, every
+`ADDRESSED` issue with a contribution from that batch became `CLAIMABLE`, so when
+a later batch failed, the unpaid co-contributors of a shared issue were never
+selected again (only `ADDRESSED` issues are). Making the status all-or-nothing
+alone was not enough: the contract's `add_allocations` adds to an existing box,
+so a rerun would pay the contributors already allocated a second time.
+
+Now each contribution has `allocated`. A successful transaction marks the
+contributions its amounts were summed from (the same queryset, by address), and
+an issue becomes `CLAIMABLE` once no contribution with a valid address and a
+non-zero reward is left unallocated. `pending_allocation()` (ADDRESSED, not
+allocated) feeds the add-allocations page, its API and the batch run. The
+close-as-addressed path in `core/views.py` uses the same marking per batch
+instead of setting `CLAIMABLE` at the end; before, a failure there left the
+issue `ADDRESSED` with some addresses already paid, and the next run paid them again.
+
+Migration `core/0003_contribution_allocated` marks the contributions of
+`claimable` and `archived` issues allocated. A side effect: setting an issue back
+to `ADDRESSED` no longer allocates its paid contributions again.
