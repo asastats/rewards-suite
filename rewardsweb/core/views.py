@@ -545,7 +545,7 @@ class ContributorDetailView(DetailView):
     def get_queryset(self):
         """Prefetch all related data to avoid N+1 queries.
 
-        :return: QuerySet of this cycle's contributions ordered by ID in reverse
+        :return: QuerySet of this cycle's contributions, newest first, invalidated last
         :rtype: :class:`django.db.models.QuerySet`
         """
         return Contributor.objects.prefetch_related(
@@ -664,7 +664,7 @@ class CycleDetailView(DetailView):
                     "contribution_set",
                     queryset=Contribution.objects.select_related(
                         "contributor", "reward", "reward__type", "platform", "issue"
-                    ).order_by("-id"),
+                    ).order_by("invalidated", "-id"),
                     to_attr="prefetched_contributions",
                 )
             )
