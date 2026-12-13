@@ -47,12 +47,12 @@ class Cycle:
         start_date = data.get("start")
         end_date = data.get("end")
 
-        if not start_date or not end_date:
-            raise ValueError("Start and end dates are required")
+        if not start_date:
+            raise ValueError("Start date is required")
 
         try:
             self.start = datetime.fromisoformat(start_date)
-            self.end = datetime.fromisoformat(end_date)
+            self.end = datetime.fromisoformat(end_date) if end_date else None
         except (ValueError, TypeError) as e:
             raise ValueError(f"Invalid date format: {e}")
 
@@ -78,9 +78,14 @@ class Cycle:
             rewards_section = "\n\n**Contributors & Rewards:**\n\nNo contributors yet"
 
         prefix, suffix = ("current ", "s") if current else ("", "ed")
+        ending = (
+            f"and end{suffix} on {self.end.strftime('%Y-%m-%d')}"
+            if self.end
+            else "and has no end date"
+        )
         return (
             f"The {prefix}cycle #{self.id} started on {self.start.strftime('%Y-%m-%d')} "
-            f"and end{suffix} on {self.end.strftime('%Y-%m-%d')}"
+            f"{ending}"
             f"{rewards_section}\n\n"
             f"Cycle total: {self.total_rewards:,}"
         )

@@ -95,7 +95,11 @@ class CycleService:
             cycle = await api_service.fetch_current_cycle_plain()
             logger.info(f"✅ API response received: {len(str(cycle))} bytes")
 
-            result = f"The current cycle #{cycle.get('id')} ends on: {cycle.get('end')}"
+            result = (
+                f"The current cycle #{cycle.get('id')} ends on: {cycle.get('end')}"
+                if cycle.get("end")
+                else f"The current cycle #{cycle.get('id')} has no end date."
+            )
             logger.info(f"✅ End date formatted: {result}")
 
             return result

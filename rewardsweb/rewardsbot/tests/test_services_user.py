@@ -192,7 +192,7 @@ class TestServicesUser:
         # Cycle data without end date
         mock_cycle_data = {
             "id": 1,
-            "start": "2024-01-01T00:00:00",
+            "start": None,
             "end": None,  # Missing end date
             "contributor_rewards": {},
             "total_rewards": 0,
@@ -210,6 +210,47 @@ class TestServicesUser:
 
             mock_api_service.fetch_cycle_by_id_plain.assert_called_once_with(1)
             assert "First contribution cycle: Unknown" in result
+
+    @pytest.mark.asyncio
+    async def test_services_user_user_summary_open_cycle_uses_start(self, mocker):
+        """An open cycle (no end) gives the start month."""
+        mock_api_service = mocker.AsyncMock()
+
+        mock_contributions = [
+            {
+                "id": 100,
+                "cycle_id": 1,
+                "contributor_name": "unknown_date_user",
+                "type": "[F] Forum Post",
+                "level": 1,
+                "url": "https://example.com/1",
+                "reward": 500,
+                "confirmed": True,
+            }
+        ]
+        mock_api_service.fetch_user_contributions.return_value = mock_contributions
+
+        # Cycle data without end date
+        mock_cycle_data = {
+            "id": 1,
+            "start": "2024-01-01T00:00:00",
+            "end": None,  # Missing end date
+            "contributor_rewards": {},
+            "total_rewards": 0,
+        }
+        mock_api_service.fetch_cycle_by_id_plain.return_value = mock_cycle_data
+
+        with mock.patch.object(
+            Contribution,
+            "formatted_contributions",
+            return_value="[F1](https://example.com/1) 500 ✅",
+        ):
+            result = await UserService.user_summary(
+                mock_api_service, "unknown_date_user"
+            )
+
+            mock_api_service.fetch_cycle_by_id_plain.assert_called_once_with(1)
+            assert "First contribution cycle: 2024/01" in result
 
     @pytest.mark.asyncio
     async def test_services_user_user_summary_many_contributions(self, mocker):
