@@ -865,8 +865,11 @@ class ContributionManager(models.Manager):
         :type contributions: :class:`django.db.models.query.QuerySet`
         :var issue_ids: issues of the contributions just allocated
         :type issue_ids: set
+        :return: issues archived by this call
+        :rtype: list
         """
         issue_ids = set()
+        archived = []
         for contrib in contributions:
             if contrib.contributor.address in addresses and not contrib.allocated:
                 contrib.allocated = True
@@ -884,6 +887,9 @@ class ContributionManager(models.Manager):
             ):
                 issue.status = IssueStatus.ARCHIVED
                 issue.save()
+                archived.append(issue)
+
+        return archived
 
 
 class Contribution(models.Model):

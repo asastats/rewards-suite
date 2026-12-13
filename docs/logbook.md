@@ -607,3 +607,21 @@ fails, raises or has no message URL leaves the close intact and lists the URL
 in one warning toast. The first real close (#1486) still has its comment on
 GitHub, from before this change. The provider method keeps its `comment`
 argument; the view no longer passes it.
+
+## rewardsweb/rewards/helpers.py: tracker label `archived` at allocation (2026-12-13)
+
+Until now the site never changed tracker labels when it allocated: the
+database set the issue ARCHIVED (32542af) and the user swapped GitHub's
+`addressed` for `archived` by hand (`gh issue edit`), as for cycle 48. After
+#1486 was allocated (FoggyFinder, round 67848626) the user asked for this to
+happen automatically: "from now on everything should be automated".
+`update_issue_statuses_for_addresses` now returns the issues it archived and
+`added_allocations_for_addresses` passes them to `archive_tracker_labels`,
+which reads each issue's labels, drops `addressed` (any case), adds
+`archived` and keeps the rest (`set_labels` replaces the whole set). Only
+issues archived by this allocation are touched: a shared issue keeps
+`addressed` until its last payable share is allocated, the same moment the
+database archives it. A tracker failure never undoes the allocation (it is
+already on chain); it lists the issue numbers in one warning toast, to be
+swapped by hand. The labels agree with what a re-import from GitHub expects
+(`archived` -> ARCHIVED).
