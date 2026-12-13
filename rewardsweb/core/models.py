@@ -9,13 +9,15 @@ from django.db.models import (
     Exists,
     F,
     Min,
+    DecimalField,
+    ExpressionWrapper,
     OuterRef,
     Q,
     Sum,
     Value,
     When,
 )
-from django.db.models.functions import Lower
+from django.db.models.functions import Coalesce, Lower
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -23,6 +25,32 @@ from django.utils.functional import cached_property
 
 from utils.constants.core import ADDRESS_LEN, HANDLE_EXCEPTIONS
 from utils.helpers import parse_full_handle
+
+
+def counted_q(prefix=""):
+    """Return Q for contributions that count: not invalidated, issue not wontfix.
+
+    :param prefix: lookup path to the contribution, e.g. "contribution__"
+    :type prefix: str
+    :return: :class:`django.db.models.Q`
+    """
+    return Q(**{f"{prefix}invalidated": False}) & (
+        Q(**{f"{prefix}issue__isnull": True})
+        | ~Q(**{f"{prefix}issue__status": "wontfix"})
+    )
+
+
+def share_expression(prefix=""):
+    """Return the contributor's share: reward amount times percentage (a fraction).
+
+    :param prefix: lookup path to the contribution, e.g. "contribution__"
+    :type prefix: str
+    :return: :class:`django.db.models.ExpressionWrapper`
+    """
+    return ExpressionWrapper(
+        F(f"{prefix}reward__amount") * Coalesce(F(f"{prefix}percentage"), Value(1)),
+        output_field=DecimalField(max_digits=20, decimal_places=2),
+    )
 
 
 class ContributorManager(models.Manager):
@@ -189,7 +217,9 @@ class Contributor(models.Model):
         invalidated_contribs = []
 
         for contrib in all_contributions:
-            if contrib.issue is None:
+            if contrib.invalidated:
+                invalidated_contribs.append(contrib)
+            elif contrib.issue is None:
                 uncategorized_contribs.append(contrib)
             elif contrib.issue.status == IssueStatus.ADDRESSED:
                 addressed_contribs.append(contrib)
@@ -203,11 +233,11 @@ class Contributor(models.Model):
                 open_contribs.append(contrib)
 
         # Calculate totals for each category
-        open_total = sum(c.reward.amount for c in open_contribs)
-        addressed_total = sum(c.reward.amount for c in addressed_contribs)
-        claimable_total = sum(c.reward.amount for c in claimable_contribs)
-        archived_total = sum(c.reward.amount for c in archived_contribs)
-        uncategorized_total = sum(c.reward.amount for c in uncategorized_contribs)
+        open_total = sum(c.share for c in open_contribs)
+        addressed_total = sum(c.share for c in addressed_contribs)
+        claimable_total = sum(c.share for c in claimable_contribs)
+        archived_total = sum(c.share for c in archived_contribs)
+        uncategorized_total = sum(c.share for c in uncategorized_contribs)
         total_rewards = (
             open_total + addressed_total + archived_total + uncategorized_total
         )
@@ -548,13 +578,11 @@ class Cycle(models.Model):
 
         # First, calculate the total amount for each contributor considering percentages
         result = (
-            self.contribution_set.select_related("contributor")
+            self.contribution_set.filter(counted_q())
+            .select_related("contributor")
             .values("contributor__name")
             .annotate(
-                total_amount=Sum(
-                    F("reward__amount") * F("percentage") / 100.0,
-                    output_field=models.DecimalField(),
-                ),
+                total_amount=Sum(share_expression()),
                 # Use Min to get False if any contribution is not confirmed
                 all_confirmed=Min(
                     Case(
@@ -576,17 +604,16 @@ class Cycle(models.Model):
 
     @property
     def total_rewards(self):
-        """Return sum of all reward amounts for this contributor (cached).
-        Excludes contributions with WONTFIX issue status.
+        """Return the sum of shares of this cycle's counted contributions.
 
         :return: int
         """
         result = (
-            self.contribution_set.exclude(issue__status=IssueStatus.WONTFIX)
-            .aggregate(total_rewards=Sum("reward__amount"))
+            self.contribution_set.filter(counted_q())
+            .aggregate(total_rewards=Sum(share_expression()))
             .get("total_rewards")
         )
-        return result or 0
+        return int(result or 0)
 
 
 class RewardType(models.Model):
@@ -794,7 +821,7 @@ class ContributionManager(models.Manager):
             issue=OuterRef("issue"), allocated=True
         )
         return (
-            self.filter(allocated=False)
+            self.filter(allocated=False, invalidated=False)
             .filter(
                 Q(issue__status=IssueStatus.ADDRESSED)
                 | (
@@ -875,6 +902,7 @@ class Contribution(models.Model):
     reply = models.CharField(max_length=255, blank=True, null=True)
     confirmed = models.BooleanField(default=False)
     allocated = models.BooleanField(default=False)
+    invalidated = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -897,6 +925,15 @@ class Contribution(models.Model):
             + "/"
             + self.created_at.strftime("%d-%m-%y")
         )
+
+    @property
+    def share(self):
+        """Return this contribution's amount: reward amount times percentage.
+
+        :return: int
+        """
+        percentage = 1 if self.percentage is None else self.percentage
+        return int(self.reward.amount * percentage)
 
     def get_absolute_url(self):
         """Returns the URL to access a detail record for this contribution."""

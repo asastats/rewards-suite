@@ -189,7 +189,7 @@ def humanize_contributions(contributions):
             "type": c.reward.type,
             "level": c.reward.level,
             "percentage": c.percentage,
-            "reward": c.reward.amount,
+            "reward": c.share,
             "confirmed": c.confirmed,
         }
         for c in contributions

@@ -25,6 +25,7 @@ from core.models import (
     Reward,
     RewardType,
     SocialPlatform,
+    counted_q,
 )
 from utils.constants.core import CONTRIBUTIONS_TAIL_SIZE
 from utils.helpers import humanize_contributions
@@ -205,9 +206,9 @@ class ContributionsView(LocalhostAPIView):
             contributor = await sync_to_async(
                 lambda: Contributor.objects.from_handle(username)
             )()
-            queryset = Contribution.objects.filter(contributor=contributor)
+            queryset = Contribution.objects.filter(counted_q(), contributor=contributor)
         else:
-            queryset = Contribution.objects.order_by("-id")[
+            queryset = Contribution.objects.filter(counted_q()).order_by("-id")[
                 : CONTRIBUTIONS_TAIL_SIZE * 2
             ]
 
@@ -225,7 +226,9 @@ class ContributionsTailView(LocalhostAPIView):
         :return: recent contributions data response
         :rtype: :class:`rest_framework.response.Response`
         """
-        queryset = Contribution.objects.order_by("-id")[:CONTRIBUTIONS_TAIL_SIZE]
+        queryset = Contribution.objects.filter(counted_q()).order_by("-id")[
+            :CONTRIBUTIONS_TAIL_SIZE
+        ]
         return await contributions_response(queryset)
 
 
