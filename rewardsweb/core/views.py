@@ -37,10 +37,7 @@ from django.views.generic import (
 )
 from django.views.generic.detail import SingleObjectMixin
 
-from contract.network import (
-    claimable_amount_for_address,
-    process_allocations_for_contributions,
-)
+from contract.network import claimable_amount_for_address
 from contract.reporting import (
     create_transparency_report,
     fetch_app_allocations,
@@ -849,6 +846,21 @@ class IssueDetailView(DetailView):
 
         return redirect("issue_detail", pk=issue.pk)
 
+    def _reply_to_contribution(self, updater, contribution, comment):
+        """Reply with `comment` to the message `contribution` came from.
+
+        :return: Boolean
+        """
+        if not contribution.url:
+            return False
+
+        try:
+            return updater.add_reply_to_message(contribution.url, comment)
+
+        except Exception as e:
+            logger.error(f"Failed to add reply: {str(e)}")
+            return False
+
     def _handle_close_submission(self, request, issue):
         """Handle the close issue submission."""
         action = request.POST.get("close_action")
@@ -889,18 +901,28 @@ class IssueDetailView(DetailView):
             )
 
             # Call the function to close issue on tracker
+            # the comment is a reply to the reporters' messages, not a tracker comment
             result = IssueProvider(request.user).close_issue_with_labels(
-                issue_number=issue.number,
-                labels_to_set=labels_to_set,
-                comment=comment,
+                issue_number=issue.number, labels_to_set=labels_to_set
             )
 
             if result["success"]:
                 self.request.user.profile.log_action("issue_closed", success_message)
                 messages.success(request, success_message)
+                failed_replies = []
                 for contribution in self.get_object().contribution_set.all():
                     updater = UpdateProvider(contribution.platform.name)
                     updater.add_reaction_to_message(contribution.url, action)
+                    if comment and not self._reply_to_contribution(
+                        updater, contribution, comment
+                    ):
+                        failed_replies.append(contribution.url)
+
+                if failed_replies:
+                    messages.warning(
+                        request,
+                        "Reply not posted to: " + ", ".join(map(str, failed_replies)),
+                    )
 
                 issue.status = (
                     IssueStatus.ADDRESSED
@@ -909,35 +931,7 @@ class IssueDetailView(DetailView):
                 )
                 issue.save()
                 self.request.user.profile.log_action("issue_status_set", str(issue))
-
-                if action == "addressed":
-                    success = True
-                    error_message = None
-                    contributions = self.get_object().contribution_set.filter(
-                        allocated=False
-                    )
-
-                    for result, payload in process_allocations_for_contributions(
-                        contributions,
-                        Contribution.objects.addresses_and_amounts_from_contributions,
-                    ):
-                        if not result:
-                            success = False
-                            error_message = payload[0] if payload else "Unknown error"
-                            break
-
-                        Contribution.objects.update_issue_statuses_for_addresses(
-                            payload, contributions
-                        )
-
-                    if success:
-                        issue.refresh_from_db()
-                        self.request.user.profile.log_action(
-                            "issue_status_set", str(issue)
-                        )
-
-                    else:
-                        messages.error(request, error_message)
+                # allocation happens on add_allocations, signed by the cold admin
 
             else:
                 messages.error(

@@ -6,7 +6,6 @@ import pytest
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
-from django.db.models import QuerySet
 from django.urls import reverse
 from django.views.generic import DetailView, ListView
 
@@ -1054,10 +1053,6 @@ class TestIssueDetailViewSubmissionHandlers:
             f"issues.{provider}.BaseIssueProvider.close_issue_with_labels"
         )
         mocked_log_action = mocker.patch("core.models.Profile.log_action")
-        mocked_process = mocker.patch(
-            "core.views.process_allocations_for_contributions",
-            return_value=[(False, [])],
-        )
         mock_tracker_data = {
             "success": True,
             "issue": {
@@ -1098,7 +1093,7 @@ class TestIssueDetailViewSubmissionHandlers:
         mock_close_issue.assert_called_once()
         call_args = mock_close_issue.call_args[1]
         assert call_args["issue_number"] == issue.number
-        assert call_args["comment"] == "This issue has been addressed successfully."
+        assert "comment" not in call_args
         assert "addressed" in call_args["labels_to_set"]
         assert "work in progress" not in call_args["labels_to_set"]
         assert "bug" in call_args["labels_to_set"]
@@ -1119,12 +1114,7 @@ class TestIssueDetailViewSubmissionHandlers:
             mocker.call("issue_status_set", str(issue)),
         ]
         mocked_log_action.assert_has_calls(calls)
-        call_args = mocked_process.call_args[0]
-        assert isinstance(call_args[0], QuerySet)
-        assert (
-            call_args[1]
-            == Contribution.objects.addresses_and_amounts_from_contributions
-        )
+        assert not any(message.level_tag == "error" for message in messages)
 
     def test_issuedetailview_handle_close_submission_addressed_success_no_comment(
         self, client, superuser, issue, contribution, mocker
@@ -1143,10 +1133,6 @@ class TestIssueDetailViewSubmissionHandlers:
             "updaters.discord.DiscordUpdater.add_reaction_to_message"
         )
         mocked_log_action = mocker.patch("core.models.Profile.log_action")
-        mocked_process = mocker.patch(
-            "core.views.process_allocations_for_contributions",
-            return_value=[("txid", [contribution.contributor.address])],
-        )
         mock_tracker_data = {
             "success": True,
             "issue": {
@@ -1190,19 +1176,16 @@ class TestIssueDetailViewSubmissionHandlers:
                 f"✅ Issue #{issue.number} closed as addressed successfully.",
             ),
             mocker.call("issue_status_set", "123 [addressed]"),
-            mocker.call("issue_status_set", "123 [archived]"),
         ]
         mocked_log_action.assert_has_calls(calls)
-        mocked_log_action.call_count == 4
-        call_args = mocked_process.call_args[0]
-        assert isinstance(call_args[0], QuerySet)
-        assert (
-            call_args[1]
-            == Contribution.objects.addresses_and_amounts_from_contributions
-        )
+        assert mocked_log_action.call_count == 2
+        contribution.refresh_from_db()
+        assert contribution.allocated is False
+        issue.refresh_from_db()
+        assert issue.status == IssueStatus.ADDRESSED
 
         call_args = mock_close_issue.call_args[1]
-        assert call_args["comment"] == ""
+        assert "comment" not in call_args
 
     def test_issuedetailview_handle_close_submission_wontfix_success(
         self, client, superuser, issue, mocker
@@ -1257,7 +1240,7 @@ class TestIssueDetailViewSubmissionHandlers:
         mock_close_issue.assert_called_once()
         call_args = mock_close_issue.call_args[1]
         assert call_args["issue_number"] == issue.number
-        assert call_args["comment"] == "This issue will not be fixed."
+        assert "comment" not in call_args
         assert "wontfix" in call_args["labels_to_set"]
         assert "work in progress" not in call_args["labels_to_set"]
 
@@ -1290,6 +1273,29 @@ class TestIssueDetailViewSubmissionHandlers:
         # Check error message
         messages = list(get_messages(response.wsgi_request))
         assert any("Invalid close action" in str(message) for message in messages)
+
+    def test_issuedetailview_messages_rendered_once(
+        self, client, superuser, issue, mocker
+    ):
+        provider = settings.ISSUE_TRACKER_PROVIDER.lower()
+        name = provider.capitalize()
+        mocker.patch(f"issues.{provider}.{name}Provider._get_client")
+        mocker.patch(f"issues.{provider}.{name}Provider._get_repository")
+        mocker.patch(
+            f"issues.{provider}.BaseIssueProvider.issue_by_number",
+            return_value={"success": False, "error": "offline"},
+        )
+        client.force_login(superuser)
+        url = reverse("issue_detail", kwargs={"pk": issue.pk})
+
+        response = client.post(
+            url, {"close_action": "invalid_action", "submit_close": "Confirm Close"}
+        )
+        response = client.get(response.url)
+
+        content = response.content.decode()
+        assert content.count('id="django-messages"') == 1
+        assert content.count("Invalid close action") == 1
 
     def test_issuedetailview_handle_close_submission_tracker_fetch_failure(
         self, client, superuser, issue, mocker
@@ -1660,9 +1666,6 @@ class TestIssueDetailViewCloseFunctionality:
         mock_get_issue = mocker.patch(
             f"issues.{provider}.BaseIssueProvider.issue_by_number"
         )
-        mocker.patch(
-            "core.views.process_allocations_for_contributions", return_value=(False, [])
-        )
         mock_tracker_data = {
             "success": True,
             "issue": {
@@ -1700,10 +1703,6 @@ class TestIssueDetailViewCloseFunctionality:
         )
         mock_close_issue = mocker.patch(
             f"issues.{provider}.BaseIssueProvider.close_issue_with_labels"
-        )
-        mock_process = mocker.patch(
-            "core.views.process_allocations_for_contributions",
-            return_value=[(False, [])],
         )
         mock_tracker_data = {
             "success": True,
@@ -1745,15 +1744,11 @@ class TestIssueDetailViewCloseFunctionality:
         mock_close_issue.assert_called_once()
         call_args = mock_close_issue.call_args[1]
         assert call_args["issue_number"] == issue.number
-        assert call_args["comment"] == "Fixed the issue"
+        assert "comment" not in call_args
         assert "addressed" in call_args["labels_to_set"]
         assert "work in progress" not in call_args["labels_to_set"]
-        mock_process.assert_called_once_with(
-            mocker.ANY,
-            Contribution.objects.addresses_and_amounts_from_contributions,
-        )
 
-    def test_issuedetailview_close_as_addressed_success_and_archived(
+    def test_issuedetailview_close_as_addressed_leaves_allocation_to_admin_page(
         self, client, superuser, issue, contribution, mocker
     ):
         provider = settings.ISSUE_TRACKER_PROVIDER.lower()
@@ -1765,13 +1760,6 @@ class TestIssueDetailViewCloseFunctionality:
         )
         mock_close_issue = mocker.patch(
             f"issues.{provider}.BaseIssueProvider.close_issue_with_labels"
-        )
-        mock_process = mocker.patch(
-            "core.views.process_allocations_for_contributions",
-            return_value=[
-                ("txid1", ["addr1"]),
-                ("txid2", [contribution.contributor.address]),
-            ],
         )
         contribution.issue = issue
         contribution.save()
@@ -1809,19 +1797,109 @@ class TestIssueDetailViewCloseFunctionality:
 
         # Check that issue status was updated
         issue.refresh_from_db()
-        assert issue.status == IssueStatus.ARCHIVED
-
-        # Check that close_issue_with_labels was called with correct arguments
+        assert issue.status == IssueStatus.ADDRESSED
+        contribution.refresh_from_db()
+        assert contribution.allocated is False
+        assert contribution in Contribution.objects.pending_allocation()
+        messages = list(get_messages(response.wsgi_request))
+        assert not any(message.level_tag == "error" for message in messages)
         mock_close_issue.assert_called_once()
-        call_args = mock_close_issue.call_args[1]
-        assert call_args["issue_number"] == issue.number
-        assert call_args["comment"] == "Fixed the issue"
-        assert "addressed" in call_args["labels_to_set"]
-        assert "work in progress" not in call_args["labels_to_set"]
-        mock_process.assert_called_once_with(
-            mocker.ANY,
-            Contribution.objects.addresses_and_amounts_from_contributions,
+
+    def _close_with_comment(self, client, superuser, issue, mocker, comment):
+        provider = settings.ISSUE_TRACKER_PROVIDER.lower()
+        name = provider.capitalize()
+        mocker.patch(f"issues.{provider}.{name}Provider._get_client")
+        mocker.patch(f"issues.{provider}.{name}Provider._get_repository")
+        mocker.patch(
+            f"issues.{provider}.BaseIssueProvider.issue_by_number",
+            return_value={"success": True, "issue": {"state": "open", "labels": []}},
         )
+        mock_close_issue = mocker.patch(
+            f"issues.{provider}.BaseIssueProvider.close_issue_with_labels",
+            return_value={"success": True},
+        )
+        mocker.patch("updaters.discord.DiscordUpdater.add_reaction_to_message")
+        client.force_login(superuser)
+        response = client.post(
+            reverse("issue_detail", kwargs={"pk": issue.pk}),
+            {
+                "close_action": "addressed",
+                "close_comment": comment,
+                "submit_close": "Confirm Close",
+            },
+        )
+        return response, mock_close_issue
+
+    def test_issuedetailview_close_comment_replies_to_original_message(
+        self, client, superuser, issue, contribution, mocker
+    ):
+        contribution.issue = issue
+        contribution.save()
+        mock_reply = mocker.patch(
+            "updaters.discord.DiscordUpdater.add_reply_to_message", return_value=True
+        )
+        response, mock_close_issue = self._close_with_comment(
+            client, superuser, issue, mocker, "Fixed, thanks!"
+        )
+        mock_reply.assert_called_once_with(contribution.url, "Fixed, thanks!")
+        assert "comment" not in mock_close_issue.call_args[1]
+        messages = list(get_messages(response.wsgi_request))
+        assert not any(message.level_tag == "warning" for message in messages)
+
+    @pytest.mark.parametrize("outcome", [False, RuntimeError("down")])
+    def test_issuedetailview_close_comment_reply_failure_warns(
+        self, client, superuser, issue, contribution, mocker, outcome
+    ):
+        contribution.issue = issue
+        contribution.save()
+        kwargs = (
+            {"side_effect": outcome}
+            if isinstance(outcome, Exception)
+            else {"return_value": outcome}
+        )
+        mocker.patch("updaters.discord.DiscordUpdater.add_reply_to_message", **kwargs)
+        response, _ = self._close_with_comment(
+            client, superuser, issue, mocker, "Fixed"
+        )
+        issue.refresh_from_db()
+        assert issue.status == IssueStatus.ADDRESSED
+        messages = [
+            str(m)
+            for m in get_messages(response.wsgi_request)
+            if m.level_tag == "warning"
+        ]
+        assert messages == [f"Reply not posted to: {contribution.url}"]
+
+    def test_issuedetailview_close_comment_no_url_warns(
+        self, client, superuser, issue, contribution, mocker
+    ):
+        contribution.issue = issue
+        contribution.url = None
+        contribution.save()
+        mock_reply = mocker.patch(
+            "updaters.discord.DiscordUpdater.add_reply_to_message"
+        )
+        response, _ = self._close_with_comment(
+            client, superuser, issue, mocker, "Fixed"
+        )
+        mock_reply.assert_not_called()
+        messages = [
+            str(m)
+            for m in get_messages(response.wsgi_request)
+            if m.level_tag == "warning"
+        ]
+        assert messages == ["Reply not posted to: None"]
+
+    def test_issuedetailview_close_without_comment_posts_no_reply(
+        self, client, superuser, issue, contribution, mocker
+    ):
+        contribution.issue = issue
+        contribution.save()
+        mock_reply = mocker.patch(
+            "updaters.discord.DiscordUpdater.add_reply_to_message"
+        )
+        self._close_with_comment(client, superuser, issue, mocker, "")
+        mock_reply.assert_not_called()
 
     def test_issuedetailview_close_as_wontfix_success(
         self, client, superuser, issue, mocker
@@ -1877,7 +1955,7 @@ class TestIssueDetailViewCloseFunctionality:
         mock_close_issue.assert_called_once()
         call_args = mock_close_issue.call_args[1]
         assert call_args["issue_number"] == issue.number
-        assert call_args["comment"] == "Will not fix"
+        assert "comment" not in call_args
         assert "wontfix" in call_args["labels_to_set"]
         assert "work in progress" not in call_args["labels_to_set"]
 
@@ -1935,7 +2013,7 @@ class TestIssueDetailViewCloseFunctionality:
         mock_close_issue.assert_called_once()
         call_args = mock_close_issue.call_args[1]
         assert call_args["issue_number"] == issue.number
-        assert call_args["comment"] == "Will not fix"
+        assert "comment" not in call_args
         assert "wontfix" in call_args["labels_to_set"]
         assert "work in progress" not in call_args["labels_to_set"]
 
