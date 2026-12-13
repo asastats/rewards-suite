@@ -678,6 +678,17 @@ class TestConnectionsView:
         assert 'data-next-url="/accounts/3rdparty/"' in content
         assert "Link address" in content
         assert "transaction-button-" not in content
+        assert "press Link address to add the address" in content
+        assert "Social Accounts &amp; Wallet" in content
+
+    def test_connectionsview_profile_button_mentions_wallet(self, client):
+        user = User.objects.create(username="linker")
+        client.force_login(user)
+
+        content = client.get(reverse("profile")).content.decode()
+
+        assert "Social Accounts &amp; Wallet" in content
+        assert "Connect social accounts and your Algorand address" in content
 
     def test_connectionsview_requires_login(self, client):
         response = client.get(reverse("socialaccount_connections"))

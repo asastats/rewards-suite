@@ -6,10 +6,10 @@
 {% endblock %}
 
 {% block page_title %}Linked Accounts{% endblock %}
-{% block page_subtitle %}Manage your connected social media accounts{% endblock %}
+{% block page_subtitle %}Manage your connected social accounts and Algorand address{% endblock %}
 
 {% block header_badge_content %}
-  <i class="fas fa-share-alt mr-1"></i> Social Accounts
+  <i class="fas fa-share-alt mr-1"></i> Social Accounts &amp; Wallet
 {% endblock %}
 
 {% block header_badge_class %}badge-primary{% endblock %}
@@ -92,7 +92,7 @@
           {% if user.profile.contributor.address %}
             Your rewards go to {{ user.profile.contributor.address }}.
           {% else %}
-            Connect a wallet and press Auth to add the address your rewards go to.
+            Connect a wallet and press Link address to add the address your rewards go to.
           {% endif %}
         </p>
         {% include "account/snippets/algorand_connect.html" with method="Link" %}
