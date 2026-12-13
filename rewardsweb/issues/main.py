@@ -147,7 +147,9 @@ def _contributor_link(handle):
     if contributor is None:
         return handle
 
-    return f"[{handle}]({contributor.get_absolute_url()})"
+    # absolute: the link is read on GitHub, not on this site
+    url = f"https://{settings.PROJECT_DOMAIN}{contributor.get_absolute_url()}"
+    return f"[{handle}]({url})"
 
 
 def _prepare_issue_body_from_contribution(contribution, profile):
