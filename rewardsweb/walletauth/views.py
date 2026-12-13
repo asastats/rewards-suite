@@ -380,11 +380,11 @@ class ClaimSuccessfulAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
-        """Update status of related issues to ARCHIVED.
+        """Show the claim message; issues were archived at allocation.
 
         Expected JSON:
             - address (str)
-            - txIDs (str)
+            - txID (str)
 
         :param request: HTTP request object
         :return: JSON response with:

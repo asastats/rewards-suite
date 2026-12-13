@@ -3,6 +3,7 @@
 import logging
 from datetime import datetime, timezone
 
+from algosdk.encoding import is_valid_address
 from allauth.account.views import LoginView as AllauthLoginView
 from allauth.account.views import SignupView as AllauthSignupView
 from allauth.socialaccount.views import ConnectionsView as AllauthConnectionsView
@@ -36,7 +37,10 @@ from django.views.generic import (
 )
 from django.views.generic.detail import SingleObjectMixin
 
-from contract.network import process_allocations_for_contributions
+from contract.network import (
+    claimable_amount_for_address,
+    process_allocations_for_contributions,
+)
 from contract.reporting import (
     create_transparency_report,
     fetch_app_allocations,
@@ -553,6 +557,31 @@ class ContributorDetailView(DetailView):
                 to_attr="prefetched_contributions",
             ),
         )
+
+    def get_context_data(self, **kwargs):
+        """Add the on-chain amount the viewing contributor can claim.
+
+        :return: dict
+        """
+        context = super().get_context_data(**kwargs)
+        context["claimable_amount"] = 0
+        user = self.request.user
+        own = getattr(getattr(user, "profile", None), "contributor", None)
+        if (
+            user.is_authenticated
+            and own == self.object
+            and self.object.address
+            and is_valid_address(self.object.address)
+        ):
+            try:
+                context["claimable_amount"] = claimable_amount_for_address(
+                    self.object.address
+                )
+
+            except Exception:
+                logger.exception("Claimable amount lookup failed")
+
+        return context
 
 
 class CycleListView(ListView):
