@@ -595,3 +595,15 @@ The page rendered `{% messages_toast %}` itself and through base_generic.html,
 so it held two `#django-messages` containers. site.js shows and removes the
 first on load; the next htmx swap (opening a modal, saving labels) found the
 second and showed the same toasts again. The page's own copy is removed.
+
+## rewardsweb/core/views.py: closing comment is a reply to the reporter (2026-12-13)
+
+The close modal's comment went to the tracker (`close_issue_with_labels(comment=...)`
+creates a GitHub comment). That was never the intent (user, 2026-12-13): the
+comment answers the person who reported, so it now goes as a reply to each
+contribution's original message through the platform updater (Discord replies
+with `message_reference`), and nothing is posted on the tracker. A reply that
+fails, raises or has no message URL leaves the close intact and lists the URL
+in one warning toast. The first real close (#1486) still has its comment on
+GitHub, from before this change. The provider method keeps its `comment`
+argument; the view no longer passes it.
