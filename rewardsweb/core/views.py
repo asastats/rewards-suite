@@ -37,10 +37,7 @@ from django.views.generic import (
 )
 from django.views.generic.detail import SingleObjectMixin
 
-from contract.network import (
-    claimable_amount_for_address,
-    process_allocations_for_contributions,
-)
+from contract.network import claimable_amount_for_address
 from contract.reporting import (
     create_transparency_report,
     fetch_app_allocations,
@@ -909,35 +906,7 @@ class IssueDetailView(DetailView):
                 )
                 issue.save()
                 self.request.user.profile.log_action("issue_status_set", str(issue))
-
-                if action == "addressed":
-                    success = True
-                    error_message = None
-                    contributions = self.get_object().contribution_set.filter(
-                        allocated=False
-                    )
-
-                    for result, payload in process_allocations_for_contributions(
-                        contributions,
-                        Contribution.objects.addresses_and_amounts_from_contributions,
-                    ):
-                        if not result:
-                            success = False
-                            error_message = payload[0] if payload else "Unknown error"
-                            break
-
-                        Contribution.objects.update_issue_statuses_for_addresses(
-                            payload, contributions
-                        )
-
-                    if success:
-                        issue.refresh_from_db()
-                        self.request.user.profile.log_action(
-                            "issue_status_set", str(issue)
-                        )
-
-                    else:
-                        messages.error(request, error_message)
+                # allocation happens on add_allocations, signed by the cold admin
 
             else:
                 messages.error(

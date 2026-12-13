@@ -573,3 +573,25 @@ tracker rows of cycle 48 sat among the real ones. They are now ordered
 `("invalidated", "-id")`: newest valid contributions first, invalidated ones
 at the end, newest first among them (user's request). Wontfix-issue rows are
 not moved; only the `invalidated` flag counts here.
+
+## rewardsweb/core/views.py: close as addressed no longer allocates (2026-12-13)
+
+`IssueDetailView._handle_close_submission` used to run
+`process_allocations_for_contributions` after closing an issue as addressed:
+server-side signing with the admin key from the environment. Since the
+Mainnet app (3810537696) has a cold admin whose words never reach the server
+(R3, 2026-12-12), that step could only fail. On the first real close (GitHub
+#1486, FoggyFinder's Discord login report) it showed a red "Unknown error":
+the contributor had no wallet, so there was nothing to allocate either way.
+Closing now only closes the tracker issue, reacts to the messages and sets
+ADDRESSED; the contributions stay unallocated and appear on Add Allocations
+(`pending_allocation()`) once their contributor has an address. The
+server-signed batch on that page (`rewards/views.py`) stays: it runs only
+when `is_admin_account_configured()`.
+
+## rewardsweb/core/templates/core/issue_detail.html: messages rendered once (2026-12-13)
+
+The page rendered `{% messages_toast %}` itself and through base_generic.html,
+so it held two `#django-messages` containers. site.js shows and removes the
+first on load; the next htmx swap (opening a modal, saving labels) found the
+second and showed the same toasts again. The page's own copy is removed.
