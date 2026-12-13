@@ -64,6 +64,8 @@ from core.models import (
     Handle,
     Issue,
     IssueStatus,
+    counted_q,
+    share_expression,
 )
 from issues.main import (
     IssueProvider,
@@ -112,10 +114,14 @@ class IndexView(ListView):
 
         num_cycles = Cycle.objects.all().count()
         num_contributors = Contributor.objects.all().count()
-        num_contributions = Contribution.objects.all().count()
-        total_rewards = Contribution.objects.aggregate(
-            total_rewards=Sum("reward__amount")
-        ).get("total_rewards", 0)
+        counted = Contribution.objects.filter(counted_q())
+        num_contributions = counted.count()
+        total_rewards = int(
+            counted.aggregate(total_rewards=Sum(share_expression())).get(
+                "total_rewards"
+            )
+            or 0
+        )
 
         context["num_cycles"] = num_cycles
         context["num_contributors"] = num_contributors
@@ -320,6 +326,7 @@ class ContributionInvalidateView(UpdateView):
 
         # All operations successful - confirm the contribution
         self.object.confirmed = True
+        self.object.invalidated = True
         self.object.save()
         self.request.user.profile.log_action(
             "contribution_invalidated", self.object.info()
@@ -615,11 +622,12 @@ class CycleListView(ListView):
         :rtype: :class:`django.db.models.QuerySet`
         """
         return Cycle.objects.annotate(
-            contributions_count=Count("contribution"),
+            contributions_count=Count(
+                "contribution", filter=counted_q("contribution__")
+            ),
             total_rewards_amount=Sum(
-                "contribution__reward__amount",
-                filter=Q(contribution__issue__status__isnull=True)
-                | ~Q(contribution__issue__status=IssueStatus.WONTFIX),
+                share_expression("contribution__"),
+                filter=counted_q("contribution__"),
             ),
         ).order_by("-id")
 
@@ -643,13 +651,12 @@ class CycleDetailView(DetailView):
             super()
             .get_queryset()
             .annotate(
-                # Count all contributions
-                contributions_count=Count("contribution"),
-                # Sum rewards, excluding WONTFIX issues
+                contributions_count=Count(
+                    "contribution", filter=counted_q("contribution__")
+                ),
                 total_rewards_amount=Sum(
-                    "contribution__reward__amount",
-                    filter=Q(contribution__issue__status__isnull=True)
-                    | ~Q(contribution__issue__status=IssueStatus.WONTFIX),
+                    share_expression("contribution__"),
+                    filter=counted_q("contribution__"),
                 ),
             )
             .prefetch_related(

@@ -22,7 +22,14 @@ from django.views.generic import (
 from django.views.generic.detail import SingleObjectMixin
 
 from core.forms import DeactivateProfileForm, ProfileFormSet, UpdateUserForm
-from core.models import Contribution, Contributor, Cycle
+from core.models import (
+    Contribution,
+    Contributor,
+    Cycle,
+    Reward,
+    RewardType,
+    SocialPlatform,
+)
 from core.views import (
     DeactivateProfileView,
     IndexView,
@@ -164,8 +171,31 @@ class TestDbIndexView:
         assert context["num_cycles"] == 2
         assert context["num_contributors"] == 2
         assert context["num_contributions"] == 0
-        # When there are no contributions, total_rewards can be None
-        assert context["total_rewards"] in [0, None]
+        assert context["total_rewards"] == 0
+
+    def test_indexview_get_context_data_counts_shares_of_counted(self, rf):
+        cycle = Cycle.objects.create(start="2023-01-01", end="2023-01-31")
+        contributor = Contributor.objects.create(name="contributor1")
+        platform = SocialPlatform.objects.create(name="GitHub")
+        reward_type = RewardType.objects.create(label="BUG", name="Bug Fix")
+        reward = Reward.objects.create(type=reward_type, level=1, amount=10000)
+        for percentage, invalidated in ((0.5, False), (1, True)):
+            Contribution.objects.create(
+                cycle=cycle,
+                contributor=contributor,
+                platform=platform,
+                reward=reward,
+                percentage=percentage,
+                invalidated=invalidated,
+            )
+        view = IndexView()
+        view.setup(rf.get("/"))
+        view.object_list = Contribution.objects.none()
+
+        context = view.get_context_data()
+
+        assert context["num_contributions"] == 1
+        assert context["total_rewards"] == 5000
 
 
 class PrivacyPageTest(TestCase):

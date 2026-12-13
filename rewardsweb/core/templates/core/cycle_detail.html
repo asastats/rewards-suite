@@ -90,6 +90,7 @@
                 <a class="link link-accent font-semibold hover:no-underline" href="{{ contribution.get_absolute_url }}">
                   {{ contribution.reward }}
                 </a>
+                {% if contribution.invalidated %}<span class="badge badge-ghost badge-sm">Invalidated</span>{% endif %}
               </div>
             </div>
           </div>

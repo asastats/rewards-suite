@@ -31,6 +31,7 @@ from core.models import (
     Reward,
     RewardType,
     SocialPlatform,
+    counted_q,
 )
 
 
@@ -390,7 +391,7 @@ class TestApiViewsContributionsView:
 
         mock_request.GET.get.assert_called_with("name")
         mock_contribution_objects.filter.assert_called_once_with(
-            contributor=mock_contributor
+            counted_q(), contributor=mock_contributor
         )
         mock_response.assert_called_once_with(mock_queryset)
         assert isinstance(response, Response)
@@ -413,7 +414,9 @@ class TestApiViewsContributionsView:
         # Mock the chain: objects.order_by().__getitem__()
         mock_order_by = mocker.MagicMock()
         mock_order_by.__getitem__.return_value = mock_queryset
-        mock_contribution_objects.order_by.return_value = mock_order_by
+        mock_contribution_objects.filter.return_value.order_by.return_value = (
+            mock_order_by
+        )
 
         mock_response = mocker.patch(
             "api.views.contributions_response", new_callable=AsyncMock
@@ -423,7 +426,10 @@ class TestApiViewsContributionsView:
         response = await view.get(mock_request)
 
         mock_request.GET.get.assert_called_with("name")
-        mock_contribution_objects.order_by.assert_called_once_with("-id")
+        mock_contribution_objects.filter.assert_called_once_with(counted_q())
+        mock_contribution_objects.filter.return_value.order_by.assert_called_once_with(
+            "-id"
+        )
         mock_order_by.__getitem__.assert_called_once_with(
             slice(None, 10)
         )  # CONTRIBUTIONS_TAIL_SIZE * 2 = 5 * 2 = 10
@@ -453,7 +459,9 @@ class TestApiViewsContributionsTailView:
         # Mock the chain: objects.order_by().__getitem__()
         mock_order_by = mocker.MagicMock()
         mock_order_by.__getitem__.return_value = mock_queryset
-        mock_contribution_objects.order_by.return_value = mock_order_by
+        mock_contribution_objects.filter.return_value.order_by.return_value = (
+            mock_order_by
+        )
 
         mock_response = mocker.patch(
             "api.views.contributions_response", new_callable=AsyncMock
@@ -462,7 +470,10 @@ class TestApiViewsContributionsTailView:
 
         response = await view.get(mock_request)
 
-        mock_contribution_objects.order_by.assert_called_once_with("-id")
+        mock_contribution_objects.filter.assert_called_once_with(counted_q())
+        mock_contribution_objects.filter.return_value.order_by.assert_called_once_with(
+            "-id"
+        )
         mock_order_by.__getitem__.assert_called_once_with(
             slice(None, 5)
         )  # CONTRIBUTIONS_TAIL_SIZE = 5

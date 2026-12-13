@@ -675,9 +675,10 @@ class TestContributionInvalidateViewDb:
             contribution.url, "duplicate"
         )
 
-        # Check that contribution was confirmed
+        # Check that contribution was confirmed and flagged invalidated
         contribution.refresh_from_db()
         assert contribution.confirmed is True
+        assert contribution.invalidated is True
 
         # Check success message
         messages = list(get_messages(response.wsgi_request))
@@ -716,6 +717,7 @@ class TestContributionInvalidateViewDb:
         # Check that contribution was NOT confirmed
         contribution.refresh_from_db()
         assert contribution.confirmed is False
+        assert contribution.invalidated is False
 
         # Check that form has error and was re-rendered
         assert response.status_code == 200
@@ -745,6 +747,7 @@ class TestContributionInvalidateViewDb:
         # Check that contribution was NOT confirmed
         contribution.refresh_from_db()
         assert contribution.confirmed is False
+        assert contribution.invalidated is False
 
         # Check that form has error
         assert response.status_code == 200
@@ -779,6 +782,7 @@ class TestContributionInvalidateViewDb:
         # Check that contribution was NOT confirmed
         contribution.refresh_from_db()
         assert contribution.confirmed is False
+        assert contribution.invalidated is False
 
         # Check that form has error
         assert response.status_code == 200
@@ -810,6 +814,7 @@ class TestContributionInvalidateViewDb:
         # Check that contribution was NOT confirmed
         contribution.refresh_from_db()
         assert contribution.confirmed is False
+        assert contribution.invalidated is False
 
         # Check that form has error
         assert response.status_code == 200
@@ -843,6 +848,7 @@ class TestContributionInvalidateViewDb:
         # Check that contribution was NOT confirmed
         contribution.refresh_from_db()
         assert contribution.confirmed is False
+        assert contribution.invalidated is False
 
         # Check that form has error
         assert response.status_code == 200
@@ -1840,6 +1846,31 @@ class TestDbCycleListView:
         assert queryset.count() == 2
         assert queryset.first() == cycle2  # Most recent
         assert queryset.last() == cycle1  # Oldest
+
+    def test_cyclelistview_get_queryset_counts_shares_of_counted(self, rf):
+        cycle = Cycle.objects.create(start="2023-03-01", end="2023-03-31")
+        platform = SocialPlatform.objects.create(name="GitHub")
+        reward_type = RewardType.objects.create(label="BUG", name="Bug Fix")
+        reward = Reward.objects.create(type=reward_type, level=1, amount=10000)
+        contributor = Contributor.objects.create(name="counted")
+        for percentage, invalidated in ((1, False), (0.5, False), (1, True)):
+            Contribution.objects.create(
+                cycle=cycle,
+                contributor=contributor,
+                platform=platform,
+                reward=reward,
+                percentage=percentage,
+                invalidated=invalidated,
+            )
+        view = CycleListView()
+        view.setup(rf.get("/cycles/"))
+
+        listed = view.get_queryset().get(id=cycle.id)
+        detailed = CycleDetailView().get_queryset().get(id=cycle.id)
+
+        for obj in (listed, detailed):
+            assert obj.contributions_count == 2
+            assert obj.total_rewards_amount == 15000
 
 
 class TestCycleDetailView:

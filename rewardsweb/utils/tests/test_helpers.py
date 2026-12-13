@@ -321,6 +321,7 @@ class TestUtilsHelpersFunctions:
         contribution.reward.level = "A"
         contribution.percentage = "25.50"
         contribution.reward.amount = "100.00"
+        contribution.share = "100.00"
         contribution.confirmed = True
 
         contributions = mocker.MagicMock()
@@ -355,6 +356,7 @@ class TestUtilsHelpersFunctions:
         contribution1.reward.level = "A"
         contribution1.percentage = "25.50"
         contribution1.reward.amount = "100.00"
+        contribution1.share = "100.00"
         contribution1.confirmed = True
 
         contribution2 = mocker.MagicMock()
@@ -367,6 +369,7 @@ class TestUtilsHelpersFunctions:
         contribution2.reward.level = "B"
         contribution2.percentage = "15.25"
         contribution2.reward.amount = "75.50"
+        contribution2.share = "75.50"
         contribution2.confirmed = False
 
         contributions = mocker.MagicMock()
@@ -415,6 +418,7 @@ class TestUtilsHelpersFunctions:
         contribution.reward.level = None
         contribution.percentage = None
         contribution.reward.amount = None
+        contribution.share = None
         contribution.confirmed = None
 
         contributions = mocker.MagicMock()
@@ -451,6 +455,7 @@ class TestUtilsHelpersFunctions:
         contribution.reward.level = "C"
         contribution.percentage = "10.00"
         contribution.reward.amount = "50.00"
+        contribution.share = "50.00"
         contribution.confirmed = False
 
         contributions = mocker.MagicMock()

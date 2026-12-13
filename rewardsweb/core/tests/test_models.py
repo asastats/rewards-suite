@@ -1199,7 +1199,7 @@ class TestCycleModel:
             cycle=cycle,
             platform=platform,
             reward=reward,
-            percentage=100.0,
+            percentage=1.0,
             confirmed=True,
         )
 
@@ -1232,7 +1232,7 @@ class TestCycleModel:
             cycle=cycle,
             platform=platform,
             reward=reward1,
-            percentage=100.0,
+            percentage=1.0,
             confirmed=True,
         )
         Contribution.objects.create(
@@ -1240,7 +1240,7 @@ class TestCycleModel:
             cycle=cycle,
             platform=platform,
             reward=reward2,
-            percentage=50.0,  # This should calculate as 50% of 2000000 = 1000000
+            percentage=0.5,  # This should calculate as 50% of 2000000 = 1000000
             confirmed=True,
         )
 
@@ -1268,7 +1268,7 @@ class TestCycleModel:
             cycle=cycle,
             platform=platform,
             reward=reward,
-            percentage=100.0,
+            percentage=1.0,
             confirmed=True,
         )
         Contribution.objects.create(
@@ -1276,7 +1276,7 @@ class TestCycleModel:
             cycle=cycle,
             platform=platform,
             reward=reward,
-            percentage=75.0,
+            percentage=0.75,
             confirmed=False,
         )
 
@@ -1307,7 +1307,7 @@ class TestCycleModel:
             cycle=cycle,
             platform=platform,
             reward=reward,
-            percentage=100.0,
+            percentage=1.0,
             confirmed=True,
         )
         Contribution.objects.create(
@@ -1315,7 +1315,7 @@ class TestCycleModel:
             cycle=cycle,
             platform=platform,
             reward=reward,
-            percentage=50.0,
+            percentage=0.5,
             confirmed=False,
         )
 
@@ -1347,7 +1347,7 @@ class TestCycleModel:
             cycle=cycle1,
             platform=platform,
             reward=reward,
-            percentage=100.0,
+            percentage=1.0,
             confirmed=True,
         )
         Contribution.objects.create(
@@ -1355,7 +1355,7 @@ class TestCycleModel:
             cycle=cycle2,
             platform=platform,
             reward=reward,
-            percentage=50.0,
+            percentage=0.5,
             confirmed=True,
         )
 
@@ -1390,7 +1390,7 @@ class TestCycleModel:
                 cycle=cycle,
                 platform=platform,
                 reward=reward,
-                percentage=100.0,
+                percentage=1.0,
                 confirmed=True,
             )
 
@@ -1454,10 +1454,40 @@ class TestCycleModel:
 
         result = cycle.contributor_rewards
 
-        # The database Sum should handle null percentage as 0 in calculation
-        # So amount should be 0
-        returned = {"test_contributor": (0, True)}
+        # A null percentage counts as 1 (100%), the model default
+        returned = {"test_contributor": (1000000, True)}
         assert result == returned
+
+    @pytest.mark.django_db
+    def test_cycle_contributor_rewards_and_total_leave_out_uncounted(self):
+        cycle = Cycle.objects.create(start="2023-01-01", end="2023-01-31")
+        platform = SocialPlatform.objects.create(name="GitHub", prefix="g@")
+        reward_type = RewardType.objects.create(label="F", name="Feature")
+        reward = Reward.objects.create(type=reward_type, level=1, amount=10000)
+        wontfix = Issue.objects.create(number=901, status=IssueStatus.WONTFIX)
+        rows = (
+            ("kept", None, False, 1),
+            ("half", None, False, 0.5),
+            ("invalid", None, True, 1),
+            ("wontfix", wontfix, False, 1),
+        )
+        for name, issue, invalidated, percentage in rows:
+            Contribution.objects.create(
+                contributor=Contributor.objects.create(name=name),
+                cycle=cycle,
+                platform=platform,
+                reward=reward,
+                issue=issue,
+                percentage=percentage,
+                invalidated=invalidated,
+                confirmed=True,
+            )
+
+        assert cycle.contributor_rewards == {
+            "half": (5000, True),
+            "kept": (10000, True),
+        }
+        assert cycle.total_rewards == 15000
 
 
 @pytest.mark.django_db
@@ -1913,6 +1943,19 @@ class TestContributorModelMethods:
         assert contributions["claimable"] not in invalidated_contribs
         assert contributions["archived"] not in invalidated_contribs
         assert contributions["uncategorized"] not in invalidated_contribs
+
+    def test_contributor_invalidated_flag_without_issue(self, setup_data):
+        """A flagged contribution without an issue is invalidated, not counted."""
+        contributor = setup_data["contributor"]
+        uncategorized = setup_data["contributions"]["uncategorized"]
+        total_before = contributor.total_rewards
+        uncategorized.invalidated = True
+        uncategorized.save()
+        fresh = Contributor.objects.get(id=contributor.id)
+
+        assert uncategorized in fresh.invalidated_contributions
+        assert uncategorized not in fresh.uncategorized_contributions
+        assert fresh.total_rewards == total_before - uncategorized.share
 
     def test_contributor_addressed_contributions(self, setup_data):
         """Test addressed_contributions returns contributions with ADDRESSED status."""

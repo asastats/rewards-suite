@@ -538,3 +538,30 @@ trackers use (they post contributions successfully), falling back to
 The API views allow only localhost (`IsLocalhostPermission`, X-Real-IP or
 REMOTE_ADDR). A public https URL passes only if the server reaches its own
 name through 127.0.0.1; check with a curl on the server before trusting it.
+
+## rewardsweb/core/models.py: shares in totals, Contribution.invalidated (2026-12-13)
+
+The Discord bot's cycle summary showed every amount 100 times too small
+(Tishka 1,400 for an allocation of 140,000): `Cycle.contributor_rewards` summed
+`amount * percentage / 100`, but `percentage` is a fraction everywhere it is
+written (importer default 1, mappers 1, API 1, form initial 1) and the
+allocations pay `amount * percentage`. The old tests used 100 for 100%, which
+is why the division looked right. A null percentage now counts as 1 (the
+model default), not 0. The contribution forms still allow values up to 100 in
+the browser: a 50 typed there pays 50 times the reward.
+
+All totals now use the share (`share_expression()` in queries,
+`Contribution.share` in Python): cycle summary and total, cycle list and
+detail pages, the index page, contributor pages and the bot's contribution
+lists. Before, the totals ignored the percentage, so shared rewards counted in
+full for each person.
+
+Invalidating a contribution (ContributionInvalidateView) only set `confirmed`
+and reacted to the message; a contribution without an issue then looked like
+an ordinary confirmed one. Cycle 48 showed 1,500,000 instead of 1,110,000 and
+136 contributions instead of 100: the 36 rejected Twitter tracker suggestions
+(ids 1562-1597, 390,000 as parsed). `Contribution.invalidated` (core/0005) is
+now set by the invalidate action; `counted_q()` (not invalidated, issue not
+wontfix) filters every total and count, the contributor page files flagged
+ones under Invalidated, `pending_allocation()` skips them, and the cycle page
+lists them with an "Invalidated" badge. Counts now leave out wontfix too.
