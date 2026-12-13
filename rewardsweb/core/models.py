@@ -3,7 +3,18 @@
 from algosdk.encoding import is_valid_address
 from django.contrib.auth.models import User
 from django.db import models
-from django.db.models import BooleanField, Case, F, Min, Sum, Value, When
+from django.db.models import (
+    BooleanField,
+    Case,
+    Exists,
+    F,
+    Min,
+    OuterRef,
+    Q,
+    Sum,
+    Value,
+    When,
+)
 from django.db.models.functions import Lower
 from django.http import Http404
 from django.shortcuts import get_object_or_404
@@ -772,13 +783,27 @@ class ContributionManager(models.Manager):
         return self.addresses_and_amounts_from_contributions(self.pending_allocation())
 
     def pending_allocation(self):
-        """Return contributions of addressed issues not yet allocated on chain.
+        """Return contributions not yet allocated on chain.
+
+        Archived issues count only once some contribution on them was allocated,
+        so a co-contributor who links a wallet later is still offered.
 
         :return: :class:`django.db.models.query.QuerySet`
         """
-        return self.filter(
-            issue__status=IssueStatus.ADDRESSED, allocated=False
-        ).select_related("contributor", "reward", "issue")
+        allocated_on_issue = Contribution.objects.filter(
+            issue=OuterRef("issue"), allocated=True
+        )
+        return (
+            self.filter(allocated=False)
+            .filter(
+                Q(issue__status=IssueStatus.ADDRESSED)
+                | (
+                    Q(issue__status=IssueStatus.ARCHIVED)
+                    & Q(Exists(allocated_on_issue))
+                )
+            )
+            .select_related("contributor", "reward", "issue")
+        )
 
     def assign_issue(self, issue_id, contribution_id):
         """Assign issue `issue_id` to the contribution defined by `contribution_id`.
@@ -804,8 +829,8 @@ class ContributionManager(models.Manager):
     def update_issue_statuses_for_addresses(self, addresses, contributions):
         """Mark `addresses`' contributions allocated, then settle their issues.
 
-        An issue becomes CLAIMABLE only when none of its payable contributions
-        is left unallocated (audit W3).
+        An issue is ARCHIVED once none of its payable contributions is left
+        unallocated (audit W3); claims do not change it.
 
         :param addresses: addresses allocated by one successful transaction
         :type addresses: list
@@ -830,30 +855,8 @@ class ContributionManager(models.Manager):
                     allocated=False
                 ).select_related("contributor", "reward")
             ):
-                issue.status = IssueStatus.CLAIMABLE
+                issue.status = IssueStatus.ARCHIVED
                 issue.save()
-
-    def user_has_claimed(self, address):
-        """Archive the CLAIMABLE issues of `address`'s contributions.
-
-        Only CLAIMABLE issues: anything else is not allocated yet (audit W2).
-
-        :param address: public Algorand address
-        :type address: str
-        :var contributions: all contributions for the user defined by provided `address`
-        :type contributions: :class:`django.db.models.query.QuerySet`
-        :var issue_ids: collection of contributor's contribution IDs
-        :type issue_ids: :class:`django.db.models.query.QuerySet`
-        """
-        contributions = self.filter(contributor__address=address)
-        issue_ids = (
-            contributions.exclude(issue__isnull=True)
-            .values_list("issue_id", flat=True)
-            .distinct()
-        )
-        Issue.objects.filter(id__in=issue_ids, status=IssueStatus.CLAIMABLE).update(
-            status=IssueStatus.ARCHIVED
-        )
 
 
 class Contribution(models.Model):

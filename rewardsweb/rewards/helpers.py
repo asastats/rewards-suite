@@ -52,7 +52,6 @@ def claim_successful_for_address(request, address, txid):
     """
     if txid:
         messages.success(request, f"✅ Successfully claimed {address} (TXID: {txid})")
-        Contribution.objects.user_has_claimed(address)
         request.user.profile.log_action("allocation_claimed", address)
 
 

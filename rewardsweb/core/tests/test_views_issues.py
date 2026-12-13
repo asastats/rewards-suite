@@ -1190,7 +1190,7 @@ class TestIssueDetailViewSubmissionHandlers:
                 f"✅ Issue #{issue.number} closed as addressed successfully.",
             ),
             mocker.call("issue_status_set", "123 [addressed]"),
-            mocker.call("issue_status_set", "123 [claimable]"),
+            mocker.call("issue_status_set", "123 [archived]"),
         ]
         mocked_log_action.assert_has_calls(calls)
         mocked_log_action.call_count == 4
@@ -1753,7 +1753,7 @@ class TestIssueDetailViewCloseFunctionality:
             Contribution.objects.addresses_and_amounts_from_contributions,
         )
 
-    def test_issuedetailview_close_as_addressed_success_and_claimable(
+    def test_issuedetailview_close_as_addressed_success_and_archived(
         self, client, superuser, issue, contribution, mocker
     ):
         provider = settings.ISSUE_TRACKER_PROVIDER.lower()
@@ -1809,7 +1809,7 @@ class TestIssueDetailViewCloseFunctionality:
 
         # Check that issue status was updated
         issue.refresh_from_db()
-        assert issue.status == IssueStatus.CLAIMABLE
+        assert issue.status == IssueStatus.ARCHIVED
 
         # Check that close_issue_with_labels was called with correct arguments
         mock_close_issue.assert_called_once()

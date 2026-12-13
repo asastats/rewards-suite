@@ -61,12 +61,8 @@ class TestRewardsHelpers:
         address = "ADDR1AAAAADDR1"
         txid = None
         mocked_success = mocker.patch("rewards.helpers.messages.success")
-        mocked_user_has_claimed = mocker.patch(
-            "rewards.helpers.Contribution.objects.user_has_claimed"
-        )
         claim_successful_for_address(request, address, txid)
         mocked_success.assert_not_called()
-        mocked_user_has_claimed.assert_not_called()
         request.user.profile.log_action.assert_not_called()
 
     def test_rewards_helpers_claim_successful_for_address_functionality(self, mocker):
@@ -74,14 +70,10 @@ class TestRewardsHelpers:
         address = "ADDR1AAAAADDR1"
         txid = "txid"
         mocked_success = mocker.patch("rewards.helpers.messages.success")
-        mocked_user_has_claimed = mocker.patch(
-            "rewards.helpers.Contribution.objects.user_has_claimed"
-        )
         claim_successful_for_address(request, address, txid)
         mocked_success.assert_called_once_with(
             request, f"✅ Successfully claimed {address} (TXID: {txid})"
         )
-        mocked_user_has_claimed.assert_called_once_with(address)
         request.user.profile.log_action.assert_called_once_with(
             "allocation_claimed", address
         )

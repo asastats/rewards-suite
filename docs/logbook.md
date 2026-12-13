@@ -470,3 +470,35 @@ Left on purpose:
   given untrusted patterns.
 - elliptic (crypto-browserify via vite-plugin-node-polyfills): npm reports no
   patched version at all; not among Dependabot's alerts.
+
+## rewardsweb/core/models.py: issues archived at allocation, not at claim (2026-12-13)
+
+The user's rule (2026-12-13): an issue is archived the moment its allocations
+are in the contract for the contributors to claim. Before this, a successful
+add_allocations moved an issue ADDRESSED -> CLAIMABLE and a claim moved every
+CLAIMABLE issue of the claimant to ARCHIVED (`user_has_claimed`, audit W2).
+That archived shared issues on the first co-contributor's claim, so the others'
+rewards read "Archived" before they claimed.
+
+Now `update_issue_statuses_for_addresses` sets ARCHIVED under the same W3
+condition (no payable contribution left unallocated; wallet-less shares do not
+hold it). A claim changes no issue; `user_has_claimed` is removed. CLAIMABLE
+stays in the choices (no schema change) but nothing sets it; migration
+core/0004 moves existing CLAIMABLE issues to ARCHIVED.
+
+`pending_allocation()` used to list only ADDRESSED issues. A wallet-less
+co-contributor on an issue that went CLAIMABLE was then never offered after
+linking a wallet. It now also lists unallocated contributions on ARCHIVED
+issues, but only where some contribution on that issue is allocated. That
+condition keeps out issues archived by hand or by a GitHub import (their
+contributions arrive allocated=False with none allocated), which were paid by
+direct transfer before the contract. Migration 0003 marked every contribution
+on an archived issue allocated, so no older cycle reappears.
+
+The contributor page's "Claimable Rewards" banner read CLAIMABLE issues; it now
+reads the on-chain box (`claimable_amount_for_address`, as the claim page does)
+for the signed-in contributor's own page only; a failed lookup shows no banner.
+
+The first two Mainnet claims (V75HAM 140,000, round 67821226; UEP4E4 110,000,
+round 67823819) ran under the old code, which archives all the claimant's
+CLAIMABLE issues, shared ones included (not checked on production).

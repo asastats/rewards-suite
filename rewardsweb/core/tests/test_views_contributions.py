@@ -1725,6 +1725,70 @@ class TestDbContributorDetailView:
         assert obj == contributor
         assert obj.name == "test_contributor"
 
+    # # get_context_data
+    WALLET = "2EVGZ4BGOSL3J64UYDE2BUGTNTBZZZLI54VUQQNZZLYCDODLY33UGXNSIU"
+
+    def _own_page(self, client, regular_user, address):
+        contributor = Contributor.objects.create(name="own", address=address)
+        regular_user.profile.contributor = contributor
+        regular_user.profile.save()
+        client.force_login(regular_user)
+        return reverse("contributor_detail", kwargs={"pk": contributor.pk})
+
+    def test_contributordetailview_get_context_data_own_claimable(
+        self, client, regular_user, mocker
+    ):
+        lookup = mocker.patch(
+            "core.views.claimable_amount_for_address", return_value=140000
+        )
+        response = client.get(self._own_page(client, regular_user, self.WALLET))
+
+        lookup.assert_called_once_with(self.WALLET)
+        assert response.context["claimable_amount"] == 140000
+        assert b"140,000 tokens ready to be claimed" in response.content
+
+    def test_contributordetailview_get_context_data_lookup_fails(
+        self, client, regular_user, mocker
+    ):
+        mocker.patch(
+            "core.views.claimable_amount_for_address", side_effect=ValueError("ended")
+        )
+        response = client.get(self._own_page(client, regular_user, self.WALLET))
+
+        assert response.context["claimable_amount"] == 0
+        assert b"No Claimable Rewards" in response.content
+
+    @pytest.mark.parametrize("address", [None, "not-an-address"])
+    def test_contributordetailview_get_context_data_own_without_wallet(
+        self, client, regular_user, mocker, address
+    ):
+        lookup = mocker.patch("core.views.claimable_amount_for_address")
+        response = client.get(self._own_page(client, regular_user, address))
+
+        lookup.assert_not_called()
+        assert response.context["claimable_amount"] == 0
+
+    def test_contributordetailview_get_context_data_other_contributor(
+        self, client, regular_user, mocker
+    ):
+        lookup = mocker.patch("core.views.claimable_amount_for_address")
+        other = Contributor.objects.create(name="other", address=self.WALLET)
+        client.force_login(regular_user)
+
+        response = client.get(reverse("contributor_detail", kwargs={"pk": other.pk}))
+
+        lookup.assert_not_called()
+        assert response.context["claimable_amount"] == 0
+
+    def test_contributordetailview_get_context_data_anonymous(self, client, mocker):
+        lookup = mocker.patch("core.views.claimable_amount_for_address")
+        other = Contributor.objects.create(name="other", address=self.WALLET)
+
+        response = client.get(reverse("contributor_detail", kwargs={"pk": other.pk}))
+
+        lookup.assert_not_called()
+        assert response.context["claimable_amount"] == 0
+
 
 class TestCycleListView:
     """Testing class for :class:`core.views.CycleListView`."""

@@ -15,7 +15,7 @@
 {% block alert_content %}
   <!-- Claimable Rewards Section -->
   {% if contributor == user.profile.contributor %}
-    {% if contributor.claimable_contributions %}
+    {% if claimable_amount %}
     <div class="stat-card bg-gradient-to-r from-success/10 to-success/5 border border-success/20">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -25,7 +25,7 @@
           <div>
             <h2 class="text-xl font-bold text-success">Claimable Rewards Available!</h2>
             <p class="text-base-content/70 mt-1">
-              You have {{ contributor.claimable_contributions|length }} contribution(s) ready to be claimed.
+              You have {{ claimable_amount|floatformat:"g" }} tokens ready to be claimed.
             </p>
           </div>
         </div>
