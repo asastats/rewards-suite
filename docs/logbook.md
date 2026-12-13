@@ -522,3 +522,19 @@ The user wants the cycle after 2026-08-01..2026-12-12 to have no end date
 
 Cycle pages print "Open" instead of "None". Ending the cycle later is setting
 `end` in the admin; the next one starts the day after.
+
+## deploy/roles/projectsetup/templates/environment_file_bot (2026-12-13)
+
+Since 337f9b2 (2026-01-08) the bot's .env had
+`REWARDS_API_BASE_URL={{ site_name }}/api`, with no scheme, so every bot call to
+the API failed with aiohttp `InvalidUrlClientError` ("rewards.asastats.com/api/
+cycles/48"); the user saw it as "Failed to fetch cycle information" on
+2026-12-13 for cycles 48 and 49. Unrelated to the open-ended cycle.
+
+The bot now gets the same `REWARDS_API_BASE_URL` as the app's .env, which the
+trackers use (they post contributions successfully), falling back to
+`https://{{ site_name }}/api` when the env files do not set it (Molecule).
+
+The API views allow only localhost (`IsLocalhostPermission`, X-Real-IP or
+REMOTE_ADDR). A public https URL passes only if the server reaches its own
+name through 127.0.0.1; check with a curl on the server before trusting it.
