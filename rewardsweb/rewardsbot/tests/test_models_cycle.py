@@ -89,19 +89,31 @@ class TestModelsCycle:
             "end": "2024-01-31T23:59:59",
         }
 
-        with pytest.raises(ValueError, match="Start and end dates are required"):
+        with pytest.raises(ValueError, match="Start date is required"):
             Cycle(data)
 
     def test_models_cycle_initialization_with_missing_end_date(self):
-        """Test Cycle initialization raises error with missing end date."""
+        """A cycle without an end date is open."""
         data = {
             "id": 3,
             "start": "2024-01-01T00:00:00",
             "end": None,
         }
 
-        with pytest.raises(ValueError, match="Start and end dates are required"):
-            Cycle(data)
+        cycle = Cycle(data)
+
+        assert cycle.end is None
+
+    @pytest.mark.parametrize("current", [True, False])
+    def test_models_cycle_formatted_cycle_info_open_end(self, current):
+        cycle = Cycle({"id": 49, "start": "2026-12-13", "end": None})
+
+        info = cycle.formatted_cycle_info(current=current)
+
+        assert info.startswith(
+            f"The {'current ' if current else ''}cycle #49 started on 2026-12-13 "
+            "and has no end date"
+        )
 
     def test_models_cycle_initialization_with_empty_start_date(self):
         """Test Cycle initialization raises error with empty start date."""
@@ -111,7 +123,7 @@ class TestModelsCycle:
             "end": "2024-01-31T23:59:59",
         }
 
-        with pytest.raises(ValueError, match="Start and end dates are required"):
+        with pytest.raises(ValueError, match="Start date is required"):
             Cycle(data)
 
     def test_models_cycle_initialization_with_invalid_date_format(self):

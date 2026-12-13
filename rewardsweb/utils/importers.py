@@ -100,7 +100,7 @@ def _check_current_cycle(cycle_instance):
     :param cycle_instance: The latest cycle instance to check
     :type cycle_instance: :class:`core.models.Cycle`
     """
-    if datetime.now().date() > cycle_instance.end:
+    if cycle_instance.end and datetime.now().date() > cycle_instance.end:
         start = cycle_instance.end + timedelta(days=1)
         end = start + timedelta(days=92)
         # Adjust to end of month
@@ -401,7 +401,7 @@ def import_from_csv(contributions_path, legacy_contributions_path):
     Cycle.objects.bulk_create(
         Cycle(start=start, end=end) for start, end in all_cycles_data.values.tolist()
     )
-    _check_current_cycle(Cycle.objects.latest("end"))
+    _check_current_cycle(Cycle.objects.latest("start"))
     print("Cycles imported: ", len(Cycle.objects.all()))
 
     _import_rewards(

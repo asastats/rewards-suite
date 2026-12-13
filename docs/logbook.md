@@ -502,3 +502,23 @@ for the signed-in contributor's own page only; a failed lookup shows no banner.
 The first two Mainnet claims (V75HAM 140,000, round 67821226; UEP4E4 110,000,
 round 67823819) ran under the old code, which archives all the claimant's
 CLAIMABLE issues, shared ones included (not checked on production).
+
+## rewardsweb/utils/mappers.py, utils/importers.py, rewardsbot/: open-ended cycles (2026-12-13)
+
+The user wants the cycle after 2026-08-01..2026-12-12 to have no end date
+(a year or more, ended by hand later). `Cycle.end` was already nullable and
+`Cycle.__str__`/`info()` handled it, but four readers assumed a date:
+
+- `_check_current_cycle` (excel2db) compared `now > end`: TypeError. It now skips
+  an open cycle and is given `latest("start")`; `latest("end")` sorts NULL first
+  on PostgreSQL and last on SQLite, so it was the wrong key either way.
+- `_map_closed_addressed_issues` took `latest("end")` as the current cycle; now
+  `latest("start")`, as the API and trackers already do.
+- Archived issues are placed by closing date; `_cycle_for_date` accepts an open
+  end, otherwise issues closed in the open cycle were skipped.
+- The Discord bot's Cycle refused a missing end ("/rewards cycle current"
+  failed) and "/rewards cycle date" printed "ends on: None"; the user summary
+  falls back to the start month.
+
+Cycle pages print "Open" instead of "None". Ending the cycle later is setting
+`end` in the admin; the next one starts the day after.

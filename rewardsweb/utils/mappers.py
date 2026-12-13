@@ -10,6 +10,7 @@ from typing import Any, List
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 
@@ -577,8 +578,8 @@ def _map_closed_addressed_issues(github_issues):
         platform.name: platform.id for platform in SocialPlatform.objects.all()
     }
 
-    # Define current cycle (using latest end date as specified)
-    cycle = Cycle.objects.latest("end")
+    # Current cycle: the latest start (its end may be open)
+    cycle = Cycle.objects.latest("start")
 
     # Process each addressed issue
     for github_issue in addressed_issues:
@@ -862,6 +863,18 @@ def _map_open_issues(github_issues):
 
 
 @transaction.atomic
+def _cycle_for_date(date):
+    """Return the cycle `date` falls in; a cycle without an end is open.
+
+    :param date: closing date of a tracker issue
+    :type date: :class:`datetime.datetime`
+    :return: :class:`core.models.Cycle` or None
+    """
+    return Cycle.objects.filter(
+        Q(end__gte=date) | Q(end__isnull=True), start__lte=date
+    ).first()
+
+
 def _map_unprocessed_closed_archived_issues(github_issues):
     """Create contributions based on closing date from GitHub issues.
 
@@ -924,10 +937,7 @@ def _map_unprocessed_closed_archived_issues(github_issues):
             print(f"No closing date for archived GitHub issue {number}, skipping")
             continue
 
-        cycle = Cycle.objects.filter(
-            start__lte=github_issue.issue.closed_at,
-            end__gte=github_issue.issue.closed_at,
-        ).first()
+        cycle = _cycle_for_date(github_issue.issue.closed_at)
 
         if not cycle:
             print(

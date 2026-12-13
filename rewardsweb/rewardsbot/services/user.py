@@ -42,7 +42,9 @@ class UserService:
             first_contribution_cycle = await api_service.fetch_cycle_by_id_plain(
                 contributions[0]["cycle_id"]
             )
-            first_contribution_date = first_contribution_cycle.get("end")
+            first_contribution_date = first_contribution_cycle.get(
+                "end"
+            ) or first_contribution_cycle.get("start")
 
             if first_contribution_date:
                 end_date = datetime.fromisoformat(

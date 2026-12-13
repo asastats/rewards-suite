@@ -284,6 +284,15 @@ class TestUtilsImportersHelperFunctions:
 
         mocked_cycle_create.assert_not_called()
 
+    def test_utils_importers_check_current_cycle_open_cycle(self, mocker):
+        cycle_instance = mocker.MagicMock()
+        cycle_instance.end = None
+        mocked_cycle_create = mocker.patch("utils.importers.Cycle.objects.create")
+
+        _check_current_cycle(cycle_instance)
+
+        mocked_cycle_create.assert_not_called()
+
     def test_utils_importers_check_current_cycle_today_is_end_date(self, mocker):
         """Test _check_current_cycle when today is the end date."""
         cycle_instance = mocker.MagicMock()

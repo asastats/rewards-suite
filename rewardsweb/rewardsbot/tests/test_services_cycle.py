@@ -221,9 +221,9 @@ class TestServicesCycle:
             assert len(api_response_calls) == 1
             assert "bytes" in api_response_calls[0][0][0]
             mock_logger.info.assert_any_call(
-                "✅ End date formatted: The current cycle #None ends on: None"
+                "✅ End date formatted: The current cycle #None has no end date."
             )
-            assert result == "The current cycle #None ends on: None"
+            assert result == "The current cycle #None has no end date."
 
     @pytest.mark.asyncio
     async def test_services_cycle_cycle_end_date_error(self, mocker):

@@ -6,10 +6,11 @@ import pytest
 from django.conf import settings
 from django.http import Http404
 
-from core.models import Issue, IssueStatus
+from core.models import Cycle, Issue, IssueStatus
 from utils.mappers import (
     _create_contributor_from_text,
     _create_issues_bulk,
+    _cycle_for_date,
     _map_closed_addressed_issues,
     _map_closed_archived_issues,
     _map_open_issues,
@@ -2402,6 +2403,20 @@ class TestUtilsMappersMapOpenIssues:
         result = _map_open_issues([])
 
         assert result is False
+
+
+@pytest.mark.django_db
+class TestUtilsMappersCycleForDate:
+    """Testing class for :func:`utils.mappers._cycle_for_date`."""
+
+    def test_utils_mappers_cycle_for_date_closed_and_open_cycles(self):
+        closed = Cycle.objects.create(start="2026-08-01", end="2026-12-12")
+        open_cycle = Cycle.objects.create(start="2026-12-13")
+
+        assert _cycle_for_date(datetime(2026, 9, 1)) == closed
+        assert _cycle_for_date(datetime(2026, 12, 12)) == closed
+        assert _cycle_for_date(datetime(2027, 6, 1)) == open_cycle
+        assert _cycle_for_date(datetime(2026, 7, 1)) is None
 
 
 class TestUtilsMappersMapUnprocessedClosedArchivedIssues:
