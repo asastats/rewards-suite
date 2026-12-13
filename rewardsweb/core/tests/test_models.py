@@ -3376,10 +3376,11 @@ class TestContributionManager:
                 reward=reward2,
             )
         )
-        Contribution.objects.update_issue_statuses_for_addresses(
+        archived = Contribution.objects.update_issue_statuses_for_addresses(
             ["2EVGZ4BGOSL3J64UYDE2BUGTNTBZZZLI54VUQQNZZLYCDODLY33UGXNSIU"],
             contributions,
         )
+        assert sorted(issue.number for issue in archived) == [1524, 1530]
         issue_1.refresh_from_db()
         issue_2.refresh_from_db()
         issue_3.refresh_from_db()
@@ -3425,8 +3426,11 @@ class TestContributionManager:
         bob_address = "VW55KZ3NF4GDOWI7IPWLGZDFWNXWKSRD5PETRLDABZVU5XPKRJJRK3CBSU"
         alice, bob, issue = self._shared_issue(second_address=bob_address)
 
-        Contribution.objects.update_issue_statuses_for_addresses(
-            [alice.address], Contribution.objects.pending_allocation()
+        assert (
+            Contribution.objects.update_issue_statuses_for_addresses(
+                [alice.address], Contribution.objects.pending_allocation()
+            )
+            == []
         )
 
         issue.refresh_from_db()

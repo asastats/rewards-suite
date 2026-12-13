@@ -326,6 +326,7 @@ class TestRewardsAddAllocationsView:
         mock_update = mocker.patch(
             "rewards.views.Contribution.objects.update_issue_statuses_for_addresses"
         )
+        mocker.patch("rewards.helpers.archive_tracker_labels")
         # Mock user profile logging
         mock_profile = mocker.MagicMock()
         mocker.patch.object(User, "profile", mock_profile)
@@ -371,6 +372,7 @@ class TestRewardsAddAllocationsView:
         mock_update = mocker.patch(
             "rewards.views.Contribution.objects.update_issue_statuses_for_addresses"
         )
+        mocker.patch("rewards.helpers.archive_tracker_labels")
         mock_profile = mocker.MagicMock()
         mocker.patch.object(User, "profile", mock_profile)
         client.force_login(superuser)
@@ -404,6 +406,7 @@ class TestRewardsAddAllocationsView:
         mock_update = mocker.patch(
             "rewards.views.Contribution.objects.update_issue_statuses_for_addresses"
         )
+        mocker.patch("rewards.helpers.archive_tracker_labels")
         mock_profile = mocker.MagicMock()
         mocker.patch.object(User, "profile", mock_profile)
         client.force_login(superuser)
@@ -437,6 +440,7 @@ class TestRewardsAddAllocationsView:
         mock_update = mocker.patch(
             "rewards.views.Contribution.objects.update_issue_statuses_for_addresses"
         )
+        mocker.patch("rewards.helpers.archive_tracker_labels")
         client.force_login(superuser)
         response = client.post(reverse("add_allocations"))
         assert response.status_code == 204
