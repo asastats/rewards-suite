@@ -177,13 +177,12 @@ class TestIssuesMainPrepareFunctions:
     def test_issues_main_contributor_link_functionality(self, mocker):
         handle = "handle"
         contributor = mocker.MagicMock()
-        url = "http://example.com"
-        contributor.get_absolute_url.return_value = url
+        contributor.get_absolute_url.return_value = "/contributor/179"
         mocked_contributor = mocker.patch(
             "issues.main.Contributor.objects.from_handle", return_value=contributor
         )
         returned = _contributor_link(handle)
-        assert returned == f"[{handle}]({url})"
+        assert returned == f"[{handle}](https://rewards.asastats.com/contributor/179)"
         mocked_contributor.assert_called_once_with(handle)
 
     # # _prepare_issue_body_from_contribution
