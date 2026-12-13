@@ -565,3 +565,11 @@ now set by the invalidate action; `counted_q()` (not invalidated, issue not
 wontfix) filters every total and count, the contributor page files flagged
 ones under Invalidated, `pending_allocation()` skips them, and the cycle page
 lists them with an "Invalidated" badge. Counts now leave out wontfix too.
+
+## rewardsweb/core/views.py: CycleDetailView ordering (2026-12-13)
+
+The cycle page listed contributions by `-id` only, so the 36 invalidated
+tracker rows of cycle 48 sat among the real ones. They are now ordered
+`("invalidated", "-id")`: newest valid contributions first, invalidated ones
+at the end, newest first among them (user's request). Wontfix-issue rows are
+not moved; only the `invalidated` flag counts here.

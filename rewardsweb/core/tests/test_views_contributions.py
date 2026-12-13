@@ -1945,6 +1945,30 @@ class TestCycleDetailView:
         prefetched_contributions = cycle_from_queryset.prefetched_contributions
         assert prefetched_contributions == [contribution3, contribution2, contribution1]
 
+    @pytest.mark.django_db
+    def test_cycledetailview_get_queryset_puts_invalidated_last(self):
+        cycle = Cycle.objects.create(start="2025-09-08")
+        contributor = Contributor.objects.create(name="test_contributor")
+        platform = SocialPlatform.objects.create(name="GitHub")
+        reward_type = RewardType.objects.create(label="BUG", name="Bug Fix")
+        reward = Reward.objects.create(type=reward_type, level=1, amount=1000)
+        kwargs = dict(
+            cycle=cycle, contributor=contributor, platform=platform, reward=reward
+        )
+        contribution1 = Contribution.objects.create(**kwargs)
+        contribution2 = Contribution.objects.create(invalidated=True, **kwargs)
+        contribution3 = Contribution.objects.create(**kwargs)
+        contribution4 = Contribution.objects.create(invalidated=True, **kwargs)
+
+        cycle_from_queryset = CycleDetailView().get_queryset().first()
+
+        assert cycle_from_queryset.prefetched_contributions == [
+            contribution3,
+            contribution1,
+            contribution4,
+            contribution2,
+        ]
+
 
 @pytest.mark.django_db
 class TestDbCycleDetailView:
