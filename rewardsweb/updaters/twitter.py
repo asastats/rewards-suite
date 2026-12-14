@@ -3,10 +3,11 @@
 import logging
 import re
 
-import tweepy
+import requests
 
 from trackers.config import twitter_config
 from trackers.models import Mention
+from trackers.xapi import XApiClient
 from updaters.base import BaseUpdater
 
 logger = logging.getLogger(__name__)
@@ -16,7 +17,7 @@ class TwitterUpdater(BaseUpdater):
     """Main class for retrieving and adding X/Twitter messages.
 
     :var TwitterUpdater.client: authenticated Twitter client
-    :type TwitterUpdater.client: :class:`tweepy.Client`
+    :type TwitterUpdater.client: :class:`trackers.xapi.XApiClient`
     """
 
     def __init__(self, *args, **kwargs):
@@ -28,7 +29,7 @@ class TwitterUpdater(BaseUpdater):
         super().__init__(*args, **kwargs)
 
         config = twitter_config()
-        self.client = tweepy.Client(
+        self.client = XApiClient(
             bearer_token=config["bearer_token"],
             consumer_key=config["consumer_key"],
             consumer_secret=config["consumer_secret"],
@@ -59,8 +60,8 @@ class TwitterUpdater(BaseUpdater):
         :type tweet_id_match: :class:`re.Match`
         :var tweet_id: unique tweet identifier
         :type tweet_id: str
-        :var response: Tweepy client's response object
-        :type response: :class:`requests.Response`
+        :var response: X API client's response object
+        :type response: :class:`types.SimpleNamespace`
         :return: True for success, False otherwise
         :rtype: Boolean
         """
@@ -75,12 +76,10 @@ class TwitterUpdater(BaseUpdater):
                 text=text, in_reply_to_tweet_id=tweet_id
             )
             if not response.data:
-                logger.error(
-                    f"Failed to add reply: {response.status_code} - {response.text}"
-                )
+                logger.error(f"Failed to add reply to tweet_id {tweet_id}: no data")
                 return False
 
-        except tweepy.TweepyException as e:
+        except requests.RequestException as e:
             logger.error(f"Error replying to tweet: {e}")
             return False
 

@@ -17,22 +17,16 @@ class TestTrackersTwitter:
 
     # __init__
     def test_trackers_twittertracker_init_success(self, mocker, twitter_config):
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
-        mock_client.assert_called_once_with(
-            bearer_token="test_bearer_token",
-            consumer_key="test_consumer_key",
-            consumer_secret="test_consumer_secret",
-            access_token="test_access_token",
-            access_token_secret="test_access_token_secret",
-        )
+        mock_client.assert_called_once_with("test_bearer_token")
         assert instance.target_user_id == twitter_config["target_user_id"]
 
     # _get_original_tweet_info
     def test_trackers_twittertracker_get_original_tweet_info_success(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet_data = mocker.MagicMock()
         mock_tweet_data.id = "original_tweet_123"
@@ -61,7 +55,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_original_tweet_info_no_data(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_response = mocker.MagicMock()
         mock_response.data = None
@@ -76,7 +70,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_original_tweet_info_no_users(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet_data = mocker.MagicMock()
         mock_tweet_data.id = "original_tweet_123"
@@ -98,7 +92,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_original_tweet_info_user_not_found(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet_data = mocker.MagicMock()
         mock_tweet_data.id = "original_tweet_123"
@@ -124,7 +118,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_original_tweet_info_exception(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         instance.logger = mocker.MagicMock()
         instance.client.get_tweet.side_effect = Exception("API error")
@@ -144,7 +138,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_extract_reply_mention_data_with_reply(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_ref_tweet = mocker.MagicMock()
@@ -173,7 +167,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_extract_reply_mention_data_no_referenced_tweets(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.referenced_tweets = None
@@ -190,7 +184,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_extract_reply_mention_data_no_reply_type(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_ref_tweet = mocker.MagicMock()
@@ -215,7 +209,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_content_with_text(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.text = (
@@ -226,7 +220,7 @@ class TestTrackersTwitter:
         assert result == mock_tweet.text
 
     def test_trackers_twittertracker_get_content_no_text(self, mocker, twitter_config):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.text = None
@@ -236,7 +230,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_content_empty_text(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.text = ""
@@ -246,7 +240,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_content_no_text_attr(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
 
         # Create a simple mock without MagicMock's automatic attribute creation
@@ -261,7 +255,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_timestamp_with_created_at(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.created_at = datetime(2023, 1, 1, 12, 0, 0)
@@ -271,7 +265,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_timestamp_no_created_at(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.created_at = None
@@ -282,7 +276,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_get_timestamp_no_created_at_attr(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
 
         # Create a simple mock without MagicMock's automatic attribute creation
@@ -298,7 +292,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_extract_mention_data_reply(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.author_id = "user123"
@@ -330,7 +324,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_extract_mention_data_no_reply(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.author_id = "user123"
@@ -350,7 +344,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_extract_mention_data_no_contributor_in_reply(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.author_id = "user123"
@@ -373,7 +367,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_extract_mention_data_no_suggester_in_user_map(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.author_id = "unknown_user"
@@ -392,7 +386,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_extract_mention_data_no_text(
         self, mocker, twitter_config
     ):
-        mocker.patch("tweepy.Client")
+        mocker.patch("trackers.twitter.XApiClient")
         instance = TwitterTracker(lambda x: None, twitter_config)
         mock_tweet = mocker.MagicMock()
         mock_tweet.author_id = "user123"
@@ -414,7 +408,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_run_wrapper_calls_base_run(
         self, mocker, twitter_config
     ):
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("trackers.twitter.XApiClient")
         mock_user = mocker.MagicMock()
         mock_user_data = mocker.MagicMock()
         mock_user_data.id = "12345"
@@ -436,7 +430,7 @@ class TestTrackersTwitter:
 
     # check_mentions
     def test_trackers_twittertracker_check_mentions_found(self, mocker, twitter_config):
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("trackers.twitter.XApiClient")
         mock_user = mocker.MagicMock()
         mock_user_data = mocker.MagicMock()
         mock_user_data.id = "12345"
@@ -475,7 +469,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_check_mentions_no_data(
         self, mocker, twitter_config
     ):
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("trackers.twitter.XApiClient")
         mock_user = mocker.MagicMock()
         mock_user_data = mocker.MagicMock()
         mock_user_data.id = "12345"
@@ -491,7 +485,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_check_mentions_no_users_in_includes(
         self, mocker, twitter_config
     ):
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("trackers.twitter.XApiClient")
         mock_user = mocker.MagicMock()
         mock_user_data = mocker.MagicMock()
         mock_user_data.id = "12345"
@@ -515,7 +509,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_check_mentions_exception(
         self, mocker, twitter_config
     ):
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("trackers.twitter.XApiClient")
         mock_user = mocker.MagicMock()
         mock_user_data = mocker.MagicMock()
         mock_user_data.id = "12345"
@@ -535,7 +529,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_check_mentions_already_processed(
         self, mocker, twitter_config
     ):
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("trackers.twitter.XApiClient")
         mock_user = mocker.MagicMock()
         mock_user_data = mocker.MagicMock()
         mock_user_data.id = "12345"
@@ -559,7 +553,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_check_mentions_process_mention_false(
         self, mocker, twitter_config
     ):
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("trackers.twitter.XApiClient")
         mock_user = mocker.MagicMock()
         mock_user_data = mocker.MagicMock()
         mock_user_data.id = "12345"
@@ -586,7 +580,7 @@ class TestTrackersTwitter:
     def test_trackers_twittertracker_run_mentions_found_logging(
         self, mocker, twitter_config
     ):
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("trackers.twitter.XApiClient")
         mock_user = mocker.MagicMock()
         mock_user_data = mocker.MagicMock()
         mock_user_data.id = "12345"

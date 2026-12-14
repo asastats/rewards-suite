@@ -2,7 +2,7 @@
 
 import re
 
-from tweepy.errors import BadRequest, TweepyException
+import requests
 
 from updaters.base import BaseUpdater
 from updaters.twitter import TwitterUpdater
@@ -29,7 +29,7 @@ class TestUpdatersTwitterTwitterUpdater:
         mock_config = mocker.patch(
             "updaters.twitter.twitter_config", return_value=twitter_config
         )
-        mock_client = mocker.patch("tweepy.Client")
+        mock_client = mocker.patch("updaters.twitter.XApiClient")
         instance = TwitterUpdater(1, 2, foo="bar")
         mock_init.assert_called_once_with(1, 2, foo="bar")
         mock_config.assert_called_once_with()
@@ -133,10 +133,10 @@ class TestUpdatersTwitterTwitterUpdater:
             text="Test reply text", in_reply_to_tweet_id="1234567890"
         )
         mock_logger.error.assert_called_once_with(
-            "Failed to add reply: 400 - Bad Request"
+            "Failed to add reply to tweet_id 1234567890: no data"
         )
 
-    def test_updaters_twitter_twitterupdater_add_reply_to_message_tweepy_exception(
+    def test_updaters_twitter_twitterupdater_add_reply_to_message_request_exception(
         self, mocker
     ):
         # Arrange
@@ -145,7 +145,9 @@ class TestUpdatersTwitterTwitterUpdater:
         mock_match.group.return_value = "1234567890"
         mock_search.return_value = mock_match
         mock_client = mocker.MagicMock()
-        mock_client.create_tweet.side_effect = TweepyException("Twitter API error")
+        mock_client.create_tweet.side_effect = requests.RequestException(
+            "Twitter API error"
+        )
         mock_logger = mocker.patch("updaters.twitter.logger")
         # Act
         updater = TwitterUpdater()
@@ -293,7 +295,9 @@ class TestUpdatersTwitterTwitterUpdater:
         mock_client.create_tweet.assert_called_once_with(
             text="Test reply", in_reply_to_tweet_id="1111111111"
         )
-        mock_logger.error.assert_called_once_with("Failed to add reply: 200 - OK")
+        mock_logger.error.assert_called_once_with(
+            "Failed to add reply to tweet_id 1111111111: no data"
+        )
 
     def test_updaters_twitter_twitterupdater_add_reply_to_message_with_badrequest(
         self, mocker
@@ -304,10 +308,9 @@ class TestUpdatersTwitterTwitterUpdater:
         mock_match.group.return_value = "2222222222"
         mock_search.return_value = mock_match
         mock_client = mocker.MagicMock()
-        response = mocker.MagicMock()
-        response.status_code = 405
-        response.reason = "Bad Request: Tweet text is too long"
-        mock_client.create_tweet.side_effect = BadRequest(response)
+        mock_client.create_tweet.side_effect = requests.HTTPError(
+            "400 Bad Request: Tweet text is too long"
+        )
         mock_logger = mocker.patch("updaters.twitter.logger")
         # Act
         updater = TwitterUpdater()
@@ -322,7 +325,7 @@ class TestUpdatersTwitterTwitterUpdater:
             text="A" * 281, in_reply_to_tweet_id="2222222222"
         )
         mock_logger.error.assert_called_once_with(
-            "Error replying to tweet: 405 Bad Request: Tweet text is too long"
+            "Error replying to tweet: 400 Bad Request: Tweet text is too long"
         )
 
     def test_updaters_twitter_twitterupdater_add_reply_to_message_with_mixed_case_url(
@@ -362,8 +365,7 @@ class TestUpdatersTwitterTwitterUpdater:
         mock_match.group.return_value = "4444444444"
         mock_search.return_value = mock_match
         mock_client = mocker.MagicMock()
-        # Simulate a connection error that tweepy might wrap
-        mock_client.create_tweet.side_effect = TweepyException(
+        mock_client.create_tweet.side_effect = requests.ConnectionError(
             "Failed to send request: Connection timed out"
         )
         mock_logger = mocker.patch("updaters.twitter.logger")
