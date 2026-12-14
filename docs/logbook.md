@@ -625,3 +625,14 @@ database archives it. A tracker failure never undoes the allocation (it is
 already on chain); it lists the issue numbers in one warning toast, to be
 swapped by hand. The labels agree with what a re-import from GitHub expects
 (`archived` -> ARCHIVED).
+
+## .github/workflows/build-contract.yml: `pull_request`, not `pull_request_target` (2026-12-14)
+
+Every run failed before any job started: "GitHub restricts
+`pull_request_target` on public repositories by default". GitHub rejects the
+whole workflow file for it, so the push runs on main failed too. The trigger
+never did what it seemed to: under `pull_request_target` `actions/checkout`
+takes the base branch, so a PR's contract tests ran main's code, with the
+Codecov secret available. `pull_request`, as in build.yml, molecule.yml and
+ansible-lint.yml, runs the PR's own code without secrets (Codecov upload from
+a fork PR goes tokenless or is skipped; the tests still run).
