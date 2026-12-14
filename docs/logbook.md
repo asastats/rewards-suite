@@ -636,3 +636,31 @@ takes the base branch, so a PR's contract tests ran main's code, with the
 Codecov secret available. `pull_request`, as in build.yml, molecule.yml and
 ansible-lint.yml, runs the PR's own code without secrets (Codecov upload from
 a fork PR goes tokenless or is skipped; the tests still run).
+
+## rewardsweb/trackers/xapi.py: tweepy replaced; oauthlib 4 (2026-12-14)
+
+Dependabot alerts 219, 220, 295, 300: oauthlib 3.3.1 (fixed in 4.0.0/4.0.1).
+No Dependabot PR could be opened: tweepy (4.17.0 and master) requires
+`oauthlib<4` (upstream PR tweepy#2245 open), while django-allauth 65.23.1
+requires `oauthlib>=4.0.1`. tweepy blocked both upgrades. The four bugs are in
+oauthlib's provider endpoints, which nothing here uses (allauth is a client,
+the tracker reads with the bearer token); the user chose to remove tweepy
+rather than dismiss the alerts (2026-12-14), so allauth's future fixes are not
+held back either.
+
+`XApiClient` covers the three calls the code made: `get_tweet` and
+`get_users_mentions` with the app-only bearer token (tracker), `create_tweet`
+signed with OAuth 1.0a user keys through `requests_oauthlib.OAuth1`, as tweepy
+did (`TwitterUpdater`, the closing reply to the reporter since 937e8f1). Tweets
+keep tweepy's types (int `id`/`author_id`, parsed `created_at`) so the ids
+stored in `Mention` compare as before. A non-2xx answer raises
+`requests.HTTPError` carrying X's error text, the updater catches
+`requests.RequestException` (was `TweepyException`). requests-oauthlib is
+now a direct requirement (also pulled by atlassian-python-api).
+
+base.txt sets the floors `django-allauth>=65.23.1` and `oauthlib>=4.0.1`
+because the normal deploy installs with `state: present`: without them the
+server keeps 3.3.1. allauth 65.19-65.23 backwards-incompatible notes are IdP
+only. oauthlib 4.0 breaking changes are provider side only. Not checked
+against the live X API from here: the first mention and the first reply after
+deploy are the check.

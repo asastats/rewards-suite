@@ -2,16 +2,15 @@
 
 from datetime import datetime
 
-import tweepy
-
 from trackers.base import BaseMentionTracker
+from trackers.xapi import XApiClient
 
 
 class TwitterTracker(BaseMentionTracker):
     """Tracker for Twitter mentions of the bot account.
 
     :var TwitterTracker.client: authenticated Twitter client
-    :type TwitterTracker.client: :class:`tweepy.Client`
+    :type TwitterTracker.client: :class:`XApiClient`
     :var TwitterTracker.target_user_id: Twitter user ID to track
     :type TwitterTracker.target_user_id: str`
     """
@@ -26,13 +25,7 @@ class TwitterTracker(BaseMentionTracker):
         """
         super().__init__("twitter", parse_message_callback)
 
-        self.client = tweepy.Client(
-            bearer_token=config["bearer_token"],
-            consumer_key=config["consumer_key"],
-            consumer_secret=config["consumer_secret"],
-            access_token=config["access_token"],
-            access_token_secret=config["access_token_secret"],
-        )
+        self.client = XApiClient(config["bearer_token"])
 
         self.target_user_id = config["target_user_id"]
 
@@ -47,7 +40,7 @@ class TwitterTracker(BaseMentionTracker):
         :param referenced_tweet_id: ID of the referenced tweet
         :type referenced_tweet_id: str
         :var original_tweet: response from Twitter API for the referenced tweet
-        :type original_tweet: :class:`tweepy.models.Response`
+        :type original_tweet: :class:`types.SimpleNamespace`
         :var contribution_url: URL to the original tweet
         :type contribution_url: str
         :var contributor: username of the original tweet author
@@ -57,7 +50,7 @@ class TwitterTracker(BaseMentionTracker):
         :var original_user_map: mapping of user IDs to user objects
         :type original_user_map: dict
         :var author: user object of the original tweet author
-        :type author: :class:`tweepy.models.User`
+        :type author: :class:`types.SimpleNamespace`
         :return: tuple of (contribution_url, contributor_username, contribution)
         :rtype: tuple
         """
@@ -95,7 +88,7 @@ class TwitterTracker(BaseMentionTracker):
         """Extract data for reply mentions.
 
         :param tweet: Twitter tweet object
-        :type tweet: :class:`tweepy.models.Tweet`
+        :type tweet: :class:`types.SimpleNamespace`
         :param user_map: mapping of user IDs to usernames
         :type user_map: dict
         :var contribution_url: URL to the contribution tweet
@@ -105,7 +98,7 @@ class TwitterTracker(BaseMentionTracker):
         :var contribution: text of the original tweet
         :type contribution: str
         :var ref: referenced tweet object
-        :type ref: :class:`tweepy.models.ReferencedTweet`
+        :type ref: :class:`types.SimpleNamespace`
         :return: tuple of (contribution_url, contributor, contribution)
         :rtype: tuple
         """
@@ -127,7 +120,7 @@ class TwitterTracker(BaseMentionTracker):
         """Safely get content preview from tweet text.
 
         :param tweet: Twitter tweet object
-        :type tweet: :class:`tweepy.models.Tweet`
+        :type tweet: :class:`types.SimpleNamespace`
         :return: content preview string
         :rtype: str
         """
@@ -140,7 +133,7 @@ class TwitterTracker(BaseMentionTracker):
         """Safely get timestamp from tweet.
 
         :param tweet: Twitter tweet object
-        :type tweet: :class:`tweepy.models.Tweet`
+        :type tweet: :class:`types.SimpleNamespace`
         :return: seconds since epoch
         :rtype: int
         """
@@ -153,7 +146,7 @@ class TwitterTracker(BaseMentionTracker):
         """Extract standardized data from Twitter mention.
 
         :param tweet: Twitter tweet object
-        :type tweet: :class:`tweepy.models.Tweet`
+        :type tweet: :class:`types.SimpleNamespace`
         :param user_map: mapping of user IDs to usernames
         :type user_map: dict
         :var suggester_username: username of the user who mentioned the bot
@@ -206,11 +199,11 @@ class TwitterTracker(BaseMentionTracker):
         :var mention_count: number of new mentions found
         :type mention_count: int
         :var mentions: recent mentions from Twitter API
-        :type mentions: :class:`tweepy.models.Response`
+        :type mentions: :class:`types.SimpleNamespace`
         :var user_map: mapping of user IDs to usernames from API response
         :type user_map: dict
         :var tweet: individual tweet from mentions
-        :type tweet: :class:`tweepy.models.Tweet`
+        :type tweet: :class:`types.SimpleNamespace`
         :var data: extracted mention data
         :type data: dict
         :return: number of new mentions processed
