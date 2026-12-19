@@ -141,6 +141,7 @@ def twitterapiio_config():
     """
     return {
         "api_key": get_env_variable("TRACKER_TWITTERAPIIO_API_KEY", ""),
+        "blipbird_api_key": get_env_variable("TRACKER_BLIPBIRD_API_KEY", "").strip(),
         "target_handle": get_env_variable("TRACKER_TWITTERAPIIO_TARGET_HANDLE", ""),
         "batch_size": int(get_env_variable("TRACKER_TWITTERAPIIO_BATCH_SIZE", 10)),
         "starting_timestamp": int(

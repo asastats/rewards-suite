@@ -305,6 +305,7 @@ class TestTrackersConfig:
         result = twitterapiio_config()
         expected_config = {
             "api_key": "",
+            "blipbird_api_key": "",
             "target_handle": "",
             "batch_size": 10,
             "starting_timestamp": 0,
@@ -324,6 +325,7 @@ class TestTrackersConfig:
         result = twitterapiio_config()
         expected_config = {
             "api_key": "test_api",
+            "blipbird_api_key": "",
             "target_handle": "test_handle",
             "batch_size": 10,
             "starting_timestamp": 12345,
@@ -332,10 +334,20 @@ class TestTrackersConfig:
         assert result == expected_config
         calls = [
             mocker.call("TRACKER_TWITTERAPIIO_API_KEY", ""),
+            mocker.call("TRACKER_BLIPBIRD_API_KEY", ""),
             mocker.call("TRACKER_TWITTERAPIIO_TARGET_HANDLE", ""),
             mocker.call("TRACKER_TWITTERAPIIO_BATCH_SIZE", 10),
             mocker.call("TRACKER_TWITTERAPIIO_STARTING_TIMESTAMP", 0),
             mocker.call("TRACKER_TWITTERAPIIO_POLL_INTERVAL", 15),
         ]
         mock_env.assert_has_calls(calls, any_order=True)
-        assert mock_env.call_count == 5
+        assert mock_env.call_count == 6
+
+
+def test_blipbird_key_is_separate(monkeypatch):
+    """Reading a new key should leave the original setting unchanged."""
+    monkeypatch.setenv("TRACKER_BLIPBIRD_API_KEY", " new ")
+    monkeypatch.setenv("TRACKER_TWITTERAPIIO_API_KEY", "legacy")
+    config = twitterapiio_config()
+    assert config["blipbird_api_key"] == "new"
+    assert config["api_key"] == "legacy"
