@@ -38,7 +38,13 @@ class TwitterapiioTracker(BaseMentionTracker):
         :type config: dict
         """
         super().__init__("twitterapiio", parse_message_callback)
-        self.api_key = config["api_key"]
+        blipbird_key = config.get("blipbird_api_key")
+        self.api_key = blipbird_key or config["api_key"]
+        self.base_url = (
+            "https://api.blipbird.com/twitter"
+            if blipbird_key
+            else TWITTERAPIIO_BASE_URL
+        )
         self.target_handle = config["target_handle"]
         self.batch_size = config["batch_size"]
         self.starting_timestamp = config["starting_timestamp"]
@@ -86,12 +92,21 @@ class TwitterapiioTracker(BaseMentionTracker):
         encoded_params = urlencode(params, safe=",")
         try:
             response = requests.get(
-                f"{TWITTERAPIIO_BASE_URL}/tweets?{encoded_params}", headers=headers
+                f"{self.base_url}/tweets?{encoded_params}",
+                headers=headers,
+                timeout=30,
+                allow_redirects=False,
             )
             response.raise_for_status()
+            if response.status_code in range(300, 400):
+                return {}
             data = response.json()
 
-            if data.get("status") == "success" and data.get("tweets"):
+            if (
+                data.get("status", "success") == "success"
+                and not data.get("error")
+                and data.get("tweets")
+            ):
                 return {tweet["id"]: tweet for tweet in data["tweets"]}
 
             else:
@@ -147,23 +162,31 @@ class TwitterapiioTracker(BaseMentionTracker):
             params["query"] += formatted
 
         cursor = ""
+        seen_cursors = set()
         mentions_batch = []
 
         while True:
             params["cursor"] = cursor
             try:
                 response = requests.get(
-                    f"{TWITTERAPIIO_BASE_URL}/tweet/advanced_search",
+                    f"{self.base_url}/tweet/advanced_search",
                     headers=headers,
                     params=params,
+                    timeout=30,
+                    allow_redirects=False,
                 )
                 response.raise_for_status()
+                if response.status_code in range(300, 400):
+                    break
                 data = response.json()
 
             except (requests.exceptions.RequestException, json.JSONDecodeError) as e:
                 self.logger.error(f"An error occurred while fetching mentions: {e}")
                 break
 
+            if data.get("error") or data.get("status") in ("error", "failed"):
+                self.logger.error("X mention search returned an error")
+                break
             tweets_page = data.get("tweets", [])
             mentions_batch.extend(tweets_page)
 
@@ -195,6 +218,10 @@ class TwitterapiioTracker(BaseMentionTracker):
             cursor = data.get("next_cursor", "")
             if not data.get("has_next_page") or not cursor:
                 break
+            if cursor in seen_cursors:
+                self.logger.warning("Stopping X mention search on a repeated cursor")
+                break
+            seen_cursors.add(cursor)
 
     def extract_mention_data(self, mention):
         """Extract relevant data from a mention tweet.

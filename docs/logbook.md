@@ -664,3 +664,30 @@ server keeps 3.3.1. allauth 65.19-65.23 backwards-incompatible notes are IdP
 only. oauthlib 4.0 breaking changes are provider side only. Not checked
 against the live X API from here: the first mention and the first reply after
 deploy are the check.
+
+---
+
+## rewardsweb/trackers/twitterapiio.py: Blipbird replaces TwitterAPI.io (2026-12-21)
+
+TwitterAPI.io closed on 2026-12-19; every request answers 410
+`service_discontinued` (checked 2026-12-21). `check_mentions` logs a failed
+request as "Found 0 new mentions" in `MentionLog`, so the outage shows only in
+the tracker's log file.
+
+The change is GitHub PR #332, written by a Blipbird employee (disclosed there),
+plus the deploy setting it lacked: `TRACKER_BLIPBIRD_API_KEY` in the
+`projectsetup` role's `environment.yml`, without which the key never reaches
+the server. With that key set both requests go to `api.blipbird.com`; without
+it the old service is used. The module, tracker and platform name stay
+`twitterapiio`, because the checkpoint and the processed mentions are stored
+under that name.
+
+Default poll interval 15 -> 30 minutes (user, 2026-12-21). Blipbird charges
+$0.0003 even for an empty search, so polling is nearly the whole cost: about
+$0.44 a month at 30 minutes, $0.87 at 15 (measured 95-96 polls a day; 36
+mentions, 28 replies, saved in December). The smallest top-up is $20 and expires after 12
+months.
+
+A mention that is skipped (handle not in the text, case-sensitive) or fails is
+not saved, so it is fetched and charged again on every poll until a newer one
+is processed. Not checked against the live Blipbird API from here.
