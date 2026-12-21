@@ -192,6 +192,8 @@ class TestTrackersTwitterApiIOTracker:
                 "cursor": "",
             },
             headers={"X-API-Key": tracker.api_key},
+            timeout=30,
+            allow_redirects=False,
         )
 
     def test_trackers_twitterapiiotracker_get_all_mentions_no_next_cursor(
@@ -633,3 +635,45 @@ class TestTrackersTwitterApiIOTracker:
         assert not any(
             "Found 0 new mentions" in c.args[0] for c in mock_logger_info.call_args_list
         )
+
+
+@pytest.mark.django_db
+def test_blipbird_mentions_and_parent_share_credentials(mocker, twitterapiio_config):
+    """Both calls use the selected provider, even with the legacy key present."""
+    get = mocker.patch("requests.get")
+    search = mocker.Mock()
+    search.status_code = 200
+    search.json.return_value = {
+        "tweets": [{"id": "123", "isReply": True, "inReplyToId": "122"}],
+        "has_next_page": False,
+    }
+    parent = mocker.Mock()
+    parent.status_code = 200
+    parent.json.return_value = {"tweets": [{"id": "122"}]}
+    get.side_effect = [search, parent]
+    config = dict(twitterapiio_config, blipbird_api_key="separate")
+    tracker = TwitterapiioTracker(lambda x: None, config)
+    mentions = list(tracker._get_all_mentions())
+    assert mentions[0]["parent_tweet"]["id"] == "122"
+    assert get.call_count == 2
+    for call in get.call_args_list:
+        assert call.args[0].startswith("https://api.blipbird.com/twitter/")
+        assert call.kwargs["headers"]["X-API-Key"] == "separate"
+        assert not call.kwargs["allow_redirects"]
+
+
+@pytest.mark.django_db
+def test_blipbird_stops_on_stuck_cursor(mocker, twitterapiio_config):
+    """An unchanged cursor must not keep the paid polling loop running."""
+    get = mocker.patch("requests.get")
+    response = mocker.Mock()
+    response.status_code = 200
+    response.json.return_value = {
+        "tweets": [],
+        "has_next_page": True,
+        "next_cursor": "abc",
+    }
+    get.side_effect = [response, response]
+    config = dict(twitterapiio_config, blipbird_api_key="separate")
+    assert list(TwitterapiioTracker(lambda x: None, config)._get_all_mentions()) == []
+    assert get.call_count == 2
