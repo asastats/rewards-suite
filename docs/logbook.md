@@ -691,3 +691,45 @@ months.
 A mention that is skipped (handle not in the text, case-sensitive) or fails is
 not saved, so it is fetched and charged again on every poll until a newer one
 is processed. Not checked against the live Blipbird API from here.
+
+Correction (2026-12-31): Blipbird charges $0.30 per 1,000 tweets returned, with
+$0.0003 as the minimum for a search, not $0.0003 for every search.
+
+---
+
+## rewardsweb/trackers/twitterapiio.py: changed start times, EveryInfra (2026-12-31)
+
+Blipbird's search left out the three newest saved mentions (2026-12-08 07:52,
+12-09 03:30, 12-12 17:47 UTC), and so did EveryInfra's with the same query. Both
+find them only for some start times: with 40 different ones at each, Blipbird
+found all three 3 times and EveryInfra 8 times. Every answer had either all
+three or none, so an answer is a current or an out of date copy. The same query mostly
+repeats its answer. The cause is probably X's own search; not proven.
+
+The old tracker asked from one second after the newest saved mention, the same
+query at every poll until something new was saved, so one bad start time could
+hide everything, and a mention older than the newest saved one was lost. Now
+every poll asks from a random moment 7 to 14 days before the newest saved
+mention, and leaves out the saved ones. At 1 in 5, a day of 48 polls misses with
+a chance of about 0.00002; at Blipbird's 3 in 40, about 0.02. This assumes that
+polls are independent, which was measured over minutes, not days. The log says at
+each poll whether the answer was current, that is, included the newest saved
+mention.
+
+Saved mentions, tweets without the handle and tweets older than asked are left
+out before the parents are fetched, because each parent costs money at every
+poll. The last kind is real: EveryInfra returned a tweet from before the start
+time, and without the check an old mention could become a new contribution.
+
+`TRACKER_X_PROVIDER` chooses blipbird or everyinfra; without it a Blipbird key
+selects Blipbird, as before. EveryInfra is a POST with other field names,
+converted in `_from_everyinfra`. Its search gives no parent's ID (0 of 83
+replies), its lookup by ID does (10 of 10 the same as Blipbird's), so a reply is
+looked up first. If the ID is still unknown the reply is left for a later poll:
+saved without a parent it would credit the suggester for good. A page holds 20
+posts; only a full page is followed by the next.
+
+Cost at 30 minutes, now that answers are rarely empty: EveryInfra $0.000792 a page,
+about $1.14 a month; Blipbird $0.0003 a tweet, about $1.30 to $2.60 with 3 to 6
+tweets an answer. Not run against either live service from here; the read-only
+check is in the deploy steps.

@@ -1,6 +1,7 @@
-"Module containing class for tracking mentions on X using TwitterAPI.io."
+"Module containing class for tracking mentions on X using a paid search service."
 
 import json
+import random
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 
@@ -10,16 +11,28 @@ from trackers.base import BaseMentionTracker
 from trackers.models import Mention
 
 TWITTERAPIIO_BASE_URL = "https://api.twitterapi.io/twitter"
+BLIPBIRD_BASE_URL = "https://api.blipbird.com/twitter"
+EVERYINFRA_URL = "https://api.everyinfra.com/api/v1/social"
+EVERYINFRA_PAGE_SIZE = 20
+
+PROVIDERS = ("twitterapiio", "blipbird", "everyinfra")
+
+# Search answers are often out of date, depending on the exact start time, so every
+# poll asks from another one in this range before the newest saved mention. See
+# docs/logbook.md before making it fixed.
+LOOKBACK_SECONDS = (7 * 86400, 14 * 86400)
 
 
 class TwitterapiioTracker(BaseMentionTracker):
-    """Tracker for Twitter mentions of a specific account using the TwitterAPI.io service.
+    """Tracker for Twitter mentions of a specific account using a paid search service.
 
     This class handles fetching new mentions, retrieving the parent tweets of replies
     in efficient batches, and saving the timestamp of the last processed mention
     to avoid reprocessing.
 
-    :var TwitterapiioTracker.api_key: API key for the TwitterAPI.io service
+    :var TwitterapiioTracker.provider: service in use, one of ``PROVIDERS``
+    :type TwitterapiioTracker.provider: str
+    :var TwitterapiioTracker.api_key: API key for the service in use
     :type TwitterapiioTracker.api_key: str
     :var TwitterapiioTracker.target_handle: Twitter screen name of the account to track
     :type TwitterapiioTracker.target_handle: str
@@ -39,17 +52,25 @@ class TwitterapiioTracker(BaseMentionTracker):
         """
         super().__init__("twitterapiio", parse_message_callback)
         blipbird_key = config.get("blipbird_api_key")
-        self.api_key = blipbird_key or config["api_key"]
+        self.provider = config.get("provider") or (
+            "blipbird" if blipbird_key else "twitterapiio"
+        )
+        if self.provider not in PROVIDERS:
+            raise ValueError(f"Unknown TRACKER_X_PROVIDER: {self.provider}")
+
+        self.api_key = {
+            "twitterapiio": config["api_key"],
+            "blipbird": blipbird_key,
+            "everyinfra": config.get("everyinfra_api_key"),
+        }[self.provider]
         self.base_url = (
-            "https://api.blipbird.com/twitter"
-            if blipbird_key
-            else TWITTERAPIIO_BASE_URL
+            BLIPBIRD_BASE_URL if self.provider == "blipbird" else TWITTERAPIIO_BASE_URL
         )
         self.target_handle = config["target_handle"]
         self.batch_size = config["batch_size"]
         self.starting_timestamp = config["starting_timestamp"]
 
-        self.logger.info("TwitterAPI.io tracker initialized")
+        self.logger.info(f"X tracker initialized, provider: {self.provider}")
         self.log_action(
             "initialized", f"Tracking mentions for handle: {self.target_handle}"
         )
@@ -68,15 +89,120 @@ class TwitterapiioTracker(BaseMentionTracker):
         dt = datetime.strptime(created_at, "%a %b %d %H:%M:%S %z %Y")
         return int(dt.timestamp())
 
+    @staticmethod
+    def _from_everyinfra(data):
+        """Convert an EveryInfra answer to the shape the other two services use.
+
+        :param data: decoded JSON answer
+        :type data: dict
+        :var tweets: converted tweets
+        :type tweets: list
+        :return: dict
+        """
+        rows = data.get("results") or []
+        tweets = []
+        for row in rows:
+            tweet_id = str(row["id"])
+            parent_id = row.get("reply_to_id")
+            thread_id = row.get("conversation_id")
+            tweets.append(
+                {
+                    "id": tweet_id,
+                    "text": row.get("text") or "",
+                    "author": {"userName": row["author_username"]},
+                    "createdAt": datetime.fromisoformat(row["posted_at"])
+                    .astimezone(timezone.utc)
+                    .strftime("%a %b %d %H:%M:%S +0000 %Y"),
+                    "isReply": bool(
+                        row.get("is_reply")
+                        or parent_id
+                        or (thread_id and str(thread_id) != tweet_id)
+                    ),
+                    "inReplyToId": str(parent_id) if parent_id else None,
+                }
+            )
+        token = data.get("next_page_token") or (
+            rows[0].get("next_page_token") if rows else None
+        )
+        return {
+            "tweets": tweets,
+            "has_next_page": bool(token) and len(rows) >= EVERYINFRA_PAGE_SIZE,
+            "next_cursor": token or "",
+        }
+
+    def _request_everyinfra(self, action, params):
+        """Send a single request to EveryInfra.
+
+        :param action: name of the EveryInfra action
+        :type action: str
+        :param params: parameters of the action
+        :type params: dict
+        :return: :class:`requests.Response`
+        """
+        return requests.post(
+            EVERYINFRA_URL,
+            headers={"Authorization": f"Bearer {self.api_key}"},
+            json={"platform": "twitter", "action": action, "params": params},
+            timeout=60,
+            allow_redirects=False,
+        )
+
+    def _request_search(self, query, cursor):
+        """Request a page of search results from the service in use.
+
+        :param query: X search query
+        :type query: str
+        :param cursor: pagination cursor, empty for the first page
+        :type cursor: str
+        :return: :class:`requests.Response`
+        """
+        if self.provider == "everyinfra":
+            params = {"keyword": query, "sort": "latest"}
+            if cursor:
+                params["page_token"] = cursor
+            return self._request_everyinfra("search", params)
+
+        return requests.get(
+            f"{self.base_url}/tweet/advanced_search",
+            headers={"X-API-Key": self.api_key},
+            params={"queryType": "Latest", "query": query, "cursor": cursor},
+            timeout=30,
+            allow_redirects=False,
+        )
+
+    def _request_tweets(self, tweet_ids):
+        """Request tweets by their IDs from the service in use.
+
+        :param tweet_ids: tweet ID strings
+        :type tweet_ids: list
+        :return: :class:`requests.Response`
+        """
+        if self.provider == "everyinfra":
+            return self._request_everyinfra("posts_batch", {"urls": tweet_ids})
+
+        encoded_params = urlencode({"tweet_ids": ",".join(tweet_ids)}, safe=",")
+        return requests.get(
+            f"{self.base_url}/tweets?{encoded_params}",
+            headers={"X-API-Key": self.api_key},
+            timeout=30,
+            allow_redirects=False,
+        )
+
+    def _decode(self, response):
+        """Return the JSON content of a response in the common shape.
+
+        :param response: response of the service in use
+        :type response: :class:`requests.Response`
+        :return: dict
+        """
+        data = response.json()
+        return self._from_everyinfra(data) if self.provider == "everyinfra" else data
+
     def _get_tweets_by_ids(self, tweet_ids):
         """Fetch details for multiple tweets by their IDs in a single API call.
 
         :param tweet_ids: A list of tweet ID strings to fetch.
         :type tweet_ids: list
-        :var headers: The request headers, including the API key.
-        :type headers: dict
-        :var params: The request parameters, containing the comma-separated tweet IDs.
-        :type params: dict
         :var response: The HTTP response from the API.
         :type response: :class:`requests.Response`
         :var data: The JSON response data from the API.
@@ -87,20 +213,12 @@ class TwitterapiioTracker(BaseMentionTracker):
         if not tweet_ids:
             return {}
 
-        headers = {"X-API-Key": self.api_key}
-        params = {"tweet_ids": ",".join(tweet_ids)}
-        encoded_params = urlencode(params, safe=",")
         try:
-            response = requests.get(
-                f"{self.base_url}/tweets?{encoded_params}",
-                headers=headers,
-                timeout=30,
-                allow_redirects=False,
-            )
+            response = self._request_tweets(tweet_ids)
             response.raise_for_status()
             if response.status_code in range(300, 400):
                 return {}
-            data = response.json()
+            data = self._decode(response)
 
             if (
                 data.get("status", "success") == "success"
@@ -127,92 +245,145 @@ class TwitterapiioTracker(BaseMentionTracker):
             self.logger.error(f"Failed to decode JSON from response: {e}")
             return {}
 
-    def _get_all_mentions(self, since_time=None):
-        """Yield Twitter mentions, fetching in batches together with parent tweet.
+    def _get_tweets_in_chunks(self, tweet_ids):
+        """Fetch any number of tweets by their IDs.
 
-        This generator fetches mentions from the TwitterAPI.io service, handles
-        pagination, and enriches reply mentions with their parent tweet data.
+        :param tweet_ids: collection of tweet ID strings
+        :type tweet_ids: iterable
+        :var size: number of tweets in a single request
+        :type size: int
+        :return: dictionary mapping tweet IDs to their tweet objects
+        :rtype: dict
+        """
+        tweet_ids = sorted(set(tweet_ids))
+        size = self.batch_size
+        if self.provider == "everyinfra":
+            size = min(size, EVERYINFRA_PAGE_SIZE)
+        tweets = {}
+        for i in range(0, len(tweet_ids), size):
+            tweets.update(self._get_tweets_by_ids(tweet_ids[i : i + size]))
+        return tweets
+
+    def _is_wanted(self, mention, since_time):
+        """Check if a found tweet is a new mention, before paying for its parent.
+
+        :param mention: tweet returned by the search
+        :type mention: dict
+        :param since_time: Unix timestamp the search was asked from
+        :type since_time: int or None
+        :return: bool
+        """
+        # The search can return tweets older than asked: never record those.
+        if (
+            since_time
+            and self._twitter_created_at_to_unix(mention["createdAt"]) < since_time
+        ):
+            return False
+
+        return f"@{self.target_handle}" in (
+            mention.get("text") or ""
+        ) and not self.is_processed(mention["id"])
+
+    def _with_parents(self, mentions):
+        """Yield mentions, replies among them together with their parent tweet.
+
+        :param mentions: new mentions
+        :type mentions: list
+        :var unresolved: replies whose parent's ID the search did not return
+        :type unresolved: list
+        :var parents: parent tweets by their IDs
+        :type parents: dict
+        :return: generator
+        """
+        if self.provider == "everyinfra":
+            unresolved = [
+                m["id"] for m in mentions if m["isReply"] and not m["inReplyToId"]
+            ]
+            for tweet_id, tweet in self._get_tweets_in_chunks(unresolved).items():
+                for mention in mentions:
+                    if mention["id"] == tweet_id:
+                        mention["inReplyToId"] = tweet["inReplyToId"]
+
+        parents = self._get_tweets_in_chunks(
+            m["inReplyToId"]
+            for m in mentions
+            if m.get("isReply") and m.get("inReplyToId")
+        )
+        for mention in mentions:
+            if mention.get("isReply"):
+                parent_id = mention.get("inReplyToId")
+                if self.provider == "everyinfra" and not parent_id:
+                    # Saving it now would credit the wrong person; the next poll retries.
+                    self.logger.warning(
+                        f"Parent of reply {mention['id']} is unknown, left for later"
+                    )
+                    continue
+
+                if parent_id in parents:
+                    mention["parent_tweet"] = parents[parent_id]
+
+            yield mention
+
+    def _get_all_mentions(self, since_time=None, saved_time=None):
+        """Yield new Twitter mentions, fetching in batches together with parent tweet.
+
+        This generator fetches mentions from the service in use, handles pagination,
+        leaves out the ones already saved, and enriches replies with their parent.
 
         :param since_time: A Unix timestamp to fetch mentions on or after this time.
         :type since_time: int, optional
+        :param saved_time: Unix timestamp of the newest saved mention
+        :type saved_time: int, optional
         :return: A generator that yields individual mention tweets, potentially with 'parent_tweet' key.
         :rtype: generator
-        :var headers: The request headers, including the API key.
-        :type headers: dict
-        :var params: The request parameters.
-        :type params: dict
+        :var query: X search query
+        :type query: str
         :var cursor: The pagination cursor from the API.
         :type cursor: str
         :var mentions_batch: A list to hold the current batch of mentions.
         :type mentions_batch: list
-        :var parent_tweet_ids: A list of unique parent tweet IDs from the batch.
-        :type parent_tweet_ids: list
-        :var parent_tweets: A dictionary mapping parent tweet IDs to tweet objects.
-        :type parent_tweets: dict
+        :var is_current: whether the answer includes the newest saved mention
+        :type is_current: bool
         """
-        headers = {"X-API-Key": self.api_key}
-        params = {
-            "queryType": "Latest",
-            "query": f"@{self.target_handle} -from:{self.target_handle}",
-        }
+        query = f"@{self.target_handle} -from:{self.target_handle}"
         if since_time:
-            formatted = datetime.fromtimestamp(since_time, tz=timezone.utc).strftime(
+            query += datetime.fromtimestamp(since_time, tz=timezone.utc).strftime(
                 " since:%Y-%m-%d_%H:%M:%S_UTC"
             )
-            params["query"] += formatted
 
         cursor = ""
         seen_cursors = set()
         mentions_batch = []
+        is_current = False
 
         while True:
-            params["cursor"] = cursor
             try:
-                response = requests.get(
-                    f"{self.base_url}/tweet/advanced_search",
-                    headers=headers,
-                    params=params,
-                    timeout=30,
-                    allow_redirects=False,
-                )
+                response = self._request_search(query, cursor)
                 response.raise_for_status()
                 if response.status_code in range(300, 400):
-                    break
-                data = response.json()
+                    return
+                data = self._decode(response)
 
             except (requests.exceptions.RequestException, json.JSONDecodeError) as e:
                 self.logger.error(f"An error occurred while fetching mentions: {e}")
-                break
+                return
 
             if data.get("error") or data.get("status") in ("error", "failed"):
                 self.logger.error("X mention search returned an error")
-                break
-            tweets_page = data.get("tweets", [])
-            mentions_batch.extend(tweets_page)
+                return
+
+            tweets_page = data.get("tweets") or []
+            if saved_time:
+                is_current = is_current or any(
+                    self._twitter_created_at_to_unix(tweet["createdAt"]) >= saved_time
+                    for tweet in tweets_page
+                )
+            mentions_batch.extend(
+                tweet for tweet in tweets_page if self._is_wanted(tweet, since_time)
+            )
 
             if len(mentions_batch) >= self.batch_size or not data.get("has_next_page"):
-                parent_tweet_ids = sorted(
-                    list(
-                        set(
-                            m["inReplyToId"]
-                            for m in mentions_batch
-                            if m.get("isReply") and m.get("inReplyToId")
-                        )
-                    )
-                )
-                parent_tweets = {}
-                for i in range(0, len(parent_tweet_ids), self.batch_size):
-                    chunk = parent_tweet_ids[i : i + self.batch_size]
-                    parent_tweets.update(self._get_tweets_by_ids(chunk))
-
-                for mention in mentions_batch:
-                    if mention.get("isReply"):
-                        parent_id = mention.get("inReplyToId")
-                        if parent_id in parent_tweets:
-                            mention["parent_tweet"] = parent_tweets[parent_id]
-
-                    yield mention
-
+                yield from self._with_parents(mentions_batch)
                 mentions_batch = []
 
             cursor = data.get("next_cursor", "")
@@ -222,6 +393,13 @@ class TwitterapiioTracker(BaseMentionTracker):
                 self.logger.warning("Stopping X mention search on a repeated cursor")
                 break
             seen_cursors.add(cursor)
+
+        if saved_time:
+            self.logger.info(
+                "X search answer is "
+                + ("current" if is_current else "out of date")
+                + f", asked from {datetime.fromtimestamp(since_time, tz=timezone.utc)}"
+            )
 
     def extract_mention_data(self, mention):
         """Extract relevant data from a mention tweet.
@@ -271,8 +449,8 @@ class TwitterapiioTracker(BaseMentionTracker):
 
         :return: The number of new mentions found and processed.
         :rtype: int
-        :var last_timestamp: The last saved Unix timestamp retrieved from the database.
-        :type last_timestamp: int or None
+        :var saved_time: Unix timestamp of the newest saved mention
+        :type saved_time: int or None
         :var start_time: The Unix timestamp from which to start fetching new mentions.
         :type start_time: int or None
         :var mentions_found: A counter for the number of new mentions found and processed.
@@ -286,20 +464,22 @@ class TwitterapiioTracker(BaseMentionTracker):
         :var data: Standardized mention data prepared for processing.
         :type data: dict
         """
-        last_timestamp = (
-            Mention.objects.last_processed_timestamp(self.platform_name)
-            or self.starting_timestamp
-        )
-        if not last_timestamp:
+        saved_time = Mention.objects.last_processed_timestamp(self.platform_name)
+        if saved_time:
+            start_time = saved_time - random.randint(*LOOKBACK_SECONDS)
+        elif self.starting_timestamp:
+            start_time = self.starting_timestamp + 1
+        else:
+            start_time = None
             self.logger.info(
                 "No previous timestamp found. Fetching all available mentions."
             )
 
-        start_time = last_timestamp + 1 if last_timestamp else None
-
         mentions_found = 0
         try:
-            mention_generator = self._get_all_mentions(since_time=start_time)
+            mention_generator = self._get_all_mentions(
+                since_time=start_time, saved_time=saved_time
+            )
 
             for mention in mention_generator:
                 tweet_id = mention["id"]

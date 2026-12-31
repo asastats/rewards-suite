@@ -305,7 +305,9 @@ class TestTrackersConfig:
         result = twitterapiio_config()
         expected_config = {
             "api_key": "",
+            "provider": "",
             "blipbird_api_key": "",
+            "everyinfra_api_key": "",
             "target_handle": "",
             "batch_size": 10,
             "starting_timestamp": 0,
@@ -325,7 +327,9 @@ class TestTrackersConfig:
         result = twitterapiio_config()
         expected_config = {
             "api_key": "test_api",
+            "provider": "",
             "blipbird_api_key": "",
+            "everyinfra_api_key": "",
             "target_handle": "test_handle",
             "batch_size": 10,
             "starting_timestamp": 12345,
@@ -334,14 +338,16 @@ class TestTrackersConfig:
         assert result == expected_config
         calls = [
             mocker.call("TRACKER_TWITTERAPIIO_API_KEY", ""),
+            mocker.call("TRACKER_X_PROVIDER", ""),
             mocker.call("TRACKER_BLIPBIRD_API_KEY", ""),
+            mocker.call("TRACKER_EVERYINFRA_API_KEY", ""),
             mocker.call("TRACKER_TWITTERAPIIO_TARGET_HANDLE", ""),
             mocker.call("TRACKER_TWITTERAPIIO_BATCH_SIZE", 10),
             mocker.call("TRACKER_TWITTERAPIIO_STARTING_TIMESTAMP", 0),
             mocker.call("TRACKER_TWITTERAPIIO_POLL_INTERVAL", 30),
         ]
         mock_env.assert_has_calls(calls, any_order=True)
-        assert mock_env.call_count == 6
+        assert mock_env.call_count == 8
 
 
 def test_blipbird_key_is_separate(monkeypatch):
@@ -351,3 +357,12 @@ def test_blipbird_key_is_separate(monkeypatch):
     config = twitterapiio_config()
     assert config["blipbird_api_key"] == "new"
     assert config["api_key"] == "legacy"
+
+
+def test_x_provider_is_read(monkeypatch):
+    """Case and spaces around the name of the service must not matter."""
+    monkeypatch.setenv("TRACKER_X_PROVIDER", " EveryInfra ")
+    monkeypatch.setenv("TRACKER_EVERYINFRA_API_KEY", " key ")
+    config = twitterapiio_config()
+    assert config["provider"] == "everyinfra"
+    assert config["everyinfra_api_key"] == "key"

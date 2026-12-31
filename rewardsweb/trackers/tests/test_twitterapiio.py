@@ -116,7 +116,7 @@ class TestTrackersTwitterApiIOTracker:
         mock_response_page1.status_code = 200
         mock_response_page1.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "123", "isReply": False}],
+            "tweets": [{"id": "123", "text": "@test_target_handle", "isReply": False}],
             "has_next_page": True,
             "next_cursor": "cursor123",
         }
@@ -124,7 +124,7 @@ class TestTrackersTwitterApiIOTracker:
         mock_response_page2.status_code = 200
         mock_response_page2.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "456", "isReply": False}],
+            "tweets": [{"id": "456", "text": "@test_target_handle", "isReply": False}],
             "has_next_page": False,
         }
         mock_requests_get.side_effect = [mock_response_page1, mock_response_page2]
@@ -144,7 +144,7 @@ class TestTrackersTwitterApiIOTracker:
         mock_response_page1.status_code = 200
         mock_response_page1.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "123", "isReply": False}],
+            "tweets": [{"id": "123", "text": "@test_target_handle", "isReply": False}],
             "has_next_page": True,
             "next_cursor": "cursor123",
         }
@@ -152,7 +152,7 @@ class TestTrackersTwitterApiIOTracker:
         mock_response_page2.status_code = 200
         mock_response_page2.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "456", "isReply": False}],
+            "tweets": [{"id": "456", "text": "@test_target_handle", "isReply": False}],
             "has_next_page": False,
         }
         mock_requests_get.side_effect = [mock_response_page1, mock_response_page2]
@@ -172,7 +172,14 @@ class TestTrackersTwitterApiIOTracker:
         mock_response.status_code = 200
         mock_response.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "123", "isReply": False}],
+            "tweets": [
+                {
+                    "id": "123",
+                    "text": "@test_target_handle",
+                    "isReply": False,
+                    "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
+                }
+            ],
             "has_next_page": False,
             "next_cursor": "",
         }
@@ -206,7 +213,7 @@ class TestTrackersTwitterApiIOTracker:
         mock_response.status_code = 200
         mock_response.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "123", "isReply": False}],
+            "tweets": [{"id": "123", "text": "@test_target_handle", "isReply": False}],
             "has_next_page": False,
             "next_cursor": "",
         }
@@ -225,6 +232,7 @@ class TestTrackersTwitterApiIOTracker:
         mentions_data = [
             {
                 "id": "123",
+                "text": "@test_target_handle",
                 "isReply": True,
                 "inReplyToId": "456",
             }
@@ -252,6 +260,7 @@ class TestTrackersTwitterApiIOTracker:
         mentions_data = [
             {
                 "id": "123",
+                "text": "@test_target_handle",
                 "isReply": True,
                 "inReplyToId": "456",
             }
@@ -484,9 +493,24 @@ class TestTrackersTwitterApiIOTracker:
             tracker, "_get_tweets_by_ids", return_value={}
         )
         mentions_data = [
-            {"id": "1", "isReply": True, "inReplyToId": "101"},
-            {"id": "2", "isReply": True, "inReplyToId": "102"},
-            {"id": "3", "isReply": True, "inReplyToId": "103"},
+            {
+                "id": "1",
+                "text": "@test_target_handle",
+                "isReply": True,
+                "inReplyToId": "101",
+            },
+            {
+                "id": "2",
+                "text": "@test_target_handle",
+                "isReply": True,
+                "inReplyToId": "102",
+            },
+            {
+                "id": "3",
+                "text": "@test_target_handle",
+                "isReply": True,
+                "inReplyToId": "103",
+            },
         ]
         mock_requests_get = mocker.patch("requests.get")
         mock_response = mocker.MagicMock()
@@ -505,7 +529,7 @@ class TestTrackersTwitterApiIOTracker:
     def test_trackers_twitterapiiotracker_check_mentions_last_timestamp(
         self, mocker, twitterapiio_config
     ):
-        last_timestamp = 12349
+        last_timestamp = 1765905715
         mock_last_processed = mocker.patch(
             "trackers.models.Mention.objects.last_processed_timestamp",
             new=mocker.MagicMock(return_value=last_timestamp),
@@ -513,7 +537,10 @@ class TestTrackersTwitterApiIOTracker:
         tracker = TwitterapiioTracker(lambda x: True, twitterapiio_config)
         mocker.patch.object(tracker, "_get_all_mentions", return_value=[])
         tracker.check_mentions()
-        tracker._get_all_mentions.assert_called_with(since_time=12350)
+        tracker._get_all_mentions.assert_called_once()
+        called = tracker._get_all_mentions.call_args.kwargs
+        assert called["saved_time"] == last_timestamp
+        assert 7 * 86400 <= last_timestamp - called["since_time"] <= 14 * 86400
         mock_last_processed.assert_called_once_with(tracker.platform_name)
 
     def test_trackers_twitterapiiotracker_check_mentions_last_timestamp_0(
@@ -528,7 +555,7 @@ class TestTrackersTwitterApiIOTracker:
         )
         mocker.patch.object(tracker, "_get_all_mentions", return_value=[])
         tracker.check_mentions()
-        tracker._get_all_mentions.assert_called_with(since_time=None)
+        tracker._get_all_mentions.assert_called_with(since_time=None, saved_time=None)
         mock_last_processed.assert_called_once_with(tracker.platform_name)
 
     def test_trackers_twitterapiiotracker_check_mentions_no_last_timestamp(
@@ -541,7 +568,7 @@ class TestTrackersTwitterApiIOTracker:
         tracker = TwitterapiioTracker(lambda x: True, twitterapiio_config)
         mocker.patch.object(tracker, "_get_all_mentions", return_value=[])
         tracker.check_mentions()
-        tracker._get_all_mentions.assert_called_with(since_time=12346)
+        tracker._get_all_mentions.assert_called_with(since_time=12346, saved_time=None)
         mock_last_processed.assert_called_once_with(tracker.platform_name)
 
     def test_trackers_twitterapiiotracker_run_mentions_found_logging(
@@ -644,7 +671,14 @@ def test_blipbird_mentions_and_parent_share_credentials(mocker, twitterapiio_con
     search = mocker.Mock()
     search.status_code = 200
     search.json.return_value = {
-        "tweets": [{"id": "123", "isReply": True, "inReplyToId": "122"}],
+        "tweets": [
+            {
+                "id": "123",
+                "text": "@test_target_handle",
+                "isReply": True,
+                "inReplyToId": "122",
+            }
+        ],
         "has_next_page": False,
     }
     parent = mocker.Mock()
@@ -677,3 +711,274 @@ def test_blipbird_stops_on_stuck_cursor(mocker, twitterapiio_config):
     config = dict(twitterapiio_config, blipbird_api_key="separate")
     assert list(TwitterapiioTracker(lambda x: None, config)._get_all_mentions()) == []
     assert get.call_count == 2
+
+
+SAVED_TIME = 1797097633  # 2026-12-12 17:47:13 UTC
+
+
+def _everyinfra_row(tweet_id, **kwargs):
+    """Return a search result as EveryInfra sends it, by default a new mention."""
+    return {
+        "id": tweet_id,
+        "text": "@test_target_handle suggest",
+        "author_username": "suggester",
+        "posted_at": "2026-12-14T10:00:00+00:00",
+        "is_reply": False,
+        "conversation_id": tweet_id,
+        **kwargs,
+    }
+
+
+def _response(mocker, data):
+    """Return a successful response with provided JSON content."""
+    response = mocker.Mock(status_code=200)
+    response.json.return_value = data
+    return response
+
+
+@pytest.fixture
+def everyinfra(twitterapiio_config):
+    """Return a tracker that uses EveryInfra although a Blipbird key is set."""
+    return TwitterapiioTracker(
+        lambda x: None,
+        dict(
+            twitterapiio_config,
+            provider="everyinfra",
+            blipbird_api_key="other",
+            everyinfra_api_key="everykey",
+        ),
+    )
+
+
+@pytest.mark.django_db
+class TestTrackersTwitterapiioProviders:
+    """Testing class for the choice of the service and for what it returns."""
+
+    # # provider
+    @pytest.mark.parametrize(
+        "extra,provider,api_key",
+        [
+            ({}, "twitterapiio", "test_api_key"),
+            ({"provider": ""}, "twitterapiio", "test_api_key"),
+            ({"blipbird_api_key": "bird"}, "blipbird", "bird"),
+            (
+                {"blipbird_api_key": "bird", "everyinfra_api_key": "every"},
+                "blipbird",
+                "bird",
+            ),
+            (
+                {
+                    "provider": "everyinfra",
+                    "blipbird_api_key": "bird",
+                    "everyinfra_api_key": "every",
+                },
+                "everyinfra",
+                "every",
+            ),
+        ],
+    )
+    def test_trackers_twitterapiio_provider(
+        self, twitterapiio_config, extra, provider, api_key
+    ):
+        tracker = TwitterapiioTracker(lambda x: None, {**twitterapiio_config, **extra})
+        assert tracker.provider == provider
+        assert tracker.api_key == api_key
+
+    def test_trackers_twitterapiio_provider_unknown(self, twitterapiio_config):
+        with pytest.raises(ValueError, match="TRACKER_X_PROVIDER: typo"):
+            TwitterapiioTracker(
+                lambda x: None, dict(twitterapiio_config, provider="typo")
+            )
+
+    # # everyinfra
+    def test_trackers_twitterapiio_everyinfra_reply_gets_its_parent(
+        self, mocker, everyinfra
+    ):
+        """The search has no parent's ID: the reply is looked up, then its parent."""
+        post = mocker.patch(
+            "requests.post",
+            side_effect=[
+                _response(
+                    mocker,
+                    {
+                        "results": [
+                            _everyinfra_row("9", is_reply=True, conversation_id="7")
+                        ]
+                    },
+                ),
+                _response(
+                    mocker,
+                    {"results": [_everyinfra_row("9", is_reply=True, reply_to_id="8")]},
+                ),
+                _response(
+                    mocker,
+                    {
+                        "results": [
+                            _everyinfra_row("8", author_username="author", text="post")
+                        ]
+                    },
+                ),
+            ],
+        )
+        mentions = list(everyinfra._get_all_mentions(since_time=SAVED_TIME))
+        data = everyinfra.extract_mention_data(mentions[0])
+        assert len(mentions) == 1
+        assert data["suggester"] == "suggester"
+        assert data["contributor"] == "author"
+        assert data["contribution"] == "post"
+        assert data["contribution_url"] == "https://twitter.com/i/web/status/8"
+        assert data["timestamp"] == 1797242400
+        assert [call.kwargs["json"] for call in post.call_args_list] == [
+            {
+                "platform": "twitter",
+                "action": "search",
+                "params": {
+                    "keyword": (
+                        "@test_target_handle -from:test_target_handle "
+                        "since:2026-12-12_17:47:13_UTC"
+                    ),
+                    "sort": "latest",
+                },
+            },
+            {"platform": "twitter", "action": "posts_batch", "params": {"urls": ["9"]}},
+            {"platform": "twitter", "action": "posts_batch", "params": {"urls": ["8"]}},
+        ]
+        for call in post.call_args_list:
+            assert call.args == ("https://api.everyinfra.com/api/v1/social",)
+            assert call.kwargs["headers"] == {"Authorization": "Bearer everykey"}
+            assert not call.kwargs["allow_redirects"]
+
+    def test_trackers_twitterapiio_everyinfra_reply_without_parent_waits(
+        self, mocker, everyinfra
+    ):
+        """Saved without its parent it would credit the suggester for good."""
+        reply = _everyinfra_row("9", is_reply=True)
+        mocker.patch(
+            "requests.post",
+            return_value=_response(mocker, {"results": [reply, _everyinfra_row("10")]}),
+        )
+        assert [m["id"] for m in everyinfra._get_all_mentions()] == ["10"]
+
+    def test_trackers_twitterapiio_everyinfra_empty(self, mocker, everyinfra):
+        post = mocker.patch(
+            "requests.post",
+            return_value=_response(
+                mocker, {"results": [], "empty_reason": {"code": "no_results"}}
+            ),
+        )
+        assert list(everyinfra._get_all_mentions()) == []
+        post.assert_called_once()
+
+    def test_trackers_twitterapiio_everyinfra_pages(self, mocker, everyinfra):
+        """Only a full page is followed by another, asked with the token."""
+        full = [_everyinfra_row(str(i), next_page_token="abc") for i in range(100, 120)]
+        post = mocker.patch(
+            "requests.post",
+            side_effect=[
+                _response(mocker, {"results": full}),
+                _response(
+                    mocker,
+                    {"results": [_everyinfra_row("99", next_page_token="def")]},
+                ),
+            ],
+        )
+        assert len(list(everyinfra._get_all_mentions())) == 21
+        assert post.call_count == 2
+        assert post.call_args.kwargs["json"]["params"]["page_token"] == "abc"
+
+    def test_trackers_twitterapiio_everyinfra_lookup_size(self, mocker, everyinfra):
+        """EveryInfra takes at most 20 tweets in a lookup."""
+        everyinfra.batch_size = 50
+        lookup = mocker.patch.object(everyinfra, "_get_tweets_by_ids", return_value={})
+        everyinfra._get_tweets_in_chunks(str(i) for i in range(45))
+        assert [len(call.args[0]) for call in lookup.call_args_list] == [20, 20, 5]
+
+    def test_trackers_twitterapiio_everyinfra_http_error(self, mocker, everyinfra):
+        response = mocker.Mock(status_code=402)
+        response.raise_for_status.side_effect = requests.exceptions.HTTPError("402")
+        mocker.patch("requests.post", return_value=response)
+        error = mocker.patch.object(everyinfra.logger, "error")
+        assert list(everyinfra._get_all_mentions()) == []
+        error.assert_called_once_with("An error occurred while fetching mentions: 402")
+
+    def test_trackers_twitterapiio_redirect_is_not_followed(self, mocker, everyinfra):
+        """A redirect could carry the key to another address."""
+        post = mocker.patch("requests.post", return_value=mocker.Mock(status_code=302))
+        assert list(everyinfra._get_all_mentions()) == []
+        assert everyinfra._get_tweets_by_ids(["1"]) == {}
+        assert post.call_count == 2
+
+    # # what is left out
+    def test_trackers_twitterapiio_leaves_out_what_is_not_new(self, mocker, everyinfra):
+        """Older than asked, without the handle, or saved: no parent is paid for."""
+        everyinfra.mark_processed("3", {"suggester": "suggester"})
+        post = mocker.patch(
+            "requests.post",
+            return_value=_response(
+                mocker,
+                {
+                    "results": [
+                        _everyinfra_row(
+                            "1", is_reply=True, posted_at="2026-08-09T17:25:35+00:00"
+                        ),
+                        _everyinfra_row("2", is_reply=True, text="@Test_Target_Handle"),
+                        _everyinfra_row("3", is_reply=True),
+                    ]
+                },
+            ),
+        )
+        assert list(everyinfra._get_all_mentions(since_time=SAVED_TIME)) == []
+        post.assert_called_once()
+
+    # # current or out of date
+    @pytest.mark.parametrize(
+        "posted_at,expected",
+        [
+            ("2026-12-12T17:47:13+00:00", "current"),
+            ("2026-12-08T02:25:21+00:00", "out of date"),
+        ],
+    )
+    def test_trackers_twitterapiio_logs_if_answer_is_current(
+        self, mocker, everyinfra, posted_at, expected
+    ):
+        mocker.patch(
+            "requests.post",
+            return_value=_response(
+                mocker, {"results": [_everyinfra_row("1", posted_at=posted_at)]}
+            ),
+        )
+        info = mocker.patch.object(everyinfra.logger, "info")
+        list(
+            everyinfra._get_all_mentions(
+                since_time=SAVED_TIME - 10 * 86400, saved_time=SAVED_TIME
+            )
+        )
+        info.assert_called_once_with(
+            f"X search answer is {expected}, asked from 2026-12-02 17:47:13+00:00"
+        )
+
+    def test_trackers_twitterapiio_missed_mention_is_saved_later(
+        self, mocker, twitterapiio_config
+    ):
+        """A mention older than the newest saved one is still found, and once."""
+        config = dict(twitterapiio_config, blipbird_api_key="bird")
+        tracker = TwitterapiioTracker(lambda *args: {}, config)
+        tracker.mark_processed("20", {"suggester": "a", "timestamp": SAVED_TIME})
+        mocker.patch.object(tracker, "post_new_contribution")
+        tweets = [
+            {
+                "id": tweet_id,
+                "text": "@test_target_handle",
+                "author": {"userName": "a"},
+                "createdAt": created_at,
+                "isReply": False,
+            }
+            for tweet_id, created_at in (
+                ("20", "Sat Dec 12 17:47:13 +0000 2026"),
+                ("19", "Wed Dec 09 03:30:43 +0000 2026"),
+            )
+        ]
+        mocker.patch("requests.get", return_value=_response(mocker, {"tweets": tweets}))
+        assert tracker.check_mentions() == 1
+        assert tracker.is_processed("19")
+        assert tracker.check_mentions() == 0
