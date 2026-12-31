@@ -116,7 +116,14 @@ class TestTrackersTwitterApiIOTracker:
         mock_response_page1.status_code = 200
         mock_response_page1.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "123", "text": "@test_target_handle", "isReply": False}],
+            "tweets": [
+                {
+                    "id": "123",
+                    "text": "@test_target_handle",
+                    "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
+                    "isReply": False,
+                }
+            ],
             "has_next_page": True,
             "next_cursor": "cursor123",
         }
@@ -124,7 +131,14 @@ class TestTrackersTwitterApiIOTracker:
         mock_response_page2.status_code = 200
         mock_response_page2.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "456", "text": "@test_target_handle", "isReply": False}],
+            "tweets": [
+                {
+                    "id": "456",
+                    "text": "@test_target_handle",
+                    "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
+                    "isReply": False,
+                }
+            ],
             "has_next_page": False,
         }
         mock_requests_get.side_effect = [mock_response_page1, mock_response_page2]
@@ -144,7 +158,14 @@ class TestTrackersTwitterApiIOTracker:
         mock_response_page1.status_code = 200
         mock_response_page1.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "123", "text": "@test_target_handle", "isReply": False}],
+            "tweets": [
+                {
+                    "id": "123",
+                    "text": "@test_target_handle",
+                    "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
+                    "isReply": False,
+                }
+            ],
             "has_next_page": True,
             "next_cursor": "cursor123",
         }
@@ -152,7 +173,14 @@ class TestTrackersTwitterApiIOTracker:
         mock_response_page2.status_code = 200
         mock_response_page2.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "456", "text": "@test_target_handle", "isReply": False}],
+            "tweets": [
+                {
+                    "id": "456",
+                    "text": "@test_target_handle",
+                    "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
+                    "isReply": False,
+                }
+            ],
             "has_next_page": False,
         }
         mock_requests_get.side_effect = [mock_response_page1, mock_response_page2]
@@ -176,8 +204,8 @@ class TestTrackersTwitterApiIOTracker:
                 {
                     "id": "123",
                     "text": "@test_target_handle",
-                    "isReply": False,
                     "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
+                    "isReply": False,
                 }
             ],
             "has_next_page": False,
@@ -213,7 +241,14 @@ class TestTrackersTwitterApiIOTracker:
         mock_response.status_code = 200
         mock_response.json.return_value = {
             "status": "success",
-            "tweets": [{"id": "123", "text": "@test_target_handle", "isReply": False}],
+            "tweets": [
+                {
+                    "id": "123",
+                    "text": "@test_target_handle",
+                    "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
+                    "isReply": False,
+                }
+            ],
             "has_next_page": False,
             "next_cursor": "",
         }
@@ -233,6 +268,7 @@ class TestTrackersTwitterApiIOTracker:
             {
                 "id": "123",
                 "text": "@test_target_handle",
+                "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
                 "isReply": True,
                 "inReplyToId": "456",
             }
@@ -261,6 +297,7 @@ class TestTrackersTwitterApiIOTracker:
             {
                 "id": "123",
                 "text": "@test_target_handle",
+                "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
                 "isReply": True,
                 "inReplyToId": "456",
             }
@@ -496,18 +533,21 @@ class TestTrackersTwitterApiIOTracker:
             {
                 "id": "1",
                 "text": "@test_target_handle",
+                "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
                 "isReply": True,
                 "inReplyToId": "101",
             },
             {
                 "id": "2",
                 "text": "@test_target_handle",
+                "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
                 "isReply": True,
                 "inReplyToId": "102",
             },
             {
                 "id": "3",
                 "text": "@test_target_handle",
+                "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
                 "isReply": True,
                 "inReplyToId": "103",
             },
@@ -568,7 +608,7 @@ class TestTrackersTwitterApiIOTracker:
         tracker = TwitterapiioTracker(lambda x: True, twitterapiio_config)
         mocker.patch.object(tracker, "_get_all_mentions", return_value=[])
         tracker.check_mentions()
-        tracker._get_all_mentions.assert_called_with(since_time=12346, saved_time=None)
+        tracker._get_all_mentions.assert_called_with(since_time=1, saved_time=None)
         mock_last_processed.assert_called_once_with(tracker.platform_name)
 
     def test_trackers_twitterapiiotracker_run_mentions_found_logging(
@@ -675,6 +715,7 @@ def test_blipbird_mentions_and_parent_share_credentials(mocker, twitterapiio_con
             {
                 "id": "123",
                 "text": "@test_target_handle",
+                "createdAt": "Tue Dec 16 17:21:55 +0000 2025",
                 "isReply": True,
                 "inReplyToId": "122",
             }
@@ -929,6 +970,38 @@ class TestTrackersTwitterapiioProviders:
         )
         assert list(everyinfra._get_all_mentions(since_time=SAVED_TIME)) == []
         post.assert_called_once()
+
+    def test_trackers_twitterapiio_starting_timestamp_is_the_earliest(
+        self, mocker, everyinfra
+    ):
+        """The lookback reaches a closed cycle, whose mentions must stay out."""
+        everyinfra.starting_timestamp = SAVED_TIME
+        results = [
+            _everyinfra_row("1", posted_at="2026-12-04T13:55:00+00:00"),
+            _everyinfra_row("2", posted_at="2026-12-12T17:47:13+00:00"),
+            _everyinfra_row("3", posted_at="2026-12-12T17:47:14+00:00"),
+        ]
+        mocker.patch(
+            "requests.post", return_value=_response(mocker, {"results": results})
+        )
+        mentions = everyinfra._get_all_mentions(since_time=SAVED_TIME - 10 * 86400)
+        assert [m["id"] for m in mentions] == ["3"]
+
+    def test_trackers_twitterapiio_empty_database_varies_the_start(
+        self, mocker, everyinfra
+    ):
+        everyinfra.starting_timestamp = SAVED_TIME
+        get = mocker.patch.object(everyinfra, "_get_all_mentions", return_value=[])
+        everyinfra.check_mentions()
+        since_time = get.call_args.kwargs["since_time"]
+        assert 7 * 86400 <= SAVED_TIME - since_time <= 14 * 86400
+
+    def test_trackers_twitterapiio_no_starting_point(self, mocker, everyinfra):
+        """Without a saved mention and a starting time everything is asked for."""
+        everyinfra.starting_timestamp = 0
+        get = mocker.patch.object(everyinfra, "_get_all_mentions", return_value=[])
+        everyinfra.check_mentions()
+        get.assert_called_once_with(since_time=None, saved_time=None)
 
     # # current or out of date
     @pytest.mark.parametrize(

@@ -733,3 +733,13 @@ Cost at 30 minutes, now that answers are rarely empty: EveryInfra $0.000792 a pa
 about $1.14 a month; Blipbird $0.0003 a tweet, about $1.30 to $2.60 with 3 to 6
 tweets an answer. Not run against either live service from here; the read-only
 check is in the deploy steps.
+
+First run with a real key (2026-12-31, read only, by the user): the six saved
+mentions it returned matched the database in all fields, parents included. It
+also returned five from 2026-12-03 and 12-04 that were never saved, one of them
+already paid in the closed cycle 48 by its GitHub issue (#1482): a restart would
+have recorded it again. So `TRACKER_TWITTERAPIIO_STARTING_TIMESTAMP` is now also
+the earliest time a mention may have, not only the start for an empty database.
+Move it forward when older mentions must stay out, for example after a cycle is
+closed or the database is recreated. An empty database now varies the start
+time too; before, a bad one could have hidden everything without a word.
