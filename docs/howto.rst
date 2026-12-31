@@ -191,7 +191,8 @@ We have implemented trackers for the following social media platforms:
 * X/Twitter
 
   * official API
-  * Blipbird (``twitterapiio`` tracker; TwitterAPI.io closed 2026-12-19)
+  * Blipbird or EveryInfra (``twitterapiio`` tracker, chosen by
+    ``TRACKER_X_PROVIDER``; TwitterAPI.io closed 2026-12-19)
 
 * Reddit
 * Telegram
