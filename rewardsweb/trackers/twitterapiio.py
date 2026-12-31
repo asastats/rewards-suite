@@ -38,7 +38,7 @@ class TwitterapiioTracker(BaseMentionTracker):
     :type TwitterapiioTracker.target_handle: str
     :var TwitterapiioTracker.batch_size: number of mentions to collect in a batch
     :type TwitterapiioTracker.batch_size: int
-    :var TwitterapiioTracker.starting_timestamp: timestamp to start fetching mentions
+    :var TwitterapiioTracker.starting_timestamp: mentions up to this time are ignored
     :type TwitterapiioTracker.starting_timestamp: int
     """
 
@@ -273,11 +273,10 @@ class TwitterapiioTracker(BaseMentionTracker):
         :type since_time: int or None
         :return: bool
         """
-        # The search can return tweets older than asked: never record those.
-        if (
-            since_time
-            and self._twitter_created_at_to_unix(mention["createdAt"]) < since_time
-        ):
+        # The search can return tweets older than asked, and the lookback reaches
+        # mentions that were already handled: never record either.
+        earliest = max(since_time or 0, (self.starting_timestamp or 0) + 1)
+        if self._twitter_created_at_to_unix(mention["createdAt"]) < earliest:
             return False
 
         return f"@{self.target_handle}" in (
@@ -451,6 +450,8 @@ class TwitterapiioTracker(BaseMentionTracker):
         :rtype: int
         :var saved_time: Unix timestamp of the newest saved mention
         :type saved_time: int or None
+        :var reference_time: newest saved mention's or the configured starting time
+        :type reference_time: int or None
         :var start_time: The Unix timestamp from which to start fetching new mentions.
         :type start_time: int or None
         :var mentions_found: A counter for the number of new mentions found and processed.
@@ -465,10 +466,9 @@ class TwitterapiioTracker(BaseMentionTracker):
         :type data: dict
         """
         saved_time = Mention.objects.last_processed_timestamp(self.platform_name)
-        if saved_time:
-            start_time = saved_time - random.randint(*LOOKBACK_SECONDS)
-        elif self.starting_timestamp:
-            start_time = self.starting_timestamp + 1
+        reference_time = saved_time or self.starting_timestamp
+        if reference_time:
+            start_time = max(reference_time - random.randint(*LOOKBACK_SECONDS), 1)
         else:
             start_time = None
             self.logger.info(
