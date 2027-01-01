@@ -743,3 +743,9 @@ the earliest time a mention may have, not only the start for an empty database.
 Move it forward when older mentions must stay out, for example after a cycle is
 closed or the database is recreated. An empty database now varies the start
 time too; before, a bad one could have hidden everything without a word.
+
+## rewardsweb/requirements/production.lock.txt - urllib3 2.8.1 (2027-01-01)
+
+Moved ahead of the monthly round, alone. 2.8.1 closes four advisories; two of them let a server that answers us with a broken reply hold a request for
+ever (CVE-2026-141413) or fill the memory (CVE-2026-141414). Both were reproduced with 2.8.0, also through `requests`, and are gone with 2.8.1. We ask
+known services only, so nothing was urgent.
